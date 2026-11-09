@@ -483,10 +483,10 @@ export default function App() {
                         fontSize: "12px", color: "var(--text-2)",
                       }}>
                         {[
-                          ["Nodes", [["●", "#80a8dc", "Claim"], ["◉", "#e58a5c", "Thesis"], ["◆", "#e27f7f", "Objection"], ["◇", "#d99a66", "Concession"], ["■", "#74c391", "Evidence (dashed = asserted)"]]],
-                          ["Edges", [["—", "#74c391", "supports"], ["—", "#e27f7f", "rebuts"], ["—", "#d99a66", "concedes"], ["—", "#a597e2", "supersedes"], ["→", "#e58a5c", "n% derived"]]],
-                          ["Status", [["○", "#74c391", "accepted"], ["○", "#d8b363", "provisional"], ["○", "#e27f7f", "defeated"], ["◌", "#a597e2", "dim = superseded"]]],
-                          ["Defeaters", [["▪", "#e27f7f", "active"], ["▪", "#d99a66", "conceded"], ["▪", "#74c391", "answered"]]],
+                          ["Role (left bar)", [["▌", "#e58a5c", "Thesis"], ["▌", "#80a8dc", "Claim"], ["▌", "#e27f7f", "Objection"], ["▌", "#d99a66", "Concession"], ["▌", "#74c391", "Evidence"]]],
+                          ["Status (corner dot)", [["●", "#74c391", "accepted"], ["●", "#d8b363", "provisional"], ["●", "#e27f7f", "defeated"], ["●", "#a597e2", "superseded · faded"], ["%", "#a1a1aa", "confidence (→ derived)"]]],
+                          ["Edges", [["—", "#74c391", "supports"], ["—", "#d8b363", "assumes"], ["- -", "#e27f7f", "rebuts / attacks"], ["- -", "#d99a66", "concedes"], ["- -", "#a597e2", "supersedes"]]],
+                          ["Defeaters (bottom dots)", [["●", "#e27f7f", "active"], ["●", "#d99a66", "conceded"], ["●", "#74c391", "answered"], ["┄", "#d8b363", "dashed card = asserted"]]],
                         ].map(([title, items]) => (
                           <div key={title} style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                             <div style={{ fontSize: "11px", color: "var(--text-3)", fontWeight: 500, marginBottom: "2px" }}>{title}</div>
