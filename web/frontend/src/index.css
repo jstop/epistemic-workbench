@@ -1,0 +1,77 @@
+/* Base layer for the workbench UI. Component colours and sizes are still inline
+   (see App.jsx et al.); this file sets the type, the controls' defaults and the
+   few things inline styles cannot express (focus, hover, scrollbars). */
+
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  --bg: #111113;
+  --surface: #18181b;
+  --border: #27272c;
+  --border-strong: #34343b;
+  --text: #e4e4e7;
+  --text-2: #a1a1aa;
+  --text-3: #75757f;
+  --accent: #e58a5c;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { transition: color 120ms, background-color 120ms, border-color 120ms; }
+button:not(:disabled):hover { filter: brightness(1.15); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; border-radius: 4px; }
+
+input, select, textarea { transition: border-color 120ms; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent) !important; }
+
+code, pre, kbd, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Quiet scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* App chrome */
+.nav-tab {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text-3); font-size: 13px; font-weight: 500;
+  padding: 14px 2px 12px; border-bottom: 2px solid transparent;
+}
+.nav-tab:hover { color: var(--text); filter: none !important; }
+.nav-tab[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+
+.btn {
+  background: transparent; border: 1px solid var(--border-strong); border-radius: 6px;
+  color: var(--text-2); padding: 5px 11px; font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+.btn:not(:disabled):hover { color: var(--text); border-color: #4a4a52; filter: none; }
+.btn-primary { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); }
+.btn-primary:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); color: var(--accent); }
+.btn-ghost { border-color: transparent; }
+
+.legend { transition: opacity 120ms; }

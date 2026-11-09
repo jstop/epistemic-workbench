@@ -1,25 +1,22 @@
 import { useState } from "react";
 
-const COLOR_BG = "#0d0d0d";
-const COLOR_BORDER = "#1a1a1a";
-const COLOR_TEXT = "#888";
-const COLOR_TEXT_DIM = "#555";
-const COLOR_TEXT_BRIGHT = "#e0e0e0";
-const COLOR_ACCENT = "#FF6B35";
-const COLOR_BRANCH = "#a78bfa";
+const COLOR_BG = "#141417";
+const COLOR_BORDER = "#1f1f23";
+const COLOR_TEXT = "#a1a1aa";
+const COLOR_TEXT_DIM = "#75757f";
+const COLOR_TEXT_BRIGHT = "#e4e4e7";
+const COLOR_ACCENT = "#e58a5c";
+const COLOR_BRANCH = "#a597e2";
 
 function btn(extra = {}) {
   return {
     background: "transparent",
-    border: "1px solid #333",
-    borderRadius: "3px",
+    border: "1px solid #34343b",
+    borderRadius: "6px",
     color: COLOR_TEXT,
-    padding: "3px 6px",
-    fontSize: "8px",
+    padding: "3px 8px",
+    fontSize: "12px",
     cursor: "pointer",
-    fontFamily: "'JetBrains Mono', monospace",
-    letterSpacing: "1px",
-    textTransform: "uppercase",
     ...extra,
   };
 }
@@ -79,20 +76,18 @@ export default function WorkspaceSidebar({
         flexShrink: 0,
       }}>
         <span style={{
-          fontSize: "9px",
-          letterSpacing: "2px",
-          color: COLOR_TEXT_DIM,
-          textTransform: "uppercase",
+          fontSize: "12px",
+          fontWeight: 500,
+          color: COLOR_TEXT,
         }}>
-          Workspaces ({visible.length}{archivedCount && !showArchived ? ` · ${archivedCount} archived` : ""})
+          Workspaces <span style={{ color: COLOR_TEXT_DIM, fontWeight: 400 }}>{visible.length}{archivedCount && !showArchived ? ` · ${archivedCount} archived` : ""}</span>
         </span>
         <div style={{ display: "flex", gap: "4px" }}>
           <button onClick={onRefresh} style={btn()}>↻</button>
           <button
             onClick={onNew}
             style={btn({
-              background: `${COLOR_ACCENT}22`,
-              border: `1px solid ${COLOR_ACCENT}`,
+              border: `1px solid ${COLOR_ACCENT}88`,
               color: COLOR_ACCENT,
             })}
           >
@@ -106,16 +101,16 @@ export default function WorkspaceSidebar({
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="filter by name or thesis…"
+          placeholder="Filter by name or thesis…"
           style={{
-            flex: 1, background: "#141414", border: "1px solid #222", borderRadius: "3px",
-            color: COLOR_TEXT_BRIGHT, padding: "4px 6px", fontSize: "10px",
-            fontFamily: "'JetBrains Mono', monospace", outline: "none", minWidth: 0,
+            flex: 1, background: "#18181b", border: "1px solid #27272c", borderRadius: "6px",
+            color: COLOR_TEXT_BRIGHT, padding: "5px 8px", fontSize: "12px",
+            fontFamily: "var(--font-ui)", outline: "none", minWidth: 0,
           }}
         />
         {archivedCount > 0 && (
           <button onClick={() => setShowArchived(!showArchived)} title="Show archived workspaces"
-            style={btn({ color: showArchived ? COLOR_ACCENT : COLOR_TEXT_DIM, borderColor: showArchived ? COLOR_ACCENT : "#333" })}>
+            style={btn({ color: showArchived ? COLOR_ACCENT : COLOR_TEXT_DIM, borderColor: showArchived ? COLOR_ACCENT : "#34343b" })}>
             ▤
           </button>
         )}
@@ -124,7 +119,7 @@ export default function WorkspaceSidebar({
       {/* Workspace list */}
       <div style={{ flex: 1, overflow: "auto" }}>
         {visible.length === 0 && workspaces.length > 0 && (
-          <div style={{ padding: "20px 12px", color: COLOR_TEXT_DIM, fontSize: "10px", textAlign: "center" }}>
+          <div style={{ padding: "20px 12px", color: COLOR_TEXT_DIM, fontSize: "12px", textAlign: "center" }}>
             No match.
           </div>
         )}
@@ -132,7 +127,7 @@ export default function WorkspaceSidebar({
           <div style={{
             padding: "20px 12px",
             color: COLOR_TEXT_DIM,
-            fontSize: "10px",
+            fontSize: "12px",
             textAlign: "center",
           }}>
             No workspaces yet. Click + New.
@@ -146,14 +141,14 @@ export default function WorkspaceSidebar({
               onClick={() => onSelectWorkspace(w.name)}
               style={{
                 padding: "8px 12px",
-                borderBottom: "1px solid #141414",
+                borderBottom: "1px solid #18181b",
                 cursor: "pointer",
-                background: isCurrent ? "#141414" : "transparent",
+                background: isCurrent ? "#18181b" : "transparent",
                 borderLeft: isCurrent ? `2px solid ${COLOR_ACCENT}` : "2px solid transparent",
               }}
             >
               <div style={{
-                fontSize: "10px",
+                fontSize: "12px",
                 color: isCurrent ? COLOR_ACCENT : (w.archived ? COLOR_TEXT_DIM : COLOR_TEXT_BRIGHT),
                 fontWeight: isCurrent ? 600 : 400,
                 marginBottom: "2px",
@@ -167,7 +162,7 @@ export default function WorkspaceSidebar({
                   <button
                     onClick={(e) => { e.stopPropagation(); onArchive(w.name, !w.archived); }}
                     title={w.archived ? "Unarchive" : "Archive (hide from the list; nothing is deleted)"}
-                    style={btn({ padding: "1px 4px", fontSize: "8px" })}
+                    style={btn({ padding: "1px 4px", fontSize: "10px" })}
                   >
                     {w.archived ? "unarchive" : "archive"}
                   </button>
@@ -175,7 +170,7 @@ export default function WorkspaceSidebar({
               </div>
               {w.thesis_text && (
                 <div style={{
-                  fontSize: "9px",
+                  fontSize: "11px",
                   color: COLOR_TEXT_DIM,
                   lineHeight: "1.3",
                   display: "-webkit-box",
@@ -187,8 +182,8 @@ export default function WorkspaceSidebar({
                 </div>
               )}
               <div style={{
-                fontSize: "8px",
-                color: "#444",
+                fontSize: "10px",
+                color: "#5b5b64",
                 marginTop: "3px",
                 display: "flex",
                 gap: "8px",
@@ -219,8 +214,8 @@ export default function WorkspaceSidebar({
             alignItems: "center",
           }}>
             <span style={{
-              fontSize: "9px",
-              letterSpacing: "2px",
+              fontSize: "11px",
+              letterSpacing: "0.06em",
               color: COLOR_TEXT_DIM,
               textTransform: "uppercase",
             }}>
@@ -244,13 +239,13 @@ export default function WorkspaceSidebar({
                 autoFocus
                 style={{
                   width: "100%",
-                  background: "#141414",
-                  border: "1px solid #333",
+                  background: "#18181b",
+                  border: "1px solid #34343b",
                   borderRadius: "3px",
                   color: COLOR_TEXT_BRIGHT,
                   padding: "4px 6px",
-                  fontSize: "10px",
-                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "12px",
+                  fontFamily: "var(--font-ui)",
                   outline: "none",
                   boxSizing: "border-box",
                 }}
@@ -286,8 +281,8 @@ export default function WorkspaceSidebar({
                   key={b.name}
                   style={{
                     padding: "6px 12px",
-                    fontSize: "10px",
-                    background: isCurrent ? "#141414" : "transparent",
+                    fontSize: "12px",
+                    background: isCurrent ? "#18181b" : "transparent",
                     borderLeft: isCurrent ? `2px solid ${COLOR_BRANCH}` : "2px solid transparent",
                   }}
                 >
@@ -308,7 +303,7 @@ export default function WorkspaceSidebar({
                       {isCurrent ? "→ " : "  "}{b.name}
                     </span>
                     {b.commits_ahead > 0 && (
-                      <span style={{ fontSize: "8px", color: "#666" }}>
+                      <span style={{ fontSize: "10px", color: "#80808a" }}>
                         +{b.commits_ahead}
                       </span>
                     )}

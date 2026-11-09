@@ -39,6 +39,7 @@ export default function App() {
   const [believeFilter, setBelieveFilter] = useState(null);
   const goto = (v, filter) => { setView(v); if (v === "believe") setBelieveFilter(filter || null); };
   const [analysisKey, setAnalysisKey] = useState(0);
+  const [showLegend, setShowLegend] = useState(false);
 
   // Thesis selection (for workspaces with multiple thesis lineages)
   const [theses, setTheses] = useState([]);
@@ -250,168 +251,76 @@ export default function App() {
     }
   };
 
+  const VIEWS = [
+    { key: "believe", label: "Believe", q: "What do I believe?" },
+    { key: "argue", label: "Argue", q: "Does this argument hold?" },
+    { key: "trace", label: "Trace", q: "Where did this come from?" },
+    { key: "patterns", label: "Patterns", q: "Where do people disagree?" },
+  ];
+  const TABS = [
+    { key: "summary", label: "Summary" },
+    { key: "graph", label: "Graph" },
+    { key: "inspect", label: "Inspect" },
+    { key: "add", label: "Add" },
+    { key: "sources", label: "Sources" },
+    { key: "analysis", label: "Analysis" },
+  ];
+  const page = { flex: 1, overflow: "auto", padding: "32px 40px" };
+  const pageInner = { maxWidth: "1080px", margin: "0 auto" };
+
   return (
     <div style={{
       height: "100vh", display: "flex", flexDirection: "column",
-      background: "#0A0A0A", fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-      color: "#e0e0e0", overflow: "hidden",
+      background: "var(--bg)", color: "var(--text)", overflow: "hidden",
     }}>
       {/* The four questions, and the state a corrigible system keeps in view */}
-      <div style={{
-        display: "flex", alignItems: "center", gap: "22px",
-        padding: "0 16px", borderBottom: "1px solid #222", flexShrink: 0, background: "#0d0d0d",
+      <header style={{
+        display: "flex", alignItems: "center", gap: "28px",
+        padding: "0 20px", borderBottom: "1px solid var(--border)", flexShrink: 0,
       }}>
-        <span style={{ fontSize: "11px", letterSpacing: "4px", color: "#FF6B35", textTransform: "uppercase", flexShrink: 0 }}>
+        <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text)", flexShrink: 0, display: "flex", alignItems: "center", gap: "8px" }}>
+          <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--accent)" }} />
           Episteme
         </span>
-        <div style={{ display: "flex", gap: "2px" }}>
-          {[
-            { key: "believe", label: "Believe", q: "What do I believe?" },
-            { key: "argue", label: "Argue", q: "Does this argument hold?" },
-            { key: "trace", label: "Trace", q: "Where did this come from?" },
-            { key: "patterns", label: "Patterns", q: "Where do people disagree?", dim: true },
-          ].map((v) => (
-            <button key={v.key} onClick={() => goto(v.key)} title={v.q} style={{
-              background: "transparent", border: "none",
-              borderBottom: view === v.key ? "2px solid #FF6B35" : "2px solid transparent",
-              color: view === v.key ? "#FF6B35" : v.dim ? "#444" : "#888",
-              padding: "13px 14px 11px", fontSize: "11px", cursor: "pointer",
-              fontFamily: "'JetBrains Mono', monospace", letterSpacing: "1.5px", textTransform: "uppercase",
-            }}>
+        <nav style={{ display: "flex", gap: "20px" }}>
+          {VIEWS.map((v) => (
+            <button key={v.key} className="nav-tab" onClick={() => goto(v.key)} title={v.q}
+              aria-current={view === v.key ? "page" : undefined}>
               {v.label}
             </button>
           ))}
-        </div>
-        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "18px" }}>
+        </nav>
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "20px" }}>
           <StatusStrip refreshKey={analysisKey} onGoto={goto} />
-          <button onClick={() => goto("admin")} title="Builds, jobs, servers, archive, health" style={{
-            background: "transparent", border: "none",
-            borderBottom: view === "admin" ? "2px solid #60a5fa" : "2px solid transparent",
-            color: view === "admin" ? "#60a5fa" : "#555",
-            padding: "13px 4px 11px", fontSize: "10px", cursor: "pointer",
-            fontFamily: "'JetBrains Mono', monospace", letterSpacing: "1.5px", textTransform: "uppercase",
-          }}>Admin</button>
+          <button className="nav-tab" onClick={() => goto("admin")} title="Builds, jobs, servers, archive, health"
+            aria-current={view === "admin" ? "page" : undefined}>
+            Admin
+          </button>
         </div>
-      </div>
-      {view === "admin" && (
-        <div style={{ flex: 1, overflow: "auto", padding: "24px 32px" }}>
-          <AdminPanel onChanged={() => setAnalysisKey((k) => k + 1)} />
-        </div>
-      )}
+      </header>
 
+      {view === "admin" && (
+        <div style={page}><div style={pageInner}>
+          <AdminPanel onChanged={() => setAnalysisKey((k) => k + 1)} />
+        </div></div>
+      )}
       {view === "believe" && (
-        <div style={{ flex: 1, overflow: "auto", padding: "24px 32px" }}>
+        <div style={page}><div style={pageInner}>
           <BelievePanel onSelectWorkspace={handleSelectWorkspace} refreshKey={analysisKey} initialFilter={believeFilter} />
-        </div>
+        </div></div>
       )}
       {view === "trace" && (
-        <div style={{ flex: 1, overflow: "auto", padding: "24px 32px" }}>
+        <div style={page}><div style={pageInner}>
           <TracePanel onSelectWorkspace={handleSelectWorkspace} refreshKey={analysisKey} />
-        </div>
+        </div></div>
       )}
       {view === "patterns" && (
-        <div style={{ flex: 1, overflow: "auto", padding: "24px 32px" }}>
+        <div style={page}><div style={pageInner}>
           <PatternsPanel />
-        </div>
+        </div></div>
       )}
 
       {view === "argue" && (<>
-      {/* Argue context: which workspace, which thesis */}
-      <div style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "10px 16px", borderBottom: "1px solid #1a1a1a", flexShrink: 0,
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
-          <span style={{ fontSize: "10px", letterSpacing: "2px", color: "#666", textTransform: "uppercase", flexShrink: 0 }} title="Does this argument hold?">
-            Workspace
-          </span>
-          {currentWorkspace && (
-            <>
-              <span style={{ fontSize: "10px", color: "#555" }}>·</span>
-              <span style={{ fontSize: "10px", color: "#888", fontWeight: 600 }}>
-                {currentWorkspace}
-              </span>
-              {currentBranch && currentBranch !== "master" && currentBranch !== "main" && (
-                <span style={{
-                  fontSize: "9px", color: "#a78bfa",
-                  background: "#a78bfa18", border: "1px solid #a78bfa44",
-                  borderRadius: "3px", padding: "1px 6px",
-                }}>
-                  {currentBranch}
-                </span>
-              )}
-            </>
-          )}
-          {thesis && (
-            <span
-              onClick={() => handleSelectNode(thesis.id)}
-              style={{
-                fontSize: "11px", color: "#aaa", cursor: "pointer",
-                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                marginLeft: "8px",
-              }}
-              title={thesis.notes || thesis.label}
-            >
-              {(thesis.notes || thesis.label).slice(0, 80)}
-            </span>
-          )}
-        </div>
-        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-          {stats && (
-            <span style={{ fontSize: "10px", color: "#555" }}>
-              {stats.claims}c · {stats.evidence}e · {stats.arguments}a
-            </span>
-          )}
-          {theses.length > 1 && (
-            <select
-              value={activeThesisId || ""}
-              onChange={(e) => setActiveThesisId(e.target.value || null)}
-              style={{
-                background: "#141414", border: "1px solid #333", borderRadius: "3px",
-                color: "#e0e0e0", padding: "4px 6px", fontSize: "9px",
-                fontFamily: "'JetBrains Mono', monospace", outline: "none",
-                cursor: "pointer", maxWidth: "180px",
-              }}
-            >
-              <option value="">ALL GRAPHS</option>
-              {theses.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label.slice(0, 40)}
-                </option>
-              ))}
-            </select>
-          )}
-          <button
-            onClick={handlePublishToBraid}
-            disabled={!currentWorkspace || publishing}
-            title="Upload this workspace to Braid as one thesis (unsigned), then review and sign it there once"
-            style={{
-              background: "transparent", border: "1px solid #c2401c", borderRadius: "3px",
-              color: publishing ? "#666" : "#e5633c", padding: "4px 10px", fontSize: "10px",
-              cursor: publishing ? "default" : "pointer", fontFamily: "'JetBrains Mono', monospace",
-            }}
-          >
-            {publishing ? "UPLOADING…" : "PUBLISH TO BRAID"}
-          </button>
-          {publishMsg && (
-            <span style={{ fontSize: "10px", color: publishMsg.ok ? "#7a7" : "#d77", maxWidth: "260px" }}>
-              {publishMsg.ok ? <a href={publishMsg.url} target="_blank" rel="noreferrer" style={{ color: "#7a7" }}>{publishMsg.text}</a> : publishMsg.text}
-            </span>
-          )}
-          <button
-            onClick={() => currentWorkspace && handleUpdated()}
-            disabled={!currentWorkspace}
-            style={{
-              background: "transparent", border: "1px solid #333", borderRadius: "3px",
-              color: "#666", padding: "4px 10px", fontSize: "10px", cursor: "pointer",
-              fontFamily: "'JetBrains Mono', monospace",
-            }}
-          >
-            RELOAD
-          </button>
-        </div>
-      </div>
-
       <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
         {/* Workspace sidebar */}
         <WorkspaceSidebar
@@ -429,39 +338,89 @@ export default function App() {
           onArchive={handleArchive}
         />
 
-        {/* Main pane: tabbed (Summary default) */}
+        {/* Main pane */}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+          {/* Context: the thesis is the headline; workspace, branch and counts are its caption */}
+          {currentWorkspace && (
+            <div style={{ padding: "18px 28px 0", flexShrink: 0 }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "16px" }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: "12px", color: "var(--text-3)", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                    <span style={{ color: "var(--text-2)", fontWeight: 500 }}>{currentWorkspace}</span>
+                    {currentBranch && currentBranch !== "master" && currentBranch !== "main" && (
+                      <span style={{ color: "#a597e2" }}>⑂ {currentBranch}</span>
+                    )}
+                    {stats && (
+                      <span title="claims · evidence · arguments">
+                        · {stats.claims} claims · {stats.evidence} evidence · {stats.arguments} arguments
+                      </span>
+                    )}
+                  </div>
+                  {thesis && (
+                    <div
+                      onClick={() => handleSelectNode(thesis.id)}
+                      title={thesis.notes || thesis.label}
+                      style={{
+                        marginTop: "4px", fontSize: "17px", fontWeight: 600, lineHeight: 1.35,
+                        color: "var(--text)", cursor: "pointer",
+                        display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+                      }}
+                    >
+                      {thesis.notes || thesis.label}
+                    </div>
+                  )}
+                </div>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center", flexShrink: 0 }}>
+                  {theses.length > 1 && (
+                    <select
+                      value={activeThesisId || ""}
+                      onChange={(e) => setActiveThesisId(e.target.value || null)}
+                      style={{
+                        background: "transparent", border: "1px solid var(--border-strong)", borderRadius: "6px",
+                        padding: "5px 8px", fontSize: "12px", cursor: "pointer", maxWidth: "200px",
+                      }}
+                    >
+                      <option value="">All theses</option>
+                      {theses.map((t) => (
+                        <option key={t.id} value={t.id}>{t.label.slice(0, 40)}</option>
+                      ))}
+                    </select>
+                  )}
+                  <button className="btn btn-ghost" onClick={() => handleUpdated()} title="Reload this workspace">↻</button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={handlePublishToBraid}
+                    disabled={publishing}
+                    title="Upload this workspace to Braid as one thesis (unsigned), then review and sign it there once"
+                  >
+                    {publishing ? "Uploading…" : "Publish to Braid"}
+                  </button>
+                </div>
+              </div>
+              {publishMsg && (
+                <div style={{ marginTop: "6px", fontSize: "12px", color: publishMsg.ok ? "#74c391" : "#e27f7f" }}>
+                  {publishMsg.ok ? <a href={publishMsg.url} target="_blank" rel="noreferrer" style={{ color: "#74c391" }}>{publishMsg.text}</a> : publishMsg.text}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Tab bar */}
-          <div style={{ display: "flex", borderBottom: "1px solid #1a1a1a", flexShrink: 0 }}>
-            {[
-              { key: "summary", label: "Summary" },
-              { key: "graph", label: "Graph" },
-              { key: "inspect", label: selectedNode ? `Inspect: ${selectedNode.label.slice(0, 30)}${selectedNode.label.length > 30 ? "…" : ""}` : "Inspect" },
-              { key: "add", label: "Add" },
-              { key: "sources", label: "Sources" },
-              { key: "analysis", label: "Analysis" },
-            ].map((tab) => (
+          <div style={{ display: "flex", gap: "22px", padding: "0 28px", borderBottom: "1px solid var(--border)", flexShrink: 0, marginTop: "8px" }}>
+            {TABS.map((tab) => (
               <button
                 key={tab.key}
+                className="nav-tab"
                 onClick={() => setPanel(tab.key)}
-                style={{
-                  flex: tab.key === "inspect" && selectedNode ? 2 : 1,
-                  background: panel === tab.key ? "#141414" : "transparent",
-                  border: "none",
-                  borderBottom: panel === tab.key ? "2px solid #FF6B35" : "2px solid transparent",
-                  color: panel === tab.key ? "#FF6B35" : "#555",
-                  padding: "12px 8px",
-                  fontSize: "10px", cursor: "pointer",
-                  fontFamily: "'JetBrains Mono', monospace",
-                  letterSpacing: "1px", textTransform: "uppercase",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  minWidth: 0,
-                }}
-                title={tab.label}
+                aria-current={panel === tab.key ? "page" : undefined}
+                style={{ padding: "10px 0 9px" }}
               >
                 {tab.label}
+                {tab.key === "inspect" && selectedNode && (
+                  <span style={{ color: "var(--text-3)", fontWeight: 400, marginLeft: "6px", display: "inline-block", maxWidth: "220px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>
+                    {selectedNode.label}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -472,25 +431,15 @@ export default function App() {
               flex: 1, display: "flex", alignItems: "center", justifyContent: "center",
               flexDirection: "column", gap: "12px",
             }}>
-              <div style={{ color: "#444", fontSize: "11px" }}>No workspace selected</div>
-              <button
-                onClick={() => setShowNewWorkspace(true)}
-                style={{
-                  background: "#FF6B3522", border: "1px solid #FF6B35",
-                  color: "#FF6B35", padding: "8px 16px", fontSize: "10px",
-                  cursor: "pointer", fontFamily: "'JetBrains Mono', monospace",
-                  letterSpacing: "1px", borderRadius: "3px",
-                }}
-              >
-                + NEW WORKSPACE
-              </button>
+              <div style={{ color: "var(--text-3)" }}>No workspace selected</div>
+              <button className="btn btn-primary" onClick={() => setShowNewWorkspace(true)}>New workspace</button>
             </div>
           ) : (
             <>
               {/* Summary — always mounted to preserve scroll/state */}
               <div style={{
                 flex: 1, overflow: "auto",
-                padding: "20px 28px",
+                padding: "24px 28px 40px",
                 display: panel === "summary" ? "block" : "none",
               }}>
                 <SummaryPanel
@@ -519,60 +468,41 @@ export default function App() {
                 ) : (
                   <div style={{
                     height: "100%", display: "flex", alignItems: "center",
-                    justifyContent: "center", color: "#444", fontSize: "11px",
+                    justifyContent: "center", color: "#5b5b64", fontSize: "13px",
                   }}>
                     Empty workspace
                   </div>
                 )}
                 {fullGraph.nodes.length > 0 && (
-                  <div style={{
-                    position: "absolute", bottom: "12px", left: "12px",
-                    background: "#141414", border: "1px solid #222", borderRadius: "4px",
-                    padding: "8px 12px", display: "flex", gap: "16px", alignItems: "center",
-                  }}>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      <span style={{ color: "#60a5fa", fontSize: "12px" }}>●</span>
-                      <span style={{ fontSize: "9px", color: "#555" }}>Claim</span>
-                    </div>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      <span style={{ color: "#FF6B35", fontSize: "12px" }}>◉</span>
-                      <span style={{ fontSize: "9px", color: "#555" }}>Thesis</span>
-                    </div>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      <span style={{ color: "#f87171", fontSize: "12px" }}>◆</span>
-                      <span style={{ fontSize: "9px", color: "#555" }}>Objection</span>
-                    </div>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      <span style={{ color: "#fb923c", fontSize: "12px" }}>◇</span>
-                      <span style={{ fontSize: "9px", color: "#555" }}>Concession</span>
-                    </div>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      <span style={{ color: "#4ade80", fontSize: "12px" }}>■</span>
-                      <span style={{ fontSize: "9px", color: "#555" }}>Evidence</span>
-                      <span style={{ fontSize: "9px", color: "#fbbf24" }}>(dashed = asserted)</span>
-                    </div>
-                    <div style={{ fontSize: "9px", color: "#333" }}>|</div>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      <span style={{ fontSize: "9px", color: "#4ade80" }}>supports</span>
-                      <span style={{ fontSize: "9px", color: "#f87171" }}>rebuts</span>
-                      <span style={{ fontSize: "9px", color: "#fb923c" }}>concedes</span>
-                      <span style={{ fontSize: "9px", color: "#a78bfa" }}>supersedes</span>
-                      <span style={{ fontSize: "9px", color: "#a78bfa" }}>dim = superseded/retired</span>
-                      <span style={{ fontSize: "9px", color: "#FF6B35" }}>→n% derived</span>
-                    </div>
-                    <div style={{ fontSize: "9px", color: "#333" }}>|</div>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                      <span style={{ fontSize: "9px", color: "#4ade80" }}>accepted</span>
-                      <span style={{ fontSize: "9px", color: "#fbbf24" }}>provisional</span>
-                      <span style={{ fontSize: "9px", color: "#f87171" }}>defeated</span>
-                    </div>
-                    <div style={{ fontSize: "9px", color: "#333" }}>|</div>
-                    <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
-                      <span style={{ fontSize: "9px", color: "#888" }}>defeater:</span>
-                      <span style={{ fontSize: "9px", color: "#f87171" }}>active</span>
-                      <span style={{ fontSize: "9px", color: "#fb923c" }}>conceded</span>
-                      <span style={{ fontSize: "9px", color: "#4ade80" }}>answered</span>
-                    </div>
+                  <div style={{ position: "absolute", bottom: "14px", left: "14px", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "8px" }}>
+                    {showLegend && (
+                      <div className="legend" style={{
+                        background: "color-mix(in srgb, var(--surface) 92%, transparent)", backdropFilter: "blur(6px)",
+                        border: "1px solid var(--border)", borderRadius: "8px", padding: "12px 14px",
+                        display: "grid", gridTemplateColumns: "auto auto auto auto", columnGap: "28px", rowGap: "4px",
+                        fontSize: "12px", color: "var(--text-2)",
+                      }}>
+                        {[
+                          ["Nodes", [["●", "#80a8dc", "Claim"], ["◉", "#e58a5c", "Thesis"], ["◆", "#e27f7f", "Objection"], ["◇", "#d99a66", "Concession"], ["■", "#74c391", "Evidence (dashed = asserted)"]]],
+                          ["Edges", [["—", "#74c391", "supports"], ["—", "#e27f7f", "rebuts"], ["—", "#d99a66", "concedes"], ["—", "#a597e2", "supersedes"], ["→", "#e58a5c", "n% derived"]]],
+                          ["Status", [["○", "#74c391", "accepted"], ["○", "#d8b363", "provisional"], ["○", "#e27f7f", "defeated"], ["◌", "#a597e2", "dim = superseded"]]],
+                          ["Defeaters", [["▪", "#e27f7f", "active"], ["▪", "#d99a66", "conceded"], ["▪", "#74c391", "answered"]]],
+                        ].map(([title, items]) => (
+                          <div key={title} style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
+                            <div style={{ fontSize: "11px", color: "var(--text-3)", fontWeight: 500, marginBottom: "2px" }}>{title}</div>
+                            {items.map(([g, c, l]) => (
+                              <div key={l} style={{ display: "flex", gap: "8px", alignItems: "center", whiteSpace: "nowrap" }}>
+                                <span style={{ color: c, width: "12px", textAlign: "center" }}>{g}</span>{l}
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <button className="btn" onClick={() => setShowLegend((s) => !s)}
+                      style={{ background: "color-mix(in srgb, var(--surface) 92%, transparent)" }}>
+                      {showLegend ? "Hide legend" : "Legend"}
+                    </button>
                   </div>
                 )}
               </div>
@@ -680,9 +610,9 @@ export default function App() {
           justifyContent: "center", zIndex: 1000,
         }}>
           <div style={{
-            background: "#141414", border: "1px solid #333", borderRadius: "4px",
-            padding: "20px 32px", color: "#FF6B35", fontSize: "12px",
-            fontFamily: "'JetBrains Mono', monospace", letterSpacing: "1px",
+            background: "#18181b", border: "1px solid #34343b", borderRadius: "4px",
+            padding: "20px 32px", color: "#e58a5c", fontSize: "13px",
+            fontFamily: "var(--font-ui)", letterSpacing: "0.04em",
           }}>
             ⟳ {busyMessage}
           </div>

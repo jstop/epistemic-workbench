@@ -7,19 +7,19 @@ import * as api from "../api.js";
 //      never auto-committed.
 
 const mono = "'JetBrains Mono', monospace";
-const label = { fontSize: "9px", color: "#555", letterSpacing: "1px", textTransform: "uppercase" };
-const box = { background: "#141414", border: "1px solid #222", borderRadius: "4px", padding: "10px" };
+const label = { fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" };
+const box = { background: "#18181b", border: "1px solid #27272c", borderRadius: "4px", padding: "10px" };
 const input = {
-  width: "100%", background: "#0A0A0A", border: "1px solid #222", borderRadius: "3px",
-  color: "#e0e0e0", padding: "7px 9px", fontSize: "11px", fontFamily: mono,
+  width: "100%", background: "#111113", border: "1px solid #27272c", borderRadius: "3px",
+  color: "#e4e4e7", padding: "7px 9px", fontSize: "13px", fontFamily: mono,
   outline: "none", boxSizing: "border-box",
 };
 const btn = (extra = {}) => ({
-  background: "transparent", border: "1px solid #333", color: "#888", borderRadius: "3px",
-  padding: "5px 9px", fontSize: "9px", cursor: "pointer", fontFamily: mono,
-  letterSpacing: "1px", textTransform: "uppercase", ...extra,
+  background: "transparent", border: "1px solid #34343b", color: "#a1a1aa", borderRadius: "3px",
+  padding: "5px 9px", fontSize: "11px", cursor: "pointer", fontFamily: mono,
+  letterSpacing: "0.04em", textTransform: "uppercase", ...extra,
 });
-const ROLE_COLORS = { claim: "#60a5fa", thesis: "#FF6B35", objection: "#f87171", concession: "#fb923c", evidence: "#4ade80", argument: "#a78bfa" };
+const ROLE_COLORS = { claim: "#80a8dc", thesis: "#e58a5c", objection: "#e27f7f", concession: "#d99a66", evidence: "#74c391", argument: "#a597e2" };
 
 // ── Unsourced evidence ──────────────────────────────────────────────
 
@@ -52,32 +52,32 @@ function UnsourcedSection({ workspace, onSelectNode, onUpdated, refreshKey }) {
     <div style={box}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: "8px" }}>
         <span style={label}>Evidence provenance</span>
-        <span style={{ marginLeft: "auto", fontSize: "10px" }}>
-          <span style={{ color: "#4ade80" }}>{counts.recorded} recorded</span>
-          <span style={{ color: "#333" }}> · </span>
-          <span style={{ color: counts.asserted > 0 ? "#fbbf24" : "#555" }}>{counts.asserted} asserted</span>
+        <span style={{ marginLeft: "auto", fontSize: "12px" }}>
+          <span style={{ color: "#74c391" }}>{counts.recorded} recorded</span>
+          <span style={{ color: "#34343b" }}> · </span>
+          <span style={{ color: counts.asserted > 0 ? "#d8b363" : "#75757f" }}>{counts.asserted} asserted</span>
         </span>
       </div>
       {rows.length === 0 ? (
-        <div style={{ fontSize: "10px", color: "#4ade80" }}>
+        <div style={{ fontSize: "12px", color: "#74c391" }}>
           {counts.total === 0 ? "No evidence nodes yet." : "Every evidence node is grounded in a recorded source."}
         </div>
       ) : (
         <>
-          <div style={{ fontSize: "9px", color: "#777", marginBottom: "8px", lineHeight: 1.5 }}>
+          <div style={{ fontSize: "11px", color: "#94949d", marginBottom: "8px", lineHeight: 1.5 }}>
             These evidence nodes carry a source string but no recorded source. Generated graphs invent authoritative-looking citations; nothing here is verified until a real source is attached.
           </div>
           {rows.map((r) => (
-            <div key={r.id} style={{ padding: "6px 8px", background: "#0A0A0A", borderRadius: "3px", borderLeft: "3px solid #fbbf24", marginBottom: "4px", fontSize: "10px" }}>
-              <div onClick={() => onSelectNode(r.id)} style={{ color: "#ccc", cursor: "pointer" }}>{r.title}</div>
-              <div style={{ color: "#555", fontSize: "9px", marginTop: "2px", wordBreak: "break-all" }}>claimed: {r.source || "(none)"}</div>
+            <div key={r.id} style={{ padding: "6px 8px", background: "#111113", borderRadius: "3px", borderLeft: "3px solid #d8b363", marginBottom: "4px", fontSize: "12px" }}>
+              <div onClick={() => onSelectNode(r.id)} style={{ color: "#d4d4d8", cursor: "pointer" }}>{r.title}</div>
+              <div style={{ color: "#75757f", fontSize: "11px", marginTop: "2px", wordBreak: "break-all" }}>claimed: {r.source || "(none)"}</div>
               {attaching === r.id ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px", marginTop: "6px" }}>
                   <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Real source URL" style={input} />
                   <input value={quote} onChange={(e) => setQuote(e.target.value)} placeholder="Supporting quote (optional)" style={input} />
-                  {msg && <div style={{ fontSize: "9px", color: "#f87171" }}>{msg}</div>}
+                  {msg && <div style={{ fontSize: "11px", color: "#e27f7f" }}>{msg}</div>}
                   <div style={{ display: "flex", gap: "4px" }}>
-                    <button onClick={submit} disabled={!url} style={btn({ background: "#4ade8022", borderColor: "#4ade80", color: "#4ade80" })}>Record</button>
+                    <button onClick={submit} disabled={!url} style={btn({ background: "#74c39122", borderColor: "#74c391", color: "#74c391" })}>Record</button>
                     <button onClick={() => { setAttaching(null); setMsg(null); }} style={btn()}>Cancel</button>
                   </div>
                 </div>
@@ -125,7 +125,7 @@ function IngestSection({ workspace, onProposalCreated }) {
   return (
     <div style={box}>
       <div style={{ ...label, marginBottom: "8px" }}>Ingest a document</div>
-      <div style={{ fontSize: "9px", color: "#777", marginBottom: "8px", lineHeight: 1.5 }}>
+      <div style={{ fontSize: "11px", color: "#94949d", marginBottom: "8px", lineHeight: 1.5 }}>
         The source is snapshotted into the living library and an LLM proposes the claims, arguments and objections it contains, each tied to a verbatim span. Nothing enters the live graph until you commit the nodes you accept below. Extraction takes a minute or two.
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -134,16 +134,16 @@ function IngestSection({ workspace, onProposalCreated }) {
         <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the document or transcript text…" rows={7} disabled={running}
           style={{ ...input, resize: "vertical" }} />
         <button onClick={start} disabled={running || (!text.trim() && !url.trim())} style={{
-          background: running || (!text.trim() && !url.trim()) ? "#222" : "#FF6B35",
-          color: running || (!text.trim() && !url.trim()) ? "#555" : "#0A0A0A",
-          border: "none", borderRadius: "3px", padding: "9px", fontSize: "10px",
-          cursor: running ? "default" : "pointer", fontFamily: mono, fontWeight: 600, letterSpacing: "1px",
+          background: running || (!text.trim() && !url.trim()) ? "#27272c" : "#e58a5c",
+          color: running || (!text.trim() && !url.trim()) ? "#75757f" : "#111113",
+          border: "none", borderRadius: "3px", padding: "9px", fontSize: "12px",
+          cursor: running ? "default" : "pointer", fontFamily: mono, fontWeight: 600, letterSpacing: "0.04em",
         }}>
           {running ? "⟳ EXTRACTING…" : "PROPOSE ARGUMENTATION"}
         </button>
-        {job && job.status === "failed" && <div style={{ fontSize: "10px", color: "#f87171" }}>Failed: {job.error}</div>}
+        {job && job.status === "failed" && <div style={{ fontSize: "12px", color: "#e27f7f" }}>Failed: {job.error}</div>}
         {job && job.status === "completed" && (
-          <div style={{ fontSize: "10px", color: "#4ade80" }}>
+          <div style={{ fontSize: "12px", color: "#74c391" }}>
             Proposal {job.result?.proposal_id} created: {job.result?.counts?.nodes} nodes, {job.result?.counts?.edges} edges (library evidence {job.result?.source_id}).
           </div>
         )}
@@ -167,7 +167,7 @@ function ProposalReview({ workspace, proposalId, onCommitted, onClose }) {
     }).catch((e) => setMsg(e.message));
   }, [workspace, proposalId]);
 
-  if (!pr) return <div style={{ fontSize: "10px", color: "#555" }}>{msg || "Loading…"}</div>;
+  if (!pr) return <div style={{ fontSize: "12px", color: "#75757f" }}>{msg || "Loading…"}</div>;
 
   const toggle = (id) => setAccepted((prev) => {
     const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n;
@@ -188,9 +188,9 @@ function ProposalReview({ workspace, proposalId, onCommitted, onClose }) {
   return (
     <div style={{ marginTop: "8px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-        <span style={{ fontSize: "10px", color: "#ccc" }}>{pr.title || proposalId}</span>
-        <span style={{ fontSize: "9px", color: committed ? "#4ade80" : "#fbbf24", textTransform: "uppercase" }}>{pr.status}</span>
-        <span style={{ fontSize: "9px", color: "#555" }}>{(pr.nodes || []).length} nodes · {(pr.edges || []).length} edges · evidence {pr.source_id}</span>
+        <span style={{ fontSize: "12px", color: "#d4d4d8" }}>{pr.title || proposalId}</span>
+        <span style={{ fontSize: "11px", color: committed ? "#74c391" : "#d8b363", textTransform: "uppercase" }}>{pr.status}</span>
+        <span style={{ fontSize: "11px", color: "#75757f" }}>{(pr.nodes || []).length} nodes · {(pr.edges || []).length} edges · evidence {pr.source_id}</span>
         <button onClick={onClose} style={btn({ marginLeft: "auto" })}>Close</button>
       </div>
       {!committed && (
@@ -199,43 +199,43 @@ function ProposalReview({ workspace, proposalId, onCommitted, onClose }) {
           <button onClick={() => setAccepted(new Set())} style={btn()}>None</button>
         </div>
       )}
-      <div style={{ maxHeight: "320px", overflow: "auto", border: "1px solid #222", borderRadius: "3px" }}>
+      <div style={{ maxHeight: "320px", overflow: "auto", border: "1px solid #27272c", borderRadius: "3px" }}>
         {(pr.nodes || []).map((n) => {
           const on = accepted.has(n.id);
-          const color = ROLE_COLORS[n.type] || "#60a5fa";
+          const color = ROLE_COLORS[n.type] || "#80a8dc";
           return (
             <div key={n.id} onClick={() => !committed && toggle(n.id)} style={{
-              padding: "6px 8px", cursor: committed ? "default" : "pointer", fontSize: "10px",
+              padding: "6px 8px", cursor: committed ? "default" : "pointer", fontSize: "12px",
               background: on ? `${color}12` : "transparent",
-              borderLeft: `3px solid ${on ? color : "#222"}`, borderBottom: "1px solid #1a1a1a",
+              borderLeft: `3px solid ${on ? color : "#27272c"}`, borderBottom: "1px solid #1f1f23",
             }}>
               <div style={{ display: "flex", gap: "6px", alignItems: "baseline" }}>
-                <span style={{ color, fontSize: "9px", textTransform: "uppercase", letterSpacing: "1px", flexShrink: 0 }}>{n.type || "claim"}</span>
-                <span style={{ color: on ? "#e0e0e0" : "#777", lineHeight: 1.4 }}>{n.text}</span>
-                {n.confidence != null && <span style={{ color: "#555", marginLeft: "auto", flexShrink: 0 }}>{Math.round(n.confidence * 100)}%</span>}
+                <span style={{ color, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.04em", flexShrink: 0 }}>{n.type || "claim"}</span>
+                <span style={{ color: on ? "#e4e4e7" : "#94949d", lineHeight: 1.4 }}>{n.text}</span>
+                {n.confidence != null && <span style={{ color: "#75757f", marginLeft: "auto", flexShrink: 0 }}>{Math.round(n.confidence * 100)}%</span>}
               </div>
               {typeof n.span === "string" && n.span && (
-                <div style={{ color: "#555", fontStyle: "italic", fontSize: "9px", marginTop: "2px", paddingLeft: "8px", borderLeft: "2px solid #333" }}>“{n.span.slice(0, 160)}{n.span.length > 160 ? "…" : ""}”</div>
+                <div style={{ color: "#75757f", fontStyle: "italic", fontSize: "11px", marginTop: "2px", paddingLeft: "8px", borderLeft: "2px solid #34343b" }}>“{n.span.slice(0, 160)}{n.span.length > 160 ? "…" : ""}”</div>
               )}
             </div>
           );
         })}
       </div>
       {(pr.edges || []).length > 0 && (
-        <div style={{ fontSize: "9px", color: "#555", marginTop: "6px", lineHeight: 1.6 }}>
+        <div style={{ fontSize: "11px", color: "#75757f", marginTop: "6px", lineHeight: 1.6 }}>
           {pr.edges.map((e, i) => (
-            <span key={i} style={{ marginRight: "10px" }}>{e.from || e.from_id} <span style={{ color: "#a78bfa" }}>—{e.rel}→</span> {e.to}</span>
+            <span key={i} style={{ marginRight: "10px" }}>{e.from || e.from_id} <span style={{ color: "#a597e2" }}>—{e.rel}→</span> {e.to}</span>
           ))}
         </div>
       )}
-      {msg && <div style={{ fontSize: "10px", color: msg.startsWith("Committed") ? "#4ade80" : "#f87171", marginTop: "6px" }}>{msg}</div>}
+      {msg && <div style={{ fontSize: "12px", color: msg.startsWith("Committed") ? "#74c391" : "#e27f7f", marginTop: "6px" }}>{msg}</div>}
       {!committed && (
         <button onClick={commit} disabled={busy || accepted.size === 0} style={{
           marginTop: "8px", width: "100%",
-          background: busy || accepted.size === 0 ? "#222" : "#FF6B35",
-          color: busy || accepted.size === 0 ? "#555" : "#0A0A0A",
-          border: "none", borderRadius: "3px", padding: "9px", fontSize: "10px",
-          cursor: "pointer", fontFamily: mono, fontWeight: 600, letterSpacing: "1px",
+          background: busy || accepted.size === 0 ? "#27272c" : "#e58a5c",
+          color: busy || accepted.size === 0 ? "#75757f" : "#111113",
+          border: "none", borderRadius: "3px", padding: "9px", fontSize: "12px",
+          cursor: "pointer", fontFamily: mono, fontWeight: 600, letterSpacing: "0.04em",
         }}>
           {busy ? "COMMITTING…" : `COMMIT ${accepted.size} ACCEPTED NODE${accepted.size === 1 ? "" : "S"}`}
         </button>
@@ -257,16 +257,16 @@ function ProposalsSection({ workspace, refreshKey, onUpdated }) {
   return (
     <div style={box}>
       <div style={{ ...label, marginBottom: "8px" }}>Proposals ({list.length})</div>
-      {list.length === 0 && <div style={{ fontSize: "10px", color: "#444", fontStyle: "italic" }}>No ingestion proposals yet.</div>}
+      {list.length === 0 && <div style={{ fontSize: "12px", color: "#5b5b64", fontStyle: "italic" }}>No ingestion proposals yet.</div>}
       {list.map((p) => (
         <div key={p.proposal_id} onClick={() => setOpen(open === p.proposal_id ? null : p.proposal_id)} style={{
-          display: "flex", gap: "8px", alignItems: "center", padding: "6px 8px", cursor: "pointer", fontSize: "10px",
-          background: open === p.proposal_id ? "#FF6B3512" : "#0A0A0A", borderRadius: "3px", marginBottom: "4px",
-          borderLeft: `3px solid ${p.status === "committed" ? "#4ade80" : "#fbbf24"}`,
+          display: "flex", gap: "8px", alignItems: "center", padding: "6px 8px", cursor: "pointer", fontSize: "12px",
+          background: open === p.proposal_id ? "#e58a5c12" : "#111113", borderRadius: "3px", marginBottom: "4px",
+          borderLeft: `3px solid ${p.status === "committed" ? "#74c391" : "#d8b363"}`,
         }}>
-          <span style={{ color: "#ccc", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.title || p.proposal_id}</span>
-          <span style={{ color: "#555" }}>{p.nodes} nodes</span>
-          <span style={{ color: p.status === "committed" ? "#4ade80" : "#fbbf24", fontSize: "9px", textTransform: "uppercase" }}>{p.status}</span>
+          <span style={{ color: "#d4d4d8", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.title || p.proposal_id}</span>
+          <span style={{ color: "#75757f" }}>{p.nodes} nodes</span>
+          <span style={{ color: p.status === "committed" ? "#74c391" : "#d8b363", fontSize: "11px", textTransform: "uppercase" }}>{p.status}</span>
         </div>
       ))}
       {open && (
@@ -286,7 +286,7 @@ function ProposalsSection({ workspace, refreshKey, onUpdated }) {
 export default function SourcesPanel({ workspace, onSelectNode, onUpdated }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const bump = () => setRefreshKey((k) => k + 1);
-  if (!workspace) return <div style={{ color: "#555", fontSize: "10px" }}>Select a workspace first.</div>;
+  if (!workspace) return <div style={{ color: "#75757f", fontSize: "12px" }}>Select a workspace first.</div>;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "760px" }}>
       <UnsourcedSection workspace={workspace} onSelectNode={onSelectNode} onUpdated={() => { bump(); onUpdated(); }} refreshKey={refreshKey} />

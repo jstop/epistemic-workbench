@@ -11,16 +11,16 @@ const NODE_ROLES = ["claim", "thesis", "objection", "concession"];
 const SUPPORT_MODES = ["conjunctive", "disjunctive", "independent"];
 const RELATIONS = ["supports", "refutes", "rebuts", "concedes", "grounds", "narrows", "supersedes"];
 const ROLE_SYMBOLS = { claim: "●", thesis: "◉", objection: "◆", concession: "◇", evidence: "■" };
-const ROLE_COLORS = { claim: "#60a5fa", thesis: "#FF6B35", objection: "#f87171", concession: "#fb923c", evidence: "#4ade80" };
+const ROLE_COLORS = { claim: "#80a8dc", thesis: "#e58a5c", objection: "#e27f7f", concession: "#d99a66", evidence: "#74c391" };
 
 function NodeSelect({ value, onChange, nodes, placeholder }) {
   return (
     <select
       value={value} onChange={onChange}
       style={{
-        width: "100%", background: "#141414", border: "1px solid #222",
-        borderRadius: "3px", color: "#e0e0e0", padding: "8px 10px",
-        fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+        width: "100%", background: "#18181b", border: "1px solid #27272c",
+        borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px",
+        fontSize: "13px", fontFamily: "var(--font-ui)",
         outline: "none", marginTop: "4px", boxSizing: "border-box",
       }}
     >
@@ -35,7 +35,7 @@ function NodeSelect({ value, onChange, nodes, placeholder }) {
 }
 
 function Label({ children }) {
-  return <label style={{ fontSize: "9px", color: "#555", letterSpacing: "1px", textTransform: "uppercase" }}>{children}</label>;
+  return <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>{children}</label>;
 }
 
 function Input({ value, onChange, placeholder, ...props }) {
@@ -43,9 +43,9 @@ function Input({ value, onChange, placeholder, ...props }) {
     <input
       value={value} onChange={onChange} placeholder={placeholder}
       style={{
-        width: "100%", background: "#141414", border: "1px solid #222",
-        borderRadius: "3px", color: "#e0e0e0", padding: "8px 10px",
-        fontSize: "12px", fontFamily: "'JetBrains Mono', monospace",
+        width: "100%", background: "#18181b", border: "1px solid #27272c",
+        borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px",
+        fontSize: "13px", fontFamily: "var(--font-ui)",
         outline: "none", marginTop: "4px", boxSizing: "border-box",
       }}
       {...props}
@@ -58,9 +58,9 @@ function Select({ value, onChange, options }) {
     <select
       value={value} onChange={onChange}
       style={{
-        width: "100%", background: "#141414", border: "1px solid #222",
-        borderRadius: "3px", color: "#e0e0e0", padding: "8px 10px",
-        fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+        width: "100%", background: "#18181b", border: "1px solid #27272c",
+        borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px",
+        fontSize: "13px", fontFamily: "var(--font-ui)",
         outline: "none", marginTop: "4px", boxSizing: "border-box",
       }}
     >
@@ -74,12 +74,12 @@ function SubmitButton({ onClick, disabled, children }) {
     <button
       onClick={onClick} disabled={disabled}
       style={{
-        background: disabled ? "#222" : "#FF6B35",
-        color: disabled ? "#555" : "#0A0A0A",
+        background: disabled ? "#27272c" : "#e58a5c",
+        color: disabled ? "#75757f" : "#111113",
         border: "none", borderRadius: "3px", padding: "10px",
-        fontSize: "11px", cursor: disabled ? "default" : "pointer",
-        fontFamily: "'JetBrains Mono', monospace", fontWeight: 600,
-        letterSpacing: "1px", width: "100%",
+        fontSize: "13px", cursor: disabled ? "default" : "pointer",
+        fontFamily: "var(--font-ui)", fontWeight: 600,
+        letterSpacing: "0.04em", width: "100%",
       }}
     >
       {children}
@@ -198,14 +198,14 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
   };
 
   if (!workspace) {
-    return <div style={{ color: "#555", fontSize: "10px" }}>Select a workspace first.</div>;
+    return <div style={{ color: "#75757f", fontSize: "12px" }}>Select a workspace first.</div>;
   }
 
   const togglePremise = (id) => {
     setArgPremises((prev) => prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]);
   };
 
-  const confColor = confidence >= 0.8 ? "#f87171" : confidence >= 0.5 ? "#fbbf24" : "#60a5fa";
+  const confColor = confidence >= 0.8 ? "#e27f7f" : confidence >= 0.5 ? "#d8b363" : "#80a8dc";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -216,11 +216,11 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
             key={m}
             onClick={() => setMode(m)}
             style={{
-              flex: 1, background: mode === m ? "#FF6B3522" : "#141414",
-              border: `1px solid ${mode === m ? "#FF6B35" : "#222"}`,
-              color: mode === m ? "#FF6B35" : "#666",
-              padding: "6px 0", borderRadius: "3px", fontSize: "10px",
-              cursor: "pointer", fontFamily: "'JetBrains Mono', monospace",
+              flex: 1, background: mode === m ? "#e58a5c22" : "#18181b",
+              border: `1px solid ${mode === m ? "#e58a5c" : "#27272c"}`,
+              color: mode === m ? "#e58a5c" : "#80808a",
+              padding: "6px 0", borderRadius: "3px", fontSize: "12px",
+              cursor: "pointer", fontFamily: "var(--font-ui)",
               textTransform: "uppercase",
             }}
           >
@@ -232,21 +232,21 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
       {/* Quick text node (F1) */}
       {mode === "text" && (
         <>
-          <div style={{ fontSize: "9px", color: "#555", lineHeight: 1.5 }}>
+          <div style={{ fontSize: "11px", color: "#75757f", lineHeight: 1.5 }}>
             Write the statement in plain language and pick its dialectical role. Objections and concessions are first-class nodes; link them with a typed edge afterwards.
           </div>
           <div><Label>Statement</Label>
             <textarea value={qText} onChange={(e) => setQText(e.target.value)} placeholder="e.g. Reputation systems cannot assign responsibility across contexts" rows={3}
-              style={{ width: "100%", background: "#141414", border: "1px solid #222", borderRadius: "3px", color: "#e0e0e0", padding: "8px 10px", fontSize: "12px", fontFamily: "'JetBrains Mono', monospace", outline: "none", marginTop: "4px", boxSizing: "border-box", resize: "vertical" }} />
+              style={{ width: "100%", background: "#18181b", border: "1px solid #27272c", borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px", fontSize: "13px", fontFamily: "var(--font-ui)", outline: "none", marginTop: "4px", boxSizing: "border-box", resize: "vertical" }} />
           </div>
           <div><Label>Role</Label>
             <div style={{ display: "flex", gap: "4px", marginTop: "4px" }}>
               {NODE_ROLES.map((r) => (
                 <button key={r} onClick={() => setQRole(r)} style={{
-                  flex: 1, background: qRole === r ? `${ROLE_COLORS[r]}22` : "#141414",
-                  border: `1px solid ${qRole === r ? ROLE_COLORS[r] : "#222"}`,
-                  color: qRole === r ? ROLE_COLORS[r] : "#666", padding: "6px 0", borderRadius: "3px",
-                  fontSize: "10px", cursor: "pointer", fontFamily: "'JetBrains Mono', monospace",
+                  flex: 1, background: qRole === r ? `${ROLE_COLORS[r]}22` : "#18181b",
+                  border: `1px solid ${qRole === r ? ROLE_COLORS[r] : "#27272c"}`,
+                  color: qRole === r ? ROLE_COLORS[r] : "#80808a", padding: "6px 0", borderRadius: "3px",
+                  fontSize: "12px", cursor: "pointer", fontFamily: "var(--font-ui)",
                 }}>{ROLE_SYMBOLS[r]} {r}</button>
               ))}
             </div>
@@ -254,9 +254,9 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
           <div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <Label>Confidence</Label>
-              <span style={{ fontSize: "12px", color: "#FF6B35" }}>{(qConf * 100).toFixed(0)}%</span>
+              <span style={{ fontSize: "13px", color: "#e58a5c" }}>{(qConf * 100).toFixed(0)}%</span>
             </div>
-            <input type="range" min="5" max="99" value={qConf * 100} onChange={(e) => setQConf(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#FF6B35" }} />
+            <input type="range" min="5" max="99" value={qConf * 100} onChange={(e) => setQConf(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#e58a5c" }} />
           </div>
           <div><Label>Modality</Label><Select value={qModality} onChange={(e) => setQModality(e.target.value)} options={MODALITIES} /></div>
           <SubmitButton onClick={addQuick} disabled={!qText.trim()}>ADD {qRole.toUpperCase()}</SubmitButton>
@@ -266,7 +266,7 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
       {/* Typed link (F1) */}
       {mode === "link" && (
         <>
-          <div style={{ fontSize: "9px", color: "#555", lineHeight: 1.5 }}>
+          <div style={{ fontSize: "11px", color: "#75757f", lineHeight: 1.5 }}>
             Edges are the lossless source of truth. supports / grounds create an argument; refutes / rebuts / concedes attach a defeater; supersedes marks the target as history.
           </div>
           <div><Label>From</Label><NodeSelect value={linkFrom} onChange={(e) => setLinkFrom(e.target.value)} nodes={graphNodes} placeholder="Select source…" /></div>
@@ -280,15 +280,15 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
       {mode === "import" && (
         <>
           <button onClick={doExport} style={{
-            background: "#141414", border: "1px solid #333", color: "#888", borderRadius: "3px",
-            padding: "8px", fontSize: "10px", cursor: "pointer", fontFamily: "'JetBrains Mono', monospace", letterSpacing: "1px",
+            background: "#18181b", border: "1px solid #34343b", color: "#a1a1aa", borderRadius: "3px",
+            padding: "8px", fontSize: "12px", cursor: "pointer", fontFamily: "var(--font-ui)", letterSpacing: "0.04em",
           }}>EXPORT WORKSPACE → CLIPBOARD (epist-graph/v1)</button>
           <div><Label>Import JSON (epist-graph/v1 export or a {"{nodes, edges}"} document)</Label>
             <textarea value={importText} onChange={(e) => setImportText(e.target.value)} placeholder='{"nodes": [...], "edges": [...]}' rows={8}
-              style={{ width: "100%", background: "#141414", border: "1px solid #222", borderRadius: "3px", color: "#e0e0e0", padding: "8px 10px", fontSize: "10px", fontFamily: "'JetBrains Mono', monospace", outline: "none", marginTop: "4px", boxSizing: "border-box", resize: "vertical" }} />
+              style={{ width: "100%", background: "#18181b", border: "1px solid #27272c", borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px", fontSize: "12px", fontFamily: "var(--font-ui)", outline: "none", marginTop: "4px", boxSizing: "border-box", resize: "vertical" }} />
           </div>
           <div><Label>Mode</Label><Select value={importMode} onChange={(e) => setImportMode(e.target.value)} options={["merge", "replace"]} /></div>
-          {ioMsg && <div style={{ fontSize: "10px", color: "#4ade80", lineHeight: 1.5 }}>{ioMsg}</div>}
+          {ioMsg && <div style={{ fontSize: "12px", color: "#74c391", lineHeight: 1.5 }}>{ioMsg}</div>}
           <SubmitButton onClick={doImport} disabled={!importText.trim()}>IMPORT</SubmitButton>
         </>
       )}
@@ -302,9 +302,9 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
           <div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <Label>Confidence</Label>
-              <span style={{ fontSize: "12px", color: confColor }}>{(confidence * 100).toFixed(0)}%</span>
+              <span style={{ fontSize: "13px", color: confColor }}>{(confidence * 100).toFixed(0)}%</span>
             </div>
-            <input type="range" min="5" max="99" value={confidence * 100} onChange={(e) => setConfidence(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#FF6B35" }} />
+            <input type="range" min="5" max="99" value={confidence * 100} onChange={(e) => setConfidence(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#e58a5c" }} />
           </div>
           <div><Label>Modality</Label><Select value={modality} onChange={(e) => setModality(e.target.value)} options={MODALITIES} /></div>
           <div><Label>Notes</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Why do you believe this?" /></div>
@@ -322,9 +322,9 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
           <div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <Label>Reliability</Label>
-              <span style={{ fontSize: "12px", color: "#FF6B35" }}>{(evReliability * 100).toFixed(0)}%</span>
+              <span style={{ fontSize: "13px", color: "#e58a5c" }}>{(evReliability * 100).toFixed(0)}%</span>
             </div>
-            <input type="range" min="5" max="99" value={evReliability * 100} onChange={(e) => setEvReliability(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#FF6B35" }} />
+            <input type="range" min="5" max="99" value={evReliability * 100} onChange={(e) => setEvReliability(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#e58a5c" }} />
           </div>
           <SubmitButton onClick={addEvidence} disabled={!evTitle.trim() || !evDesc.trim()}>ADD EVIDENCE</SubmitButton>
         </>
@@ -338,9 +338,9 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
             <select
               value={argConclusion} onChange={(e) => setArgConclusion(e.target.value)}
               style={{
-                width: "100%", background: "#141414", border: "1px solid #222",
-                borderRadius: "3px", color: "#e0e0e0", padding: "8px 10px",
-                fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+                width: "100%", background: "#18181b", border: "1px solid #27272c",
+                borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px",
+                fontSize: "13px", fontFamily: "var(--font-ui)",
                 outline: "none", marginTop: "4px", boxSizing: "border-box",
               }}
             >
@@ -352,19 +352,19 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
           </div>
           <div>
             <Label>Premises (click to select)</Label>
-            <div style={{ maxHeight: "150px", overflow: "auto", marginTop: "4px", border: "1px solid #222", borderRadius: "3px" }}>
+            <div style={{ maxHeight: "150px", overflow: "auto", marginTop: "4px", border: "1px solid #27272c", borderRadius: "3px" }}>
               {graphNodes.map((n) => (
                 <div
                   key={n.id}
                   onClick={() => togglePremise(n.id)}
                   style={{
-                    padding: "5px 8px", cursor: "pointer", fontSize: "10px",
-                    background: argPremises.includes(n.id) ? "#FF6B3522" : "transparent",
-                    borderLeft: argPremises.includes(n.id) ? "3px solid #FF6B35" : "3px solid transparent",
-                    color: argPremises.includes(n.id) ? "#FF6B35" : "#888",
+                    padding: "5px 8px", cursor: "pointer", fontSize: "12px",
+                    background: argPremises.includes(n.id) ? "#e58a5c22" : "transparent",
+                    borderLeft: argPremises.includes(n.id) ? "3px solid #e58a5c" : "3px solid transparent",
+                    color: argPremises.includes(n.id) ? "#e58a5c" : "#a1a1aa",
                   }}
                 >
-                  <span style={{ color: ROLE_COLORS[n.node_type || n.type] || "#60a5fa", marginRight: "6px" }}>
+                  <span style={{ color: ROLE_COLORS[n.node_type || n.type] || "#80a8dc", marginRight: "6px" }}>
                     {ROLE_SYMBOLS[n.node_type || n.type] || "●"}
                   </span>
                   {n.label.length > 35 ? n.label.slice(0, 33) + "…" : n.label}
@@ -378,9 +378,9 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
           <div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <Label>Confidence</Label>
-              <span style={{ fontSize: "12px", color: "#FF6B35" }}>{(argConfidence * 100).toFixed(0)}%</span>
+              <span style={{ fontSize: "13px", color: "#e58a5c" }}>{(argConfidence * 100).toFixed(0)}%</span>
             </div>
-            <input type="range" min="5" max="99" value={argConfidence * 100} onChange={(e) => setArgConfidence(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#FF6B35" }} />
+            <input type="range" min="5" max="99" value={argConfidence * 100} onChange={(e) => setArgConfidence(parseInt(e.target.value) / 100)} style={{ width: "100%", marginTop: "4px", accentColor: "#e58a5c" }} />
           </div>
           <SubmitButton onClick={addArgument} disabled={!argConclusion || argPremises.length === 0}>ADD ARGUMENT</SubmitButton>
         </>

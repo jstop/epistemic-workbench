@@ -4,76 +4,76 @@ import remarkGfm from "remark-gfm";
 import * as api from "../api.js";
 
 const markdownStyles = {
-  fontSize: "11px",
+  fontSize: "13px",
   lineHeight: "1.6",
-  color: "#ccc",
-  fontFamily: "'JetBrains Mono', monospace",
+  color: "#d4d4d8",
+  fontFamily: "var(--font-ui)",
 };
 
 const markdownComponents = {
   h1: ({ node, ...props }) => (
-    <h1 style={{ fontSize: "13px", color: "#FF6B35", marginTop: "16px", marginBottom: "8px",
-      letterSpacing: "1px", textTransform: "uppercase", borderBottom: "1px solid #333",
+    <h1 style={{ fontSize: "14px", color: "#e58a5c", marginTop: "16px", marginBottom: "8px",
+      letterSpacing: "0.04em", textTransform: "uppercase", borderBottom: "1px solid #34343b",
       paddingBottom: "4px" }} {...props} />
   ),
   h2: ({ node, ...props }) => (
-    <h2 style={{ fontSize: "12px", color: "#a78bfa", marginTop: "14px", marginBottom: "6px",
-      letterSpacing: "1px", textTransform: "uppercase" }} {...props} />
+    <h2 style={{ fontSize: "13px", color: "#a597e2", marginTop: "14px", marginBottom: "6px",
+      letterSpacing: "0.04em", textTransform: "uppercase" }} {...props} />
   ),
   h3: ({ node, ...props }) => (
-    <h3 style={{ fontSize: "11px", color: "#888", marginTop: "10px", marginBottom: "4px" }} {...props} />
+    <h3 style={{ fontSize: "13px", color: "#a1a1aa", marginTop: "10px", marginBottom: "4px" }} {...props} />
   ),
   p: ({ node, ...props }) => (
-    <p style={{ margin: "6px 0", color: "#ccc" }} {...props} />
+    <p style={{ margin: "6px 0", color: "#d4d4d8" }} {...props} />
   ),
   ul: ({ node, ...props }) => (
     <ul style={{ paddingLeft: "18px", margin: "4px 0" }} {...props} />
   ),
   li: ({ node, ...props }) => (
-    <li style={{ margin: "2px 0", fontSize: "11px", color: "#aaa" }} {...props} />
+    <li style={{ margin: "2px 0", fontSize: "13px", color: "#b8b8c0" }} {...props} />
   ),
   strong: ({ node, ...props }) => (
-    <strong style={{ color: "#e0e0e0", fontWeight: 600 }} {...props} />
+    <strong style={{ color: "#e4e4e7", fontWeight: 600 }} {...props} />
   ),
   em: ({ node, ...props }) => (
-    <em style={{ color: "#888", fontStyle: "italic" }} {...props} />
+    <em style={{ color: "#a1a1aa", fontStyle: "italic" }} {...props} />
   ),
   blockquote: ({ node, ...props }) => (
     <blockquote style={{
-      borderLeft: "3px solid #FF6B35", paddingLeft: "10px", margin: "8px 0",
-      color: "#ccc", fontStyle: "italic",
+      borderLeft: "3px solid #e58a5c", paddingLeft: "10px", margin: "8px 0",
+      color: "#d4d4d8", fontStyle: "italic",
     }} {...props} />
   ),
   table: ({ node, ...props }) => (
     <table style={{
-      borderCollapse: "collapse", margin: "8px 0", fontSize: "10px",
+      borderCollapse: "collapse", margin: "8px 0", fontSize: "12px",
       width: "100%",
     }} {...props} />
   ),
   th: ({ node, ...props }) => (
     <th style={{
-      border: "1px solid #333", padding: "4px 8px",
-      textAlign: "left", color: "#FF6B35", background: "#141414",
+      border: "1px solid #34343b", padding: "4px 8px",
+      textAlign: "left", color: "#e58a5c", background: "#18181b",
       fontWeight: 600,
     }} {...props} />
   ),
   td: ({ node, ...props }) => (
     <td style={{
-      border: "1px solid #333", padding: "4px 8px",
-      color: "#ccc",
+      border: "1px solid #34343b", padding: "4px 8px",
+      color: "#d4d4d8",
     }} {...props} />
   ),
   code: ({ node, inline, ...props }) =>
     inline ? (
       <code style={{
-        background: "#141414", padding: "1px 4px", borderRadius: "2px",
-        color: "#a78bfa", fontSize: "10px",
+        background: "#18181b", padding: "1px 4px", borderRadius: "2px",
+        color: "#a597e2", fontSize: "12px",
       }} {...props} />
     ) : (
       <code {...props} />
     ),
   del: ({ node, ...props }) => (
-    <del style={{ color: "#666", textDecoration: "line-through" }} {...props} />
+    <del style={{ color: "#80808a", textDecoration: "line-through" }} {...props} />
   ),
 };
 
@@ -134,22 +134,22 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "#0d0d0d", border: "1px solid #333", borderRadius: "4px",
+          background: "#141417", border: "1px solid #34343b", borderRadius: "4px",
           width: "780px", maxWidth: "92vw", maxHeight: "85vh",
           display: "flex", flexDirection: "column",
-          fontFamily: "'JetBrains Mono', monospace", color: "#e0e0e0",
+          fontFamily: "var(--font-ui)", color: "#e4e4e7",
         }}
       >
         {/* Header */}
         <div style={{
           padding: "14px 20px",
-          borderBottom: "1px solid #333",
+          borderBottom: "1px solid #34343b",
           display: "flex", alignItems: "center", justifyContent: "space-between",
           flexShrink: 0,
         }}>
           <div style={{
-            fontSize: "10px", letterSpacing: "3px",
-            color: mode === "merge" ? "#a78bfa" : "#FF6B35",
+            fontSize: "12px", letterSpacing: "0.08em",
+            color: mode === "merge" ? "#a597e2" : "#e58a5c",
             textTransform: "uppercase",
           }}>
             {title}
@@ -157,10 +157,10 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
           <button
             onClick={onClose}
             style={{
-              background: "transparent", border: "1px solid #333",
-              color: "#888", borderRadius: "3px", padding: "4px 10px",
-              fontSize: "10px", cursor: "pointer",
-              fontFamily: "'JetBrains Mono', monospace",
+              background: "transparent", border: "1px solid #34343b",
+              color: "#a1a1aa", borderRadius: "3px", padding: "4px 10px",
+              fontSize: "12px", cursor: "pointer",
+              fontFamily: "var(--font-ui)",
             }}
           >
             ✕ Close
@@ -170,26 +170,26 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
         {/* Body */}
         <div style={{ flex: 1, overflow: "auto", padding: "16px 20px" }}>
           {loading && (
-            <div style={{ color: "#666", fontSize: "11px", textAlign: "center", padding: "30px" }}>
+            <div style={{ color: "#80808a", fontSize: "13px", textAlign: "center", padding: "30px" }}>
               Loading…
             </div>
           )}
           {error && (
-            <div style={{ color: "#f87171", fontSize: "11px", padding: "12px" }}>
+            <div style={{ color: "#e27f7f", fontSize: "13px", padding: "12px" }}>
               {error}
             </div>
           )}
 
           {mode === "merge" && !mergeResult && !merging && (
             <div style={{ marginBottom: "20px" }}>
-              <div style={{ fontSize: "10px", color: "#888", marginBottom: "10px" }}>
+              <div style={{ fontSize: "12px", color: "#a1a1aa", marginBottom: "10px" }}>
                 Choose merge mode:
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <label style={{
                   display: "flex", alignItems: "flex-start", gap: "8px",
-                  padding: "10px", background: "#141414", borderRadius: "3px",
-                  border: `1px solid ${mergeMode === "synthesize" ? "#a78bfa" : "#222"}`,
+                  padding: "10px", background: "#18181b", borderRadius: "3px",
+                  border: `1px solid ${mergeMode === "synthesize" ? "#a597e2" : "#27272c"}`,
                   cursor: "pointer",
                 }}>
                   <input
@@ -199,10 +199,10 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                     style={{ marginTop: "2px" }}
                   />
                   <div>
-                    <div style={{ fontSize: "11px", color: "#a78bfa", fontWeight: 600 }}>
+                    <div style={{ fontSize: "13px", color: "#a597e2", fontWeight: 600 }}>
                       Synthesize
                     </div>
-                    <div style={{ fontSize: "10px", color: "#888", marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: "#a1a1aa", marginTop: "2px" }}>
                       Use the LLM to synthesize a new thesis incorporating the strongest insights
                       from both forks. Creates a new <code>merge/...</code> branch with a regenerated
                       argument graph. ~30-60s.
@@ -211,8 +211,8 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                 </label>
                 <label style={{
                   display: "flex", alignItems: "flex-start", gap: "8px",
-                  padding: "10px", background: "#141414", borderRadius: "3px",
-                  border: `1px solid ${mergeMode === "pick" ? "#a78bfa" : "#222"}`,
+                  padding: "10px", background: "#18181b", borderRadius: "3px",
+                  border: `1px solid ${mergeMode === "pick" ? "#a597e2" : "#27272c"}`,
                   cursor: "pointer",
                 }}>
                   <input
@@ -222,10 +222,10 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                     style={{ marginTop: "2px" }}
                   />
                   <div>
-                    <div style={{ fontSize: "11px", color: "#a78bfa", fontWeight: 600 }}>
+                    <div style={{ fontSize: "13px", color: "#a597e2", fontWeight: 600 }}>
                       Pick wholesale
                     </div>
-                    <div style={{ fontSize: "10px", color: "#888", marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: "#a1a1aa", marginTop: "2px" }}>
                       Adopt the source fork wholesale. The current branch is left as-is in git
                       history; you switch to the source branch.
                     </div>
@@ -236,13 +236,13 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                 onClick={runMerge}
                 style={{
                   marginTop: "12px",
-                  background: "#a78bfa22",
-                  border: "1px solid #a78bfa",
-                  color: "#a78bfa",
+                  background: "#a597e222",
+                  border: "1px solid #a597e2",
+                  color: "#a597e2",
                   borderRadius: "3px", padding: "10px 16px",
-                  fontSize: "11px", cursor: "pointer",
-                  fontFamily: "'JetBrains Mono', monospace",
-                  letterSpacing: "1px", textTransform: "uppercase",
+                  fontSize: "13px", cursor: "pointer",
+                  fontFamily: "var(--font-ui)",
+                  letterSpacing: "0.04em", textTransform: "uppercase",
                   width: "100%",
                 }}
               >
@@ -252,7 +252,7 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
           )}
 
           {merging && (
-            <div style={{ color: "#a78bfa", fontSize: "11px", textAlign: "center", padding: "30px" }}>
+            <div style={{ color: "#a597e2", fontSize: "13px", textAlign: "center", padding: "30px" }}>
               ⟳ Synthesizing…
             </div>
           )}
@@ -270,13 +270,13 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
               onClick={() => { onMerged && onMerged(); }}
               style={{
                 marginTop: "16px",
-                background: "#a78bfa22",
-                border: "1px solid #a78bfa",
-                color: "#a78bfa",
+                background: "#a597e222",
+                border: "1px solid #a597e2",
+                color: "#a597e2",
                 borderRadius: "3px", padding: "10px 16px",
-                fontSize: "11px", cursor: "pointer",
-                fontFamily: "'JetBrains Mono', monospace",
-                letterSpacing: "1px", textTransform: "uppercase",
+                fontSize: "13px", cursor: "pointer",
+                fontFamily: "var(--font-ui)",
+                letterSpacing: "0.04em", textTransform: "uppercase",
                 width: "100%",
               }}
             >

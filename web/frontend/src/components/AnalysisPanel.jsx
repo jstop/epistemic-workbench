@@ -2,15 +2,15 @@ import { useState, useEffect } from "react";
 import * as api from "../api.js";
 
 const SEV = {
-  error: { color: "#f87171", icon: "▲" },
-  warning: { color: "#fbbf24", icon: "◆" },
-  info: { color: "#60a5fa", icon: "●" },
+  error: { color: "#e27f7f", icon: "▲" },
+  warning: { color: "#d8b363", icon: "◆" },
+  info: { color: "#80a8dc", icon: "●" },
 };
 
 const RISK = {
-  high: { color: "#f87171" },
-  medium: { color: "#fbbf24" },
-  low: { color: "#60a5fa" },
+  high: { color: "#e27f7f" },
+  medium: { color: "#d8b363" },
+  low: { color: "#80a8dc" },
 };
 
 function Section({ title, children, defaultOpen = true }) {
@@ -21,8 +21,8 @@ function Section({ title, children, defaultOpen = true }) {
         onClick={() => setOpen(!open)}
         style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px" }}
       >
-        <span style={{ fontSize: "10px", color: "#555" }}>{open ? "▼" : "▶"}</span>
-        <span style={{ fontSize: "10px", color: "#FF6B35", letterSpacing: "1px", textTransform: "uppercase" }}>{title}</span>
+        <span style={{ fontSize: "12px", color: "#75757f" }}>{open ? "▼" : "▶"}</span>
+        <span style={{ fontSize: "12px", color: "#e58a5c", letterSpacing: "0.04em", textTransform: "uppercase" }}>{title}</span>
       </div>
       {open && children}
     </div>
@@ -58,19 +58,19 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
   };
 
   if (!workspace) {
-    return <div style={{ color: "#555", fontSize: "10px" }}>Select a workspace first.</div>;
+    return <div style={{ color: "#75757f", fontSize: "12px" }}>Select a workspace first.</div>;
   }
 
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-        <span style={{ fontSize: "9px", color: "#555", letterSpacing: "1px", textTransform: "uppercase" }}>
+        <span style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>
           {coherence.length + blindSpots.length} issue{coherence.length + blindSpots.length !== 1 ? "s" : ""}
         </span>
         <button onClick={refresh} style={{
-          background: "transparent", border: "1px solid #333", borderRadius: "3px",
-          color: "#666", padding: "2px 8px", fontSize: "9px", cursor: "pointer",
-          fontFamily: "'JetBrains Mono', monospace",
+          background: "transparent", border: "1px solid #34343b", borderRadius: "3px",
+          color: "#80808a", padding: "2px 8px", fontSize: "11px", cursor: "pointer",
+          fontFamily: "var(--font-ui)",
         }}>
           REFRESH
         </button>
@@ -78,7 +78,7 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
 
       <Section title={`Coherence (${coherence.length})`}>
         {coherence.length === 0 ? (
-          <div style={{ fontSize: "10px", color: "#4ade80" }}>No coherence issues</div>
+          <div style={{ fontSize: "12px", color: "#74c391" }}>No coherence issues</div>
         ) : (
           coherence.map((iss, i) => {
             const sev = SEV[iss.severity] || SEV.info;
@@ -89,17 +89,17 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
                 onMouseEnter={() => onHighlight(iss.objects || [])}
                 onMouseLeave={() => onHighlight([])}
                 style={{
-                  padding: "8px", background: "#141414", borderRadius: "4px",
+                  padding: "8px", background: "#18181b", borderRadius: "4px",
                   borderLeft: `3px solid ${sev.color}`, marginBottom: "6px", cursor: "pointer",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "3px" }}>
-                  <span style={{ color: sev.color, fontSize: "8px" }}>{sev.icon}</span>
-                  <span style={{ fontSize: "9px", color: sev.color, textTransform: "uppercase", letterSpacing: "1px" }}>
+                  <span style={{ color: sev.color, fontSize: "10px" }}>{sev.icon}</span>
+                  <span style={{ fontSize: "11px", color: sev.color, textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     {iss.check}
                   </span>
                 </div>
-                <div style={{ fontSize: "10px", color: "#ccc", lineHeight: "1.4" }}>{iss.message}</div>
+                <div style={{ fontSize: "12px", color: "#d4d4d8", lineHeight: "1.4" }}>{iss.message}</div>
               </div>
             );
           })
@@ -108,7 +108,7 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
 
       <Section title={`Blind Spots (${blindSpots.length})`}>
         {blindSpots.length === 0 ? (
-          <div style={{ fontSize: "10px", color: "#4ade80" }}>No blind spots detected</div>
+          <div style={{ fontSize: "12px", color: "#74c391" }}>No blind spots detected</div>
         ) : (
           blindSpots.map((sp, i) => {
             const risk = RISK[sp.risk] || RISK.low;
@@ -119,14 +119,14 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
                 onMouseEnter={() => onHighlight(sp.claim_id ? [sp.claim_id] : [])}
                 onMouseLeave={() => onHighlight([])}
                 style={{
-                  padding: "8px", background: "#141414", borderRadius: "4px",
+                  padding: "8px", background: "#18181b", borderRadius: "4px",
                   borderLeft: `3px solid ${risk.color}`, marginBottom: "6px", cursor: "pointer",
                 }}
               >
-                <div style={{ fontSize: "9px", color: risk.color, textTransform: "uppercase", letterSpacing: "1px", marginBottom: "3px" }}>
+                <div style={{ fontSize: "11px", color: risk.color, textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "3px" }}>
                   {sp.risk} risk
                 </div>
-                <div style={{ fontSize: "10px", color: "#ccc", lineHeight: "1.4" }}>{sp.message}</div>
+                <div style={{ fontSize: "12px", color: "#d4d4d8", lineHeight: "1.4" }}>{sp.message}</div>
               </div>
             );
           })
@@ -137,11 +137,11 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
         <Section title="Stress Test" defaultOpen={true}>
           {stressTest.attack_surfaces?.length > 0 && (
             <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "9px", color: "#f87171", marginBottom: "4px", textTransform: "uppercase", letterSpacing: "1px" }}>
+              <div style={{ fontSize: "11px", color: "#e27f7f", marginBottom: "4px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 Attack Surfaces
               </div>
               {stressTest.attack_surfaces.map((a, i) => (
-                <div key={i} style={{ fontSize: "10px", color: "#ccc", padding: "3px 0 3px 10px", borderLeft: "2px solid #333" }}>
+                <div key={i} style={{ fontSize: "12px", color: "#d4d4d8", padding: "3px 0 3px 10px", borderLeft: "2px solid #34343b" }}>
                   {a}
                 </div>
               ))}
@@ -149,11 +149,11 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
           )}
           {stressTest.crux_questions?.length > 0 && (
             <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "9px", color: "#fbbf24", marginBottom: "4px", textTransform: "uppercase", letterSpacing: "1px" }}>
+              <div style={{ fontSize: "11px", color: "#d8b363", marginBottom: "4px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 Crux Questions
               </div>
               {stressTest.crux_questions.map((q, i) => (
-                <div key={i} style={{ fontSize: "10px", color: "#ccc", padding: "3px 0 3px 10px", borderLeft: "2px solid #333" }}>
+                <div key={i} style={{ fontSize: "12px", color: "#d4d4d8", padding: "3px 0 3px 10px", borderLeft: "2px solid #34343b" }}>
                   {q}
                 </div>
               ))}
@@ -161,11 +161,11 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
           )}
           {stressTest.steelman_prompts?.length > 0 && (
             <div>
-              <div style={{ fontSize: "9px", color: "#60a5fa", marginBottom: "4px", textTransform: "uppercase", letterSpacing: "1px" }}>
+              <div style={{ fontSize: "11px", color: "#80a8dc", marginBottom: "4px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 Steelman Opposition
               </div>
               {stressTest.steelman_prompts.map((p, i) => (
-                <div key={i} style={{ fontSize: "10px", color: "#ccc", padding: "3px 0 3px 10px", borderLeft: "2px solid #333" }}>
+                <div key={i} style={{ fontSize: "12px", color: "#d4d4d8", padding: "3px 0 3px 10px", borderLeft: "2px solid #34343b" }}>
                   {p}
                 </div>
               ))}
@@ -181,15 +181,15 @@ export default function AnalysisPanel({ workspace, selectedId, onSelectNode, onH
               key={i}
               onClick={() => onSelectNode(a.id)}
               style={{
-                padding: "6px 8px", background: "#141414", borderRadius: "3px",
+                padding: "6px 8px", background: "#18181b", borderRadius: "3px",
                 marginBottom: "4px", cursor: "pointer", marginLeft: `${a.depth * 12}px`,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <span style={{ fontSize: "10px" }}>{a.type === "explicit" ? "📌" : "👁"}</span>
-                <span style={{ fontSize: "10px", color: "#ccc" }}>{a.label}</span>
+                <span style={{ fontSize: "12px" }}>{a.type === "explicit" ? "📌" : "👁"}</span>
+                <span style={{ fontSize: "12px", color: "#d4d4d8" }}>{a.label}</span>
               </div>
-              <span style={{ fontSize: "9px", color: a.supported ? "#4ade80" : "#f87171", marginLeft: "22px" }}>
+              <span style={{ fontSize: "11px", color: a.supported ? "#74c391" : "#e27f7f", marginLeft: "22px" }}>
                 {a.supported ? "supported" : "UNSUPPORTED"}
               </span>
             </div>

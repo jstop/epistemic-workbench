@@ -2,41 +2,41 @@ import { useState, useRef, useEffect } from "react";
 import * as d3 from "d3";
 
 export const EDGE_TYPES = {
-  supports: { label: "supports", color: "#4ade80", dash: "none" },
-  grounds: { label: "grounds", color: "#4ade80", dash: "2,3" },
-  attacks: { label: "attacks", color: "#f87171", dash: "8,4" },
-  refutes: { label: "refutes", color: "#f87171", dash: "8,4" },
-  rebuts: { label: "rebuts", color: "#f87171", dash: "8,4" },
-  concedes: { label: "concedes", color: "#fb923c", dash: "6,3" },
-  narrows: { label: "narrows", color: "#a78bfa", dash: "3,3" },
-  supersedes: { label: "supersedes", color: "#a78bfa", dash: "10,4" },
-  assumes: { label: "assumes", color: "#fbbf24", dash: "4,4" },
+  supports: { label: "supports", color: "#74c391", dash: "none" },
+  grounds: { label: "grounds", color: "#74c391", dash: "2,3" },
+  attacks: { label: "attacks", color: "#e27f7f", dash: "8,4" },
+  refutes: { label: "refutes", color: "#e27f7f", dash: "8,4" },
+  rebuts: { label: "rebuts", color: "#e27f7f", dash: "8,4" },
+  concedes: { label: "concedes", color: "#d99a66", dash: "6,3" },
+  narrows: { label: "narrows", color: "#a597e2", dash: "3,3" },
+  supersedes: { label: "supersedes", color: "#a597e2", dash: "10,4" },
+  assumes: { label: "assumes", color: "#d8b363", dash: "4,4" },
 };
 
 // node.type is the storage kind (claim | evidence); node.node_type is the
 // dialectical role (claim | thesis | objection | concession | evidence).
 export const NODE_TYPES = {
-  claim: { label: "Claim", color: "#60a5fa", symbol: "●" },
-  thesis: { label: "Thesis", color: "#FF6B35", symbol: "◉" },
-  objection: { label: "Objection", color: "#f87171", symbol: "◆" },
-  concession: { label: "Concession", color: "#fb923c", symbol: "◇" },
-  evidence: { label: "Evidence", color: "#4ade80", symbol: "■" },
+  claim: { label: "Claim", color: "#80a8dc", symbol: "●" },
+  thesis: { label: "Thesis", color: "#e58a5c", symbol: "◉" },
+  objection: { label: "Objection", color: "#e27f7f", symbol: "◆" },
+  concession: { label: "Concession", color: "#d99a66", symbol: "◇" },
+  evidence: { label: "Evidence", color: "#74c391", symbol: "■" },
 };
 
 const REJECTED = new Set(["superseded", "defeated", "rebutted", "conceded", "retired"]);
 
 const ATMS_BORDER = {
-  accepted: "#4ade80",
-  provisional: "#fbbf24",
-  defeated: "#f87171",
-  unknown: "#555",
+  accepted: "#74c391",
+  provisional: "#d8b363",
+  defeated: "#e27f7f",
+  unknown: "#75757f",
 };
 
 const DEFEATER_CHIP_COLORS = {
-  active: "#f87171",
-  conceded: "#fb923c",
-  answered: "#4ade80",
-  withdrawn: "#666",
+  active: "#e27f7f",
+  conceded: "#d99a66",
+  answered: "#74c391",
+  withdrawn: "#80808a",
 };
 
 const edgeSourceId = (e) => e.source.id || e.source;
@@ -207,11 +207,11 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
     <div style={{ position: "absolute", top: "10px", right: "12px", display: "flex", gap: "2px", zIndex: 2 }}>
       {["layered", "free"].map((m) => (
         <button key={m} onClick={() => setLayout(m)} style={{
-          background: layout === m ? "#FF6B3522" : "#141414",
-          border: `1px solid ${layout === m ? "#FF6B35" : "#222"}`,
-          color: layout === m ? "#FF6B35" : "#666", padding: "4px 8px", borderRadius: "3px",
-          fontSize: "9px", cursor: "pointer", fontFamily: "'JetBrains Mono', monospace",
-          letterSpacing: "1px", textTransform: "uppercase",
+          background: layout === m ? "#e58a5c22" : "#18181b",
+          border: `1px solid ${layout === m ? "#e58a5c" : "#27272c"}`,
+          color: layout === m ? "#e58a5c" : "#80808a", padding: "4px 8px", borderRadius: "3px",
+          fontSize: "11px", cursor: "pointer", fontFamily: "var(--font-ui)",
+          letterSpacing: "0.04em", textTransform: "uppercase",
         }}>{m}</button>
       ))}
     </div>
@@ -239,7 +239,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             />
             <text
               x={(src.x + tgt.x) / 2} y={(src.y + tgt.y) / 2 - 8}
-              fill={cfg.color} fontSize="9" fontFamily="'JetBrains Mono', monospace"
+              fill={cfg.color} fontSize="10" fontFamily="-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif"
               textAnchor="middle" opacity={0.5}
             >
               {e.label ? (e.label.length > 30 ? e.label.slice(0, 28) + "…" : e.label) : cfg.label}
@@ -281,7 +281,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             {/* Node body — asserted (unsourced) evidence gets a dashed outline */}
             <circle
               cx={node.x} cy={node.y} r={radius}
-              fill={isSelected ? cfg.color : "#1a1a1a"}
+              fill={isSelected ? cfg.color : "#1f1f23"}
               stroke={isSelected ? "#fff" : cfg.color}
               strokeWidth={isSelected ? 2.5 : 1.5}
               strokeDasharray={asserted ? "3,3" : "none"}
@@ -289,15 +289,15 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             {/* Defeated X overlay */}
             {node.atms === "defeated" && (
               <>
-                <line x1={node.x - 7} y1={node.y - 7} x2={node.x + 7} y2={node.y + 7} stroke="#f87171" strokeWidth={2} opacity={0.8} />
-                <line x1={node.x + 7} y1={node.y - 7} x2={node.x - 7} y2={node.y + 7} stroke="#f87171" strokeWidth={2} opacity={0.8} />
+                <line x1={node.x - 7} y1={node.y - 7} x2={node.x + 7} y2={node.y + 7} stroke="#e27f7f" strokeWidth={2} opacity={0.8} />
+                <line x1={node.x + 7} y1={node.y - 7} x2={node.x - 7} y2={node.y + 7} stroke="#e27f7f" strokeWidth={2} opacity={0.8} />
               </>
             )}
             {/* Type symbol */}
             <text
               x={node.x} y={node.y + 1}
-              fill={isSelected ? "#0A0A0A" : cfg.color}
-              fontSize="13" fontFamily="'JetBrains Mono', monospace"
+              fill={isSelected ? "#111113" : cfg.color}
+              fontSize="13" fontFamily="-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif"
               textAnchor="middle" dominantBaseline="middle"
               style={{ pointerEvents: "none" }}
             >
@@ -306,7 +306,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             {/* Label */}
             <text
               x={node.x} y={node.y + radius + 16}
-              fill="#a0a0a0" fontSize="10" fontFamily="'JetBrains Mono', monospace"
+              fill="#b0b0b8" fontSize="11" fontFamily="-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif"
               textAnchor="middle" style={{ pointerEvents: "none" }}
             >
               {node.label.length > 28 ? node.label.slice(0, 26) + "…" : node.label}
@@ -314,7 +314,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             {/* ATMS badge (+ stored status when it has been overridden) */}
             <text
               x={node.x} y={node.y - radius - 8}
-              fill={rejected ? "#a78bfa" : atmsColor} fontSize="8" fontFamily="'JetBrains Mono', monospace"
+              fill={rejected ? "#a597e2" : atmsColor} fontSize="9" fontFamily="-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif"
               textAnchor="middle" opacity={0.7} style={{ pointerEvents: "none" }}
             >
               {rejected ? node.status : node.atms}
@@ -323,7 +323,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             {node.derived != null && Math.abs(node.derived - node.confidence) >= 0.05 && (
               <text
                 x={node.x + radius + 6} y={node.y - radius + 2}
-                fill="#FF6B35" fontSize="8" fontFamily="'JetBrains Mono', monospace"
+                fill="#e58a5c" fontSize="9" fontFamily="-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif"
                 textAnchor="start" opacity={0.8} style={{ pointerEvents: "none" }}
               >
                 {`→${Math.round(node.derived * 100)}%`}
@@ -331,7 +331,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             )}
             {/* Per-defeater chips below the label */}
             {(node.defeaters || []).slice(0, 5).map((d, i) => {
-              const color = DEFEATER_CHIP_COLORS[d.status] || "#666";
+              const color = DEFEATER_CHIP_COLORS[d.status] || "#80808a";
               const chipW = 12;
               const gap = 3;
               const total = Math.min(node.defeaters.length, 5);
@@ -364,7 +364,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             {node.defeaters && node.defeaters.length > 5 && (
               <text
                 x={node.x + 40} y={node.y + radius + 28}
-                fill="#888" fontSize="8" fontFamily="'JetBrains Mono', monospace"
+                fill="#a1a1aa" fontSize="9" fontFamily="-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif"
                 style={{ pointerEvents: "none" }}
               >
                 +{node.defeaters.length - 5}
