@@ -462,7 +462,8 @@ export default function App() {
                     edges={graph.edges}
                     selectedId={selectedId}
                     highlightIds={highlightIds}
-                    onSelectNode={handleSelectNode}
+                    onSelectNode={setSelectedId}
+                    onOpenNode={handleSelectNode}
                     onSelectDefeater={handleSelectDefeater}
                   />
                 ) : (

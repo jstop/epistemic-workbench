@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import * as d3 from "d3";
 
 // Argument graph. Nodes are cards that can be read; edges are quiet curves
@@ -6,6 +6,10 @@ import * as d3 from "d3";
 // One visual channel per fact: left bar = dialectical role, dot = ATMS status,
 // number = confidence, small dots = defeaters, dashed border = asserted
 // evidence, fade = superseded / retired.
+//
+// Focus mode shows one inference at a time: the selected node, what it rests
+// on, what it supports, and what attacks it — laid out the same layered way.
+// Click selects (and re-centres focus); double-click opens Inspect.
 
 export const EDGE_TYPES = {
   supports: { label: "supports", color: "#74c391", dash: "none" },
@@ -179,7 +183,7 @@ function layeredLayout(nodes, edges, size) {
     band.forEach((n) => yOf.set(n.id, y + tallest / 2));
     y += tallest + V_GAP;
   });
-  nodes.forEach((n) => { n.x = x.get(n.id); n.y = yOf.get(n.id); n.fx = null; n.fy = null; });
+  nodes.forEach((n) => { n.x = x.get(n.id); n.y = yOf.get(n.id); });
 }
 
 // Point where the segment from a card's centre toward (tx, ty) leaves the card.
@@ -191,6 +195,14 @@ function boundary(n, s, tx, ty) {
   return [n.x + dx * t, n.y + dy * t];
 }
 
+// Point at parameter t on a cubic Bézier.
+function bez(t, p0, p1, p2, p3) {
+  const u = 1 - t;
+  return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+}
+
+// Path plus a label anchor (lx, ly) two-thirds of the way toward the target,
+// so labels for different conclusions separate instead of stacking mid-gap.
 function edgePath(src, ss, tgt, ts) {
   const vertical = Math.abs(tgt.y - src.y) > (ss.h + ts.h) / 2;
   if (vertical) {
@@ -198,25 +210,49 @@ function edgePath(src, ss, tgt, ts) {
     const x1 = src.x, y1 = src.y + (down ? ss.h / 2 : -ss.h / 2);
     const x2 = tgt.x, y2 = tgt.y + (down ? -ts.h / 2 : ts.h / 2);
     const my = (y1 + y2) / 2;
-    return { d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, mx: (x1 + x2) / 2, my };
+    return { d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, lx: bez(0.68, x1, x1, x2, x2), ly: bez(0.68, y1, my, my, y2) };
   }
   const [x1, y1] = boundary(src, ss, tgt.x, tgt.y);
   const [x2, y2] = boundary(tgt, ts, src.x, src.y);
   const mx = (x1 + x2) / 2;
-  return { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, mx, my: (y1 + y2) / 2 };
+  return { d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`, lx: bez(0.68, x1, mx, mx, x2), ly: bez(0.68, y1, y1, y2, y2) };
 }
 
-export default function Graph({ nodes, edges, selectedId, highlightIds, onSelectNode, onSelectDefeater }) {
+export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, highlightIds, onSelectNode, onOpenNode, onSelectDefeater }) {
   const svgRef = useRef(null);
-  const simRef = useRef(null);
   const zoomRef = useRef(null);
   const [transform, setTransform] = useState(d3.zoomIdentity);
   const [, setTick] = useState(0);
   const [hoverId, setHoverId] = useState(null);
-  const [layout, setLayout] = useState(() => {
-    try { return localStorage.getItem("epist.graph.layout") || "layered"; } catch { return "layered"; }
-  });
-  useEffect(() => { try { localStorage.setItem("epist.graph.layout", layout); } catch { /* ignore */ } }, [layout]);
+  const [focusOn, setFocusOn] = useState(false);
+  const focusRoot = focusOn && selectedId && allNodes.some((n) => n.id === selectedId) ? selectedId : null;
+
+  // The nodes on screen: everything, or the focused node and its direct neighbours.
+  const { nodes, edges } = useMemo(() => {
+    if (!focusRoot) return { nodes: allNodes, edges: allEdges };
+    const keep = new Set([focusRoot]);
+    allEdges.forEach((e) => {
+      if (edgeSourceId(e) === focusRoot) keep.add(edgeTargetId(e));
+      if (edgeTargetId(e) === focusRoot) keep.add(edgeSourceId(e));
+    });
+    return {
+      nodes: allNodes.filter((n) => keep.has(n.id)),
+      edges: allEdges.filter((e) => keep.has(edgeSourceId(e)) && keep.has(edgeTargetId(e))),
+    };
+  }, [allNodes, allEdges, focusRoot]);
+
+  // f toggles focus, Esc leaves it — only while the graph is on screen and not while typing.
+  useEffect(() => {
+    const onKey = (ev) => {
+      if (!svgRef.current || svgRef.current.getClientRects().length === 0) return;
+      if (ev.target.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key === "Escape") setFocusOn(false);
+      else if (ev.key === "f" && selectedId) setFocusOn((f) => !f);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedId]);
 
   const nodeIds = new Set(nodes.map((n) => n.id));
   const validEdges = edges.filter((e) => nodeIds.has(edgeSourceId(e)) && nodeIds.has(edgeTargetId(e)));
@@ -252,31 +288,16 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
     return () => d3.select(svgRef.current).on(".zoom", null);
   }, []);
 
+  const firstLayout = useRef(true);
   useEffect(() => {
     if (!svgRef.current || nodes.length === 0) return;
-    if (simRef.current) { simRef.current.stop(); simRef.current = null; }
-    if (layout === "layered") {
-      layeredLayout(nodes, validEdges, size);
-      setTick((t) => t + 1);
-      requestAnimationFrame(() => fit(false));
-      return;
-    }
-    nodes.forEach((n) => {
-      if (n.x == null || isNaN(n.x)) n.x = (Math.random() - 0.5) * 400;
-      if (n.y == null || isNaN(n.y)) n.y = (Math.random() - 0.5) * 400;
-    });
-    const sim = d3.forceSimulation(nodes)
-      .force("link", d3.forceLink(validEdges.map((e) => ({ source: edgeSourceId(e), target: edgeTargetId(e) }))).id((d) => d.id).distance(220).strength(0.4))
-      .force("charge", d3.forceManyBody().strength(-900))
-      .force("center", d3.forceCenter(0, 0))
-      .force("collision", d3.forceCollide().radius((d) => size.get(d.id).w / 2 + 12))
-      .alphaDecay(0.03)
-      .on("tick", () => setTick((t) => t + 1))
-      .on("end", () => fit());
-    simRef.current = sim;
-    return () => sim.stop();
+    layeredLayout(nodes, validEdges, size);
+    setTick((t) => t + 1);
+    const animate = !firstLayout.current;
+    firstLayout.current = false;
+    requestAnimationFrame(() => fit(animate));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nodes, edges, layout]);
+  }, [nodes, edges]);
 
   const handleDragStart = (ev, node) => {
     if (ev.button !== 0) return;
@@ -285,15 +306,14 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
     const start = transform.invert([ev.clientX - rect.left, ev.clientY - rect.top]);
     const ox = node.x - start[0], oy = node.y - start[1];
     let moved = false;
-    const sim = simRef.current;
-    if (sim) sim.alphaTarget(0.1).restart();
     const onMove = (e) => {
-      moved = true;
       const [px, py] = transform.invert([e.clientX - rect.left, e.clientY - rect.top]);
-      if (sim) { node.fx = px + ox; node.fy = py + oy; } else { node.x = px + ox; node.y = py + oy; setTick((t) => t + 1); }
+      if (!moved && Math.hypot(px - start[0], py - start[1]) < 3) return;
+      moved = true;
+      node.x = px + ox; node.y = py + oy;
+      setTick((t) => t + 1);
     };
     const onUp = () => {
-      if (sim) { sim.alphaTarget(0); node.fx = null; node.fy = null; }
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
       if (!moved) onSelectNode(node.id);
@@ -302,7 +322,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
     window.addEventListener("mouseup", onUp);
   };
 
-  // Focus = hovered node, else the selection. Its neighbourhood stays bright.
+  // Spotlight = hovered node, else the selection. Its neighbourhood stays bright.
   const focusId = hoverId || selectedId;
   const focusSet = new Set();
   if (focusId) {
@@ -324,13 +344,26 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
   return (
     <>
     <div style={{ position: "absolute", top: "12px", right: "14px", display: "flex", gap: "6px", zIndex: 2 }}>
-      {["layered", "free"].map((m) => (
-        <button key={m} className="btn" onClick={() => setLayout(m)} style={ctl(layout === m)}>
-          {m === "layered" ? "Layered" : "Free"}
-        </button>
-      ))}
+      <button className="btn" onClick={() => setFocusOn((f) => !f)} disabled={!selectedId} style={ctl(!!focusRoot)}
+        title={selectedId ? "Show only the selected node, its premises, conclusions and objections (F)" : "Select a node to focus on it"}>
+        Focus
+      </button>
       <button className="btn" onClick={() => fit()} style={ctl(false)} title="Fit graph to view">Fit</button>
     </div>
+    {focusRoot && (
+      <div style={{
+        position: "absolute", top: "12px", left: "14px", zIndex: 2, maxWidth: "60%",
+        display: "flex", alignItems: "center", gap: "10px", fontSize: "12px", color: "var(--text-3)",
+        background: "color-mix(in srgb, var(--surface) 92%, transparent)", border: "1px solid var(--border)",
+        borderRadius: "8px", padding: "6px 6px 6px 12px",
+      }}>
+        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          Focused on <span style={{ color: "var(--text)" }}>{humanize(allNodes.find((n) => n.id === focusRoot)?.label || "")}</span>
+          {" "}· {nodes.length - 1} connected
+        </span>
+        <button className="btn" onClick={() => setFocusOn(false)} title="Show the whole graph (Esc)">Show all</button>
+      </div>
+    )}
     <svg ref={svgRef} style={{ width: "100%", height: "100%", background: "transparent", cursor: "default", display: "block" }}
       onClick={() => setHoverId(null)}>
       <defs>
@@ -369,17 +402,33 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
             if (!src || !tgt || src.x == null || isNaN(src.x)) return;
             if (src.id !== focusId && tgt.id !== focusId) return;
             const key = e.argument_id || `${src.id}-${tgt.id}`;
-            const { mx, my } = edgePath(src, size.get(src.id), tgt, size.get(tgt.id));
+            const { lx, ly } = edgePath(src, size.get(src.id), tgt, size.get(tgt.id));
             if (!groups.has(key)) groups.set(key, { e, pts: [] });
-            groups.get(key).pts.push([mx, my]);
+            groups.get(key).pts.push([lx, ly]);
           });
-          return [...groups.entries()].map(([key, { e, pts }]) => {
+          const labels = [...groups.entries()].map(([key, { e, pts }]) => {
             const cfg = EDGE_TYPES[e.type] || EDGE_TYPES.supports;
             const raw = e.label || cfg.label;
-            const text = raw.length > 64 ? raw.slice(0, 62) + "…" : raw;
-            const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
-            const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-            const w = text.length * 6.1 + 18;
+            const text = raw.length > 52 ? raw.slice(0, 50) + "…" : raw;
+            return {
+              key, cfg, text, w: text.length * 6.1 + 18,
+              mx: pts.reduce((s, p) => s + p[0], 0) / pts.length,
+              my: pts.reduce((s, p) => s + p[1], 0) / pts.length,
+            };
+          }).sort((a, b) => a.my - b.my || a.mx - b.mx);
+          // Stack any label that would overlap one already placed.
+          const placed = [];
+          labels.forEach((l) => {
+            let moved = true;
+            while (moved) {
+              moved = false;
+              for (const q of placed) {
+                if (Math.abs(l.mx - q.mx) < (l.w + q.w) / 2 + 6 && Math.abs(l.my - q.my) < 24) { l.my = q.my + 24; moved = true; }
+              }
+            }
+            placed.push(l);
+          });
+          return labels.map(({ key, cfg, text, w, mx, my }) => {
             return (
               <g key={key} transform={`translate(${mx},${my})`} style={{ pointerEvents: "none" }}>
                 <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill="#18181b" stroke={cfg.color} strokeOpacity={0.5} />
@@ -412,6 +461,7 @@ export default function Graph({ nodes, edges, selectedId, highlightIds, onSelect
           return (
             <g key={node.id} data-node="1" opacity={opacity} style={{ cursor: "pointer", transition: "opacity 120ms" }}
               onMouseDown={(ev) => handleDragStart(ev, node)}
+              onDoubleClick={(ev) => { ev.stopPropagation(); onOpenNode && onOpenNode(node.id); }}
               onMouseEnter={() => setHoverId(node.id)}
               onMouseLeave={() => setHoverId(null)}>
               <title>{node.notes || humanize(node.label)}</title>
