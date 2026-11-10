@@ -1670,9 +1670,12 @@ if _FRONTEND_DIST.exists():
         name="assets",
     )
 
+    # index.html names the hashed bundle; never let a browser keep a stale one.
+    _NO_CACHE = {"Cache-Control": "no-cache"}
+
     @app.get("/")
     def root_index():
-        return FileResponse(str(_FRONTEND_DIST / "index.html"))
+        return FileResponse(str(_FRONTEND_DIST / "index.html"), headers=_NO_CACHE)
 
     @app.get("/{full_path:path}")
     def spa_fallback(full_path: str):
@@ -1681,5 +1684,5 @@ if _FRONTEND_DIST.exists():
             raise HTTPException(404)
         index = _FRONTEND_DIST / "index.html"
         if index.exists():
-            return FileResponse(str(index))
+            return FileResponse(str(index), headers=_NO_CACHE)
         raise HTTPException(404)

@@ -40,6 +40,7 @@ export default function App() {
   const goto = (v, filter) => { setView(v); if (v === "believe") setBelieveFilter(filter || null); };
   const [analysisKey, setAnalysisKey] = useState(0);
   const [showLegend, setShowLegend] = useState(false);
+  const [thesisOpen, setThesisOpen] = useState(false);
 
   // Thesis selection (for workspaces with multiple thesis lineages)
   const [theses, setTheses] = useState([]);
@@ -358,12 +359,12 @@ export default function App() {
                   </div>
                   {thesis && (
                     <div
-                      onClick={() => handleSelectNode(thesis.id)}
-                      title={thesis.notes || thesis.label}
+                      onClick={() => setThesisOpen((o) => !o)}
+                      title={thesisOpen ? "Collapse" : "Show the full thesis"}
                       style={{
                         marginTop: "4px", fontSize: "17px", fontWeight: 600, lineHeight: 1.35,
                         color: "var(--text)", cursor: "pointer",
-                        display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+                        ...(thesisOpen ? {} : { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }),
                       }}
                     >
                       {thesis.notes || thesis.label}

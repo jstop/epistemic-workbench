@@ -1,19 +1,6 @@
 import { useState, useEffect } from "react";
 import * as api from "../api.js";
 
-const linkBtnStyle = (color) => ({
-  background: `${color}18`,
-  border: `1px solid ${color}66`,
-  color,
-  borderRadius: "3px",
-  padding: "3px 8px",
-  fontSize: "11px",
-  cursor: "pointer",
-  fontFamily: "var(--font-ui)",
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
-});
-
 export default function SummaryPanel({ workspace, onThesisChange, activeThesisId, onSelectNode, onUpdated }) {
   const [summary, setSummary] = useState(null);
   const [theses, setTheses] = useState([]);
@@ -186,414 +173,266 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
     strength: "#74c391", acknowledgment: "#d99a66",
   };
 
-  const linkBtnStyle = (color) => ({
-    background: `${color}18`,
-    border: `1px solid ${color}66`,
-    color,
-    borderRadius: "3px",
-    padding: "3px 8px",
-    fontSize: "11px",
-    cursor: "pointer",
-    fontFamily: "var(--font-ui)",
-    letterSpacing: "0.04em",
-    textTransform: "uppercase",
-  });
+  const pct = (x) => `${Math.round((x ?? 0) * 100)}%`;
+  const VERDICT = {
+    accepted: { word: "Holds", color: "#74c391" },
+    provisional: { word: "Provisional", color: "#d8b363" },
+    defeated: { word: "Defeated", color: "#e27f7f" },
+  };
+  const verdict = VERDICT[thesis.atms_status] || { word: thesis.atms_status || "Unknown", color: "#a1a1aa" };
+  const unsupported = assumptions.filter((a) => !a.supported);
+  const supported = assumptions.filter((a) => a.supported);
+  const resolved = [...concededDefeaters, ...answeredDefeaters];
+  const gap = assessment.confidence_gap;
+  const derived = assessment.derived_confidence;
+  const showDerived = derived != null && Math.abs(derived - assessment.thesis_confidence) >= 0.05;
+  const attentionCount = activeDefeaters.length + unsupported.length + coherenceIssues.length + blindSpots.length;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const reasons = [
+    activeDefeaters.length && plural(activeDefeaters.length, "open objection"),
+    unsupported.length && plural(unsupported.length, "unsupported assumption"),
+    assessment.evidence_asserted > 0 && `${assessment.evidence_asserted} of ${assessment.evidence_recorded + assessment.evidence_asserted} evidence asserted, not recorded`,
+  ].filter(Boolean);
+  const nice = (s) => (s || "").replace(/_/g, " ").toLowerCase();
+  const premiseLabel = (l) => ((l || "").match(/-/g) || []).length > (l || "").split(" ").length ? l.replace(/-/g, " ") : l;
+  const card = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "10px", padding: "14px 16px" };
+  const quiet = { color: "var(--text-3)", fontSize: "12px" };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-      {/* Thesis selector */}
-      {theses.length > 1 && (
-        <div>
-          <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "4px" }}>
-            Select Thesis
-          </div>
-          <select
-            value={selectedThesis || ""}
-            onChange={(e) => handleSelectThesis(e.target.value || null)}
-            style={{
-              width: "100%", background: "#18181b", border: "1px solid #27272c",
-              borderRadius: "3px", color: "#e4e4e7", padding: "8px",
-              fontSize: "13px", fontFamily: "var(--font-ui)",
-              outline: "none", cursor: "pointer",
-            }}
-          >
-            <option value="">Auto (most supported)</option>
+    <div style={{ display: "flex", flexDirection: "column", gap: "28px", maxWidth: "860px", margin: "0 auto" }}>
+      {/* Toolbar */}
+      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        {theses.length > 1 && (
+          <select value={selectedThesis || ""} onChange={(e) => handleSelectThesis(e.target.value || null)}
+            style={{ background: "transparent", border: "1px solid var(--border-strong)", borderRadius: "6px", padding: "5px 8px", fontSize: "12px", maxWidth: "340px", cursor: "pointer" }}>
+            <option value="">Most supported thesis</option>
             {theses.map((t) => (
-              <option key={t.id} value={t.id}>
-                {(t.notes || t.label).slice(0, 50)}{t.version_count > 1 ? ` (v${t.version_count})` : ""}
-              </option>
+              <option key={t.id} value={t.id}>{(t.notes || t.label).slice(0, 60)}{t.version_count > 1 ? ` (v${t.version_count})` : ""}</option>
             ))}
           </select>
-        </div>
-      )}
-
-      {/* Actions */}
-      <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
-        <button className="btn btn-ghost" onClick={handleCopy} style={copied ? { color: "#74c391" } : undefined}>
-          {copied ? "Copied" : "Copy markdown"}
-        </button>
-        <button className="btn btn-ghost" onClick={handleDownload}>Download</button>
-        <button className="btn" onClick={() => { fetchTheses(); fetch(); }} title="Refresh summary">↻</button>
-        <button className="btn" onClick={handleEnhance} disabled={enhancing}
-          style={{ color: "#a597e2", borderColor: "#a597e255" }}>
-          {enhancing ? "Enhancing…" : "Enhance"}
-        </button>
-      </div>
-
-      {enhancing && (
-        <div style={{ fontSize: "11px", color: "#a597e288", textAlign: "center" }}>
-          Analyzing thesis for improvements...
-        </div>
-      )}
-      {accepting && (
-        <div style={{ fontSize: "11px", color: "#a597e2", textAlign: "center", letterSpacing: "0.04em" }}>
-          Generating new version…
-        </div>
-      )}
-      {enhanceError && (
-        <div style={{ fontSize: "11px", color: "#e27f7f", textAlign: "center" }}>
-          {enhanceError}
-        </div>
-      )}
-
-      {/* Thesis */}
-      <div style={{ background: "#18181b", borderRadius: "4px", padding: "14px", borderLeft: "3px solid #e58a5c" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-          <div style={{ fontSize: "11px", color: "#e58a5c", letterSpacing: "0.04em", textTransform: "uppercase" }}>
-            Thesis
-          </div>
-          {onSelectNode && thesis.id && (
-            <button
-              onClick={() => onSelectNode(thesis.id)}
-              style={linkBtnStyle("#a1a1aa")}
-            >
-              Inspect
-            </button>
-          )}
-        </div>
-        <div
-          onClick={() => onSelectNode && thesis.id && onSelectNode(thesis.id)}
-          style={{
-            fontSize: "14px", color: "#e4e4e7", lineHeight: "1.6", marginBottom: "8px",
-            cursor: onSelectNode ? "pointer" : "default",
-          }}
-        >
-          {thesis.notes || thesis.label}
-        </div>
-        <div style={{ display: "flex", gap: "12px", fontSize: "12px" }}>
-          <span style={{ color: "#a1a1aa" }}>Confidence: <span style={{ color: "#e58a5c" }}>{(thesis.confidence * 100).toFixed(0)}%</span></span>
-          <span style={{ color: atmsColor, textTransform: "uppercase" }}>{thesis.atms_status}</span>
+        )}
+        <div style={{ marginLeft: "auto", display: "flex", gap: "6px" }}>
+          <button className="btn btn-ghost" onClick={handleCopy} style={copied ? { color: "#74c391" } : undefined}>{copied ? "Copied" : "Copy markdown"}</button>
+          <button className="btn btn-ghost" onClick={handleDownload}>Download</button>
+          <button className="btn" onClick={() => { fetchTheses(); fetch(); }} title="Refresh summary">↻</button>
+          <button className="btn" onClick={handleEnhance} disabled={enhancing} style={{ color: "#a597e2", borderColor: "#a597e255" }}
+            title="Ask for a sharper version of the thesis. Nothing changes until you accept.">
+            {enhancing ? "Enhancing…" : "Enhance"}
+          </button>
         </div>
       </div>
+      {enhanceError && <div style={{ fontSize: "12px", color: "#e27f7f", marginTop: "-16px" }}>{enhanceError}</div>}
 
-      {/* Enhanced Thesis Suggestion */}
+      {/* Enhanced thesis suggestion */}
       {enhanced && (
-        <div style={{ background: "#18181b", borderRadius: "4px", padding: "12px", borderLeft: "3px solid #a597e2" }}>
-          <div style={{ fontSize: "11px", color: "#a597e2", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px" }}>
-            Enhanced Thesis Suggestion
-          </div>
-          <div style={{ fontSize: "13px", color: "#e4e4e7", lineHeight: "1.5", marginBottom: "10px" }}>
-            {enhanced.enhanced_thesis}
-          </div>
-          {enhanced.rationale && (
-            <div style={{ fontSize: "12px", color: "#a1a1aa", lineHeight: "1.5", marginBottom: "10px", paddingLeft: "8px", borderLeft: "2px solid #34343b" }}>
-              {enhanced.rationale}
-            </div>
-          )}
-          {enhanced.changes && enhanced.changes.length > 0 && (
-            <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "4px" }}>
-                Changes
-              </div>
+        <div style={{ ...card, borderColor: "#a597e255" }}>
+          <H right={<span style={quiet}>suggestion · nothing changed yet</span>}>Suggested thesis</H>
+          <div style={{ fontSize: "14px", lineHeight: 1.6, color: "var(--text)" }}>{enhanced.enhanced_thesis}</div>
+          {enhanced.rationale && <div style={{ ...quiet, fontSize: "13px", lineHeight: 1.55, marginTop: "10px" }}>{enhanced.rationale}</div>}
+          {enhanced.changes?.length > 0 && (
+            <ul style={{ margin: "10px 0 0", paddingLeft: "18px", fontSize: "13px", color: "var(--text-2)", lineHeight: 1.55 }}>
               {enhanced.changes.map((c, i) => (
-                <div key={i} style={{ fontSize: "12px", color: "#a1a1aa", marginBottom: "3px", display: "flex", gap: "6px" }}>
-                  <span style={{ color: changeTypeColors[c.type] || "#a1a1aa", fontSize: "11px", textTransform: "uppercase", flexShrink: 0 }}>
-                    {c.type}
-                  </span>
-                  <span>{c.description}</span>
-                </div>
+                <li key={i}><span style={{ color: changeTypeColors[c.type] || "var(--text-2)" }}>{c.type}</span> — {c.description}</li>
               ))}
-            </div>
+            </ul>
           )}
-          <div style={{ display: "flex", gap: "6px" }}>
-            <button onClick={handleAcceptEnhanced} disabled={accepting} style={{
-              flex: 1, background: accepting ? "#a597e288" : "#a597e2", border: "none", borderRadius: "3px",
-              color: "#111113", padding: "8px", fontSize: "12px",
-              cursor: accepting ? "default" : "pointer", fontFamily: "var(--font-ui)",
-              fontWeight: 600, letterSpacing: "0.04em",
-            }}>
-              {accepting ? "GENERATING..." : "ACCEPT & GENERATE NEW GRAPH"}
+          <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "14px" }}>
+            <button className="btn" onClick={handleAcceptEnhanced} disabled={accepting}
+              style={{ background: "#a597e2", borderColor: "#a597e2", color: "#111113", fontWeight: 600 }}>
+              {accepting ? "Generating new graph…" : "Accept and generate new graph"}
             </button>
-            <button onClick={() => setEnhanced(null)} style={{
-              background: "transparent", border: "1px solid #34343b", borderRadius: "3px",
-              color: "#75757f", padding: "8px 16px", fontSize: "12px",
-              cursor: "pointer", fontFamily: "var(--font-ui)",
-            }}>
-              DISMISS
+            <button className="btn btn-ghost" onClick={() => setEnhanced(null)}>Dismiss</button>
+            <span style={{ ...quiet, marginLeft: "auto" }}>The current thesis and its graph are kept, marked superseded.</span>
+          </div>
+        </div>
+      )}
+
+      {/* Verdict: does it hold? */}
+      <div style={{ ...card, borderLeft: `3px solid ${verdict.color}` }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: "12px", flexWrap: "wrap" }}>
+          <span style={{ fontSize: "20px", fontWeight: 600, color: verdict.color }}>{verdict.word}</span>
+          <span style={{ fontSize: "14px", color: "var(--text-2)" }}>
+            confidence {pct(assessment.thesis_confidence)}
+            {showDerived && <> · the argument supports <span style={{ color: "#d8b363" }}>{pct(derived)}</span></>}
+          </span>
+          {gap && (
+            <button className="btn" style={{ marginLeft: "auto", color: "#d8b363", borderColor: "#d8b36355" }}
+              title={`Set the stored confidence to what the arguments and objections actually warrant (${pct(gap.derived)})`}
+              onClick={async () => {
+                await api.setConfidence(workspace, {
+                  claim_id: gap.claim_id,
+                  confidence: Math.round(gap.derived * 100) / 100,
+                  note: `adopted derived confidence (was ${pct(gap.stored)})`,
+                });
+                fetch(selectedThesis);
+                if (onUpdated) onUpdated();
+              }}>
+              Adopt {pct(gap.derived)}
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Supporting Arguments */}
-      {summary.supporting_arguments.length > 0 && (
-        <div>
-          <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px" }}>
-            Supporting Arguments
-          </div>
-          {summary.supporting_arguments.map((arg, i) => (
-            <div key={i} style={{ background: "#18181b", borderRadius: "4px", padding: "12px", marginBottom: "8px" }}>
-              <div style={{ fontSize: "13px", color: "#e4e4e7", marginBottom: "4px", lineHeight: "1.4" }}>
-                {arg.label}
-              </div>
-              <div style={{ fontSize: "11px", color: "#75757f", marginBottom: "8px", letterSpacing: "0.04em", textTransform: "uppercase" }}>
-                {arg.pattern} · {(arg.confidence * 100).toFixed(0)}%
-              </div>
-              {arg.premises.map((p, j) => (
-                <div
-                  key={j}
-                  onClick={() => p.id && onSelectNode && onSelectNode(p.id)}
-                  style={{
-                    fontSize: "13px", color: "#b8b8c0",
-                    paddingLeft: "10px", borderLeft: "2px solid #27272c",
-                    marginBottom: "4px", lineHeight: "1.5",
-                    cursor: p.id && onSelectNode ? "pointer" : "default",
-                  }}
-                >
-                  <span style={{ color: p.type === "evidence" ? "#74c391" : "#80a8dc" }}>
-                    {p.type === "evidence" ? "■" : "●"}
-                  </span>{" "}
-                  {p.label}
-                  {p.confidence != null && <span style={{ color: "#75757f" }}> ({(p.confidence * 100).toFixed(0)}%)</span>}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Objections */}
-      {(activeDefeaters.length > 0 || concededDefeaters.length > 0 || answeredDefeaters.length > 0) && (
-        <div>
-          <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px" }}>
-            Known Objections ({activeDefeaters.length + concededDefeaters.length + answeredDefeaters.length})
-          </div>
-          {activeDefeaters.map((d, i) => (
-            <div key={`a-${i}`} style={{
-              background: "#18181b", borderRadius: "4px", padding: "10px",
-              borderLeft: "3px solid #e27f7f", marginBottom: "6px",
-            }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                <span style={{ fontSize: "11px", color: "#e27f7f", letterSpacing: "0.04em", textTransform: "uppercase" }}>
-                  Unresolved · {d.type}
-                </span>
-                <div style={{ display: "flex", gap: "4px" }}>
-                  <button onClick={() => handleRespond(d)} style={linkBtnStyle("#74c391")}>
-                    Rebut
-                  </button>
-                  <button onClick={() => handleConcede(d)} style={linkBtnStyle("#d99a66")}>
-                    Concede
-                  </button>
-                </div>
-              </div>
-              <div style={{ fontSize: "13px", color: "#d4d4d8", lineHeight: "1.5", marginBottom: "4px" }}>
-                {d.description}
-              </div>
-              <div style={{ fontSize: "11px", color: "#75757f" }}>
-                on: {d.argument_label}
-              </div>
-            </div>
-          ))}
-          {concededDefeaters.map((d, i) => (
-            <div key={`c-${i}`} style={{
-              background: "#18181b", borderRadius: "4px", padding: "10px",
-              borderLeft: "3px solid #d99a66", marginBottom: "6px",
-            }}>
-              <div style={{ fontSize: "11px", color: "#d99a66", marginBottom: "4px", letterSpacing: "0.04em", textTransform: "uppercase" }}>
-                Conceded · {d.type}
-              </div>
-              <div style={{ fontSize: "13px", color: "#d4d4d8", lineHeight: "1.5" }}>
-                {d.description}
-              </div>
-              {d.response && (
-                <div style={{ fontSize: "12px", color: "#d99a66", marginTop: "4px", paddingLeft: "8px", borderLeft: "2px solid #34343b", lineHeight: "1.5" }}>
-                  Conceded: {d.response}
-                </div>
-              )}
-              <div style={{ fontSize: "11px", color: "#75757f", marginTop: "4px" }}>
-                on: {d.argument_label}
-              </div>
-            </div>
-          ))}
-          {answeredDefeaters.map((d, i) => (
-            <div key={`r-${i}`} style={{
-              background: "#18181b", borderRadius: "4px", padding: "10px",
-              borderLeft: "3px solid #74c391", marginBottom: "6px",
-            }}>
-              <div style={{ fontSize: "11px", color: "#74c391", marginBottom: "4px", letterSpacing: "0.04em", textTransform: "uppercase" }}>
-                Answered · {d.type}
-              </div>
-              <div style={{ fontSize: "13px", color: "#80808a", lineHeight: "1.5", textDecoration: "line-through" }}>
-                {d.description}
-              </div>
-              {d.response && (
-                <div style={{ fontSize: "12px", color: "#74c391", marginTop: "4px", paddingLeft: "8px", borderLeft: "2px solid #34343b", lineHeight: "1.5" }}>
-                  {d.response}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Assumptions */}
-      {assumptions.length > 0 && (
-        <div>
-          <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px" }}>
-            Assumptions ({assumptions.length})
-          </div>
-          {assumptions.map((a, i) => (
-            <div
-              key={i}
-              onClick={() => a.id && onSelectNode && onSelectNode(a.id)}
-              style={{
-                display: "flex", gap: "8px", alignItems: "baseline",
-                padding: "6px 8px", marginBottom: "3px",
-                background: "#18181b", borderRadius: "3px",
-                cursor: a.id && onSelectNode ? "pointer" : "default",
-              }}
-            >
-              <span style={{ fontSize: "12px" }}>{a.type === "explicit" ? "📌" : "👁"}</span>
-              <span style={{ fontSize: "13px", color: "#b8b8c0", flex: 1, lineHeight: "1.4" }}>{a.label}</span>
-              <span style={{ fontSize: "11px", color: a.supported ? "#74c391" : "#e27f7f", flexShrink: 0 }}>
-                {a.supported ? "supported" : "UNSUPPORTED"}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Unresolved Issues */}
-      {(coherenceIssues.length > 0 || blindSpots.length > 0) && (
-        <div>
-          <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px" }}>
-            Unresolved Issues
-          </div>
-          {coherenceIssues.map((iss, i) => (
-            <div key={`c-${i}`} style={{ fontSize: "12px", color: "#d8b363", marginBottom: "3px" }}>
-              {iss.message}
-            </div>
-          ))}
-          {blindSpots.map((sp, i) => (
-            <div key={`b-${i}`} style={{ fontSize: "12px", color: sp.risk === "high" ? "#e27f7f" : "#d8b363", marginBottom: "3px" }}>
-              {sp.message}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* What would change my mind */}
-      {activeDefeaters.length > 0 && (
-        <div>
-          <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px" }}>
-            What Would Change My Mind
-          </div>
-          {activeDefeaters.map((d, i) => (
-            <div key={i} style={{ fontSize: "12px", color: "#a1a1aa", marginBottom: "3px", paddingLeft: "8px", borderLeft: "2px solid #34343b" }}>
-              If {d.description.charAt(0).toLowerCase() + d.description.slice(1)}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Confidence Assessment */}
-      <div style={{ background: "#18181b", borderRadius: "4px", padding: "10px" }}>
-        <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "8px" }}>
-          Confidence Assessment
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 12px", fontSize: "12px" }}>
-          <span style={{ color: "#a1a1aa" }}>Thesis confidence</span>
-          <span style={{ color: "#e58a5c", textAlign: "right" }}>{(assessment.thesis_confidence * 100).toFixed(0)}%</span>
-          <span style={{ color: "#a1a1aa" }}>Avg argument strength</span>
-          <span style={{ color: "#e58a5c", textAlign: "right" }}>{(assessment.average_argument_strength * 100).toFixed(0)}%</span>
-          <span style={{ color: "#a1a1aa" }}>Claims with support</span>
-          <span style={{ color: "#a1a1aa", textAlign: "right" }}>{assessment.claims_supported}</span>
-          <span style={{ color: "#a1a1aa" }}>Active defeaters</span>
-          <span style={{ color: assessment.active_defeaters > 0 ? "#e27f7f" : "#74c391", textAlign: "right" }}>{assessment.active_defeaters}</span>
-          <span style={{ color: "#a1a1aa" }}>Overall status</span>
-          <span style={{ color: atmsColor, textAlign: "right", textTransform: "uppercase" }}>{assessment.atms_status}</span>
-          {assessment.derived_confidence != null && (
-            <>
-              <span style={{ color: "#a1a1aa" }}>Derived confidence (propagated)</span>
-              <span style={{ color: Math.abs(assessment.derived_confidence - assessment.thesis_confidence) >= 0.05 ? "#d8b363" : "#e58a5c", textAlign: "right" }}>
-                {(assessment.derived_confidence * 100).toFixed(0)}%
-              </span>
-            </>
-          )}
-          {assessment.evidence_recorded != null && (
-            <>
-              <span style={{ color: "#a1a1aa" }}>Evidence recorded / asserted</span>
-              <span style={{ textAlign: "right" }}>
-                <span style={{ color: "#74c391" }}>{assessment.evidence_recorded}</span>
-                <span style={{ color: "#75757f" }}> / </span>
-                <span style={{ color: assessment.evidence_asserted > 0 ? "#d8b363" : "#a1a1aa" }}>{assessment.evidence_asserted}</span>
-              </span>
-            </>
           )}
         </div>
-
-        {assessment.confidence_gap && (
-          <div style={{ marginTop: "10px", padding: "8px", background: "#111113", borderRadius: "3px", borderLeft: "3px solid #d8b363", fontSize: "12px" }}>
-            <div style={{ color: "#d8b363", fontSize: "11px", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "4px" }}>Confidence gap</div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#b0b0b8", lineHeight: 1.5 }}>
-              <span>
-                Stored {(assessment.confidence_gap.stored * 100).toFixed(0)}% vs derived {(assessment.confidence_gap.derived * 100).toFixed(0)}%.
-                {assessment.confidence_gap.binding_objections?.length > 0 && " Binding objections:"}
-              </span>
-              <button
-                onClick={async () => {
-                  await api.setConfidence(workspace, {
-                    claim_id: assessment.confidence_gap.claim_id,
-                    confidence: Math.round(assessment.confidence_gap.derived * 100) / 100,
-                    note: `adopted derived confidence (was ${(assessment.confidence_gap.stored * 100).toFixed(0)}%)`,
-                  });
-                  fetch(selectedThesis);
-                  if (onUpdated) onUpdated();
-                }}
-                style={{ ...linkBtnStyle("#d8b363"), marginLeft: "auto", flexShrink: 0 }}
-              >
-                Adopt derived
-              </button>
-            </div>
-            {(assessment.confidence_gap.binding_objections || []).map((o) => (
-              <div key={o.id} onClick={() => onSelectNode && onSelectNode(o.id)} style={{ color: "#e27f7f", cursor: "pointer", marginTop: "3px" }}>
-                ◆ {o.label} <span style={{ color: "#75757f" }}>({o.rel}, {(o.strength * 100).toFixed(0)}%)</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {assessment.conjunction && (
-          <div style={{ marginTop: "10px", padding: "8px", background: "#111113", borderRadius: "3px", borderLeft: "3px solid #a597e2", fontSize: "12px" }}>
-            <div style={{ color: "#a597e2", fontSize: "11px", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "4px" }}>
-              Conjunction · {assessment.conjunction.n_premises} premises ({assessment.conjunction.support_mode})
-            </div>
-            <div style={{ color: "#b0b0b8", lineHeight: 1.5 }}>
-              Average {(assessment.conjunction.average * 100).toFixed(0)}% · product {(assessment.conjunction.product * 100).toFixed(0)}% · derived {(assessment.conjunction.derived * 100).toFixed(0)}%.
-              {(assessment.conjunction.weakest_links || []).length > 0 && " Weakest links:"}
-            </div>
-            {(assessment.conjunction.weakest_links || []).map((w) => (
-              <div key={w.id} onClick={() => onSelectNode && onSelectNode(w.id)} style={{ color: "#d4d4d8", cursor: "pointer", marginTop: "3px" }}>
-                ● {w.label} <span style={{ color: "#75757f" }}>({(w.confidence * 100).toFixed(0)}%)</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <div style={{ marginTop: "6px", fontSize: "13px", color: "var(--text-2)", lineHeight: 1.5 }}>
+          {reasons.length ? reasons.join(" · ") : "No open objections or unsupported assumptions."}
+        </div>
       </div>
 
-      <LibrarySection workspace={workspace} thesis={thesis} onUpdated={onUpdated} />
-      <RunsSection workspace={workspace} refreshKey={summary} />
-      <HistorySection workspace={workspace} refreshKey={summary} />
+      {/* What needs attention */}
+      {attentionCount > 0 && (
+        <section>
+          <H count={attentionCount}>Needs attention</H>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {activeDefeaters.map((d, i) => (
+              <div key={`a-${i}`} style={{ ...card, padding: "12px 14px" }}>
+                <div style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
+                  <span style={{ color: "#e27f7f", fontSize: "12px", fontWeight: 500, flexShrink: 0, marginTop: "1px" }}>Objection</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: "13.5px", color: "var(--text)", lineHeight: 1.55 }}>{d.description}</div>
+                    <div style={{ ...quiet, marginTop: "4px" }}>{nice(d.type)} · against “{d.argument_label}”</div>
+                  </div>
+                  <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
+                    <button className="btn" onClick={() => handleRespond(d)} title="Answer it: the objection no longer defeats the argument">Rebut</button>
+                    <button className="btn" onClick={() => handleConcede(d)} title="Accept it as valid: the argument stays defeated, acknowledged">Concede</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {unsupported.map((a, i) => (
+              <div key={`u-${i}`} onClick={() => a.id && onSelectNode && onSelectNode(a.id)}
+                style={{ ...card, padding: "10px 14px", display: "flex", gap: "10px", alignItems: "baseline", cursor: a.id ? "pointer" : "default" }}>
+                <span style={{ color: "#d8b363", fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>Assumption</span>
+                <span style={{ fontSize: "13.5px", color: "var(--text)", flex: 1, lineHeight: 1.5 }}>{premiseLabel(a.label)}</span>
+                <span style={quiet}>{a.type === "explicit" ? "stated" : "implicit"} · unsupported</span>
+              </div>
+            ))}
+            {[...coherenceIssues.map((x) => ({ ...x, kind: "Coherence", color: "#d8b363" })),
+              ...blindSpots.map((x) => ({ ...x, kind: "Blind spot", color: x.risk === "high" ? "#e27f7f" : "#d8b363" }))].map((x, i) => (
+              <div key={`i-${i}`} style={{ ...card, padding: "10px 14px", display: "flex", gap: "10px", alignItems: "baseline" }}>
+                <span style={{ color: x.color, fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>{x.kind}</span>
+                <span style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.5 }}>{x.message}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* The case for it */}
+      {summary.supporting_arguments.length > 0 && (
+        <section>
+          <H count={summary.supporting_arguments.length}>The case</H>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {summary.supporting_arguments.map((arg, i) => (
+              <div key={i} style={card}>
+                <div style={{ display: "flex", gap: "12px", alignItems: "baseline" }}>
+                  <div style={{ fontSize: "14px", color: "var(--text)", lineHeight: 1.45, flex: 1 }}>{arg.label}</div>
+                  <span style={{ ...quiet, flexShrink: 0 }}>{nice(arg.pattern)} · {pct(arg.confidence)}</span>
+                </div>
+                <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                  {arg.premises.map((p, j) => (
+                    <div key={j} onClick={() => p.id && onSelectNode && onSelectNode(p.id)}
+                      style={{ display: "flex", gap: "8px", alignItems: "baseline", fontSize: "13px", color: "var(--text-2)", lineHeight: 1.5, cursor: p.id ? "pointer" : "default" }}>
+                      <span style={{ width: "6px", height: "6px", borderRadius: p.type === "evidence" ? "1px" : "50%", background: p.type === "evidence" ? "#74c391" : "#80a8dc", flexShrink: 0, transform: "translateY(-1px)" }} />
+                      <span style={{ flex: 1 }}>{premiseLabel(p.label)}</span>
+                      {p.confidence != null && <span style={quiet}>{pct(p.confidence)}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Everything else, folded */}
+      <div style={{ display: "flex", flexDirection: "column", borderTop: "1px solid var(--border)" }}>
+        {resolved.length > 0 && (
+          <Fold title="Resolved objections" count={resolved.length}>
+            {resolved.map((d, i) => (
+              <div key={i} style={{ padding: "8px 0", borderBottom: "1px solid var(--border)", fontSize: "13px", lineHeight: 1.5 }}>
+                <span style={{ color: d.status === "answered" ? "#74c391" : "#d99a66", fontWeight: 500 }}>{d.status === "answered" ? "Answered" : "Conceded"}</span>
+                <span style={{ color: "var(--text-2)" }}> — {d.description}</span>
+                {d.response && <div style={{ ...quiet, marginTop: "2px" }}>Response: {d.response}</div>}
+              </div>
+            ))}
+          </Fold>
+        )}
+        {supported.length > 0 && (
+          <Fold title="Supported assumptions" count={supported.length}>
+            {supported.map((a, i) => (
+              <div key={i} onClick={() => a.id && onSelectNode && onSelectNode(a.id)} style={{ padding: "6px 0", fontSize: "13px", color: "var(--text-2)", cursor: a.id ? "pointer" : "default" }}>
+                {premiseLabel(a.label)} <span style={quiet}>· {a.type === "explicit" ? "stated" : "implicit"}</span>
+              </div>
+            ))}
+          </Fold>
+        )}
+        <Fold title="Confidence details">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 16px", fontSize: "13px", color: "var(--text-2)", maxWidth: "420px" }}>
+            <span>Stored thesis confidence</span><span>{pct(assessment.thesis_confidence)}</span>
+            {derived != null && (<><span>Derived (propagated)</span><span>{pct(derived)}</span></>)}
+            <span>Average argument strength</span><span>{pct(assessment.average_argument_strength)}</span>
+            <span>Claims with support</span><span>{assessment.claims_supported}</span>
+            <span>Active defeaters</span><span>{assessment.active_defeaters}</span>
+            {assessment.evidence_recorded != null && (<><span>Evidence recorded / asserted</span><span>{assessment.evidence_recorded} / {assessment.evidence_asserted}</span></>)}
+          </div>
+          {gap?.binding_objections?.length > 0 && (
+            <div style={{ marginTop: "12px" }}>
+              <div style={{ ...quiet, marginBottom: "4px" }}>Objections holding the derived value down</div>
+              {gap.binding_objections.map((o) => (
+                <div key={o.id} onClick={() => onSelectNode && onSelectNode(o.id)} style={{ fontSize: "13px", color: "var(--text-2)", cursor: "pointer", padding: "2px 0" }}>
+                  {premiseLabel(o.label)} <span style={quiet}>· {o.rel}, {pct(o.strength)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {assessment.conjunction && (
+            <div style={{ marginTop: "12px" }}>
+              <div style={{ ...quiet, marginBottom: "4px" }}>
+                {assessment.conjunction.n_premises} premises ({assessment.conjunction.support_mode}): average {pct(assessment.conjunction.average)}, product {pct(assessment.conjunction.product)}, derived {pct(assessment.conjunction.derived)}
+                {(assessment.conjunction.weakest_links || []).length > 0 && " · weakest links:"}
+              </div>
+              {(assessment.conjunction.weakest_links || []).map((w) => (
+                <div key={w.id} onClick={() => onSelectNode && onSelectNode(w.id)} style={{ fontSize: "13px", color: "var(--text-2)", cursor: "pointer", padding: "2px 0" }}>
+                  {premiseLabel(w.label)} <span style={quiet}>· {pct(w.confidence)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Fold>
+        <LibrarySection workspace={workspace} thesis={thesis} onUpdated={onUpdated} />
+        <RunsSection workspace={workspace} refreshKey={summary} />
+        <HistorySection workspace={workspace} refreshKey={summary} />
+      </div>
+    </div>
+  );
+}
+
+// Section heading: sentence case, a muted count, optional right-hand slot.
+function H({ children, count, right }) {
+  return (
+    <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginBottom: "10px" }}>
+      <h3 style={{ margin: 0, fontSize: "13px", fontWeight: 600, color: "var(--text)" }}>{children}</h3>
+      {count != null && <span style={{ color: "var(--text-3)", fontSize: "12px" }}>{count}</span>}
+      {right && <div style={{ marginLeft: "auto" }}>{right}</div>}
+    </div>
+  );
+}
+
+// Collapsible section for secondary material.
+function Fold({ title, count, extra, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div style={{ borderBottom: "1px solid var(--border)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <button onClick={() => setOpen(!open)} style={{
+          flex: 1, display: "flex", alignItems: "baseline", gap: "8px", background: "transparent", border: "none",
+          padding: "12px 0", cursor: "pointer", textAlign: "left", color: "var(--text-2)",
+        }}>
+          <span style={{ display: "inline-block", width: "10px", color: "var(--text-3)", transform: open ? "rotate(90deg)" : "none", transition: "transform 120ms" }}>›</span>
+          <span style={{ fontSize: "13px", fontWeight: 500 }}>{title}</span>
+          {count != null && <span style={{ color: "var(--text-3)", fontSize: "12px" }}>{count}</span>}
+        </button>
+        {extra}
+      </div>
+      {open && <div style={{ padding: "0 0 14px 18px" }}>{children}</div>}
     </div>
   );
 }
@@ -652,19 +491,14 @@ function LibrarySection({ workspace, thesis, onUpdated }) {
   const inputStyle = { width: "100%", background: "#111113", border: "1px solid #27272c", borderRadius: "3px", color: "#e4e4e7", padding: "7px 9px", fontSize: "13px", fontFamily: "var(--font-ui)", outline: "none", boxSizing: "border-box" };
 
   return (
-    <div style={{ background: "#18181b", borderRadius: "4px", padding: "10px" }}>
-      <div style={{ display: "flex", alignItems: "center", marginBottom: "8px", gap: "6px" }}>
-        <span style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>
-          Living library · beliefs grounded in this workspace ({grounded.length})
-        </span>
-        {!data.available && <span style={{ fontSize: "11px", color: "#e27f7f" }} title={data.reason || ""}>library unavailable</span>}
-        {data.available && (
-          <div style={{ marginLeft: "auto", display: "flex", gap: "4px" }}>
-            <button onClick={() => setMode(mode === "ground" ? null : "ground")} style={linkBtnStyle("#80a8dc")}>Ground a belief here</button>
-            {thesis && <button onClick={() => { setMode(mode === "capture" ? null : "capture"); setCapId(`wb-${slug(workspace)}`); }} style={linkBtnStyle("#e58a5c")}>Capture thesis as belief</button>}
-          </div>
-        )}
-      </div>
+    <Fold title="Living library beliefs" count={data.available ? grounded.length : "unavailable"}>
+      {data.available && (
+        <div style={{ display: "flex", gap: "6px", marginBottom: "8px" }}>
+          <button className="btn" onClick={() => setMode(mode === "ground" ? null : "ground")}>Ground a belief here</button>
+          {thesis && <button className="btn" onClick={() => { setMode(mode === "capture" ? null : "capture"); setCapId(`wb-${slug(workspace)}`); }}>Capture thesis as belief</button>}
+        </div>
+      )}
+      {!data.available && <div style={{ fontSize: "12px", color: "#e27f7f", marginBottom: "6px" }}>{data.reason || "library unavailable"}</div>}
       <div style={{ fontSize: "11px", color: "#75757f", lineHeight: 1.5, marginBottom: "8px" }}>
         The library is the substrate. A belief grounds in this workspace: a snapshot at the current commit becomes evidence under it, and its anchor re-runs the argument (<span style={{ fontFamily: "var(--font-ui)" }}>verify-thesis</span>). The workspace keeps no list of beliefs; this is a query.
       </div>
@@ -706,13 +540,13 @@ function LibrarySection({ workspace, thesis, onUpdated }) {
           <input value={capCluster} onChange={(e) => setCapCluster(e.target.value)} placeholder="cluster" style={inputStyle} />
           <input value={capNote} onChange={(e) => setCapNote(e.target.value)} placeholder="note (optional)" style={inputStyle} />
           <div style={{ display: "flex", gap: "4px" }}>
-            <button onClick={capture} disabled={!capId || busy} style={linkBtnStyle("#e58a5c")}>{busy ? "Capturing…" : "Capture"}</button>
-            <button onClick={() => setMode(null)} style={linkBtnStyle("#75757f")}>Cancel</button>
+            <button className="btn btn-primary" onClick={capture} disabled={!capId || busy}>{busy ? "Capturing…" : "Capture"}</button>
+            <button className="btn btn-ghost" onClick={() => setMode(null)}>Cancel</button>
           </div>
         </div>
       )}
       {msg && <div style={{ fontSize: "12px", color: msg.startsWith("Grounded") || msg.startsWith("Captured ") ? "#74c391" : "#d8b363", marginTop: "6px", lineHeight: 1.5 }}>{msg}</div>}
-    </div>
+    </Fold>
   );
 }
 
@@ -728,8 +562,7 @@ function RunsSection({ workspace, refreshKey }) {
   }, [workspace, refreshKey]);
   if (!data || !data.available || data.runs.length === 0) return null;
   return (
-    <div style={{ background: "#18181b", borderRadius: "4px", padding: "10px" }}>
-      <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "8px" }}>Interpreter runs · what produced what</div>
+    <Fold title="Interpreter runs" count={data.runs.length}>
       {data.runs.slice(-8).map((r) => {
         const color = RUN_COLORS[r.kind] || "#a1a1aa";
         const out = r.outputs || [];
@@ -746,7 +579,7 @@ function RunsSection({ workspace, refreshKey }) {
           </div>
         );
       })}
-    </div>
+    </Fold>
   );
 }
 
@@ -762,8 +595,7 @@ function HistorySection({ workspace, refreshKey }) {
   }, [workspace, refreshKey]);
   if (log.length === 0) return null;
   return (
-    <div style={{ background: "#18181b", borderRadius: "4px", padding: "10px" }}>
-      <div style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "8px" }}>Recent history · who wrote what</div>
+    <Fold title="History · who wrote what">
       {log.map((c) => (
         <div key={c.hash} style={{ display: "flex", gap: "8px", fontSize: "12px", padding: "3px 0", borderBottom: "1px solid #1f1f23", alignItems: "baseline" }}>
           <span style={{ color: "#5b5b64", flexShrink: 0 }}>{c.date.slice(0, 10)}</span>
@@ -771,6 +603,6 @@ function HistorySection({ workspace, refreshKey }) {
           <span style={{ color: "#b0b0b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.subject}</span>
         </div>
       ))}
-    </div>
+    </Fold>
   );
 }
