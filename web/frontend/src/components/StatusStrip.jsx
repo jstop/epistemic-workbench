@@ -20,19 +20,19 @@ export default function StatusStrip({ refreshKey, onGoto }) {
   const [s, setS] = useState(null);
   useEffect(() => { api.libraryStatus().then(setS).catch(() => setS({ available: false })); }, [refreshKey]);
   if (!s) return null;
-  if (!s.available) return <Chip color="#e27f7f" label="library" value="unavailable" title={s.reason || ""} />;
+  if (!s.available) return <Chip color="var(--red)" label="library" value="unavailable" title={s.reason || ""} />;
   const c = s.counts || {};
   const g = s.last_gate;
-  const gateColor = !g ? "#75757f" : g.ok ? "#74c391" : "#e27f7f";
+  const gateColor = !g ? "var(--text-3)" : g.ok ? "var(--green)" : "var(--red)";
   const gateText = !g ? "never run" : g.ok ? "passed" : "failed";
   return (
     <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-      <Chip color={s.branch === "main" ? "#74c391" : "#a597e2"} label="build" value={s.branch} title={`${s.db}\nlibrary ${s.library_code} · workbench ${s.workbench_code}`} />
+      <Chip color={s.branch === "main" ? "var(--green)" : "var(--purple)"} label="build" value={s.branch} title={`${s.db}\nlibrary ${s.library_code} · workbench ${s.workbench_code}`} />
       <Chip color={gateColor} label="gate" value={gateText} title={g ? `${(g.recorded_at || "").slice(0, 10)} · anchors failed: ${g.anchors_failed ?? 0}` : "run: make check"} />
       <span onClick={() => onGoto && onGoto("believe", "unreviewed")} style={{ cursor: "pointer" }}>
-        <Chip color={c.unreviewed > 0 ? "#d8b363" : "#74c391"} label="unreviewed" value={`${c.unreviewed ?? 0} / ${c.beliefs ?? 0}`} title="beliefs no person has stood behind — capped at NOTE" />
+        <Chip color={c.unreviewed > 0 ? "var(--yellow)" : "var(--green)"} label="unreviewed" value={`${c.unreviewed ?? 0} / ${c.beliefs ?? 0}`} title="beliefs no person has stood behind — capped at NOTE" />
       </span>
-      <Chip color="#80808a" label="writes as" value={s.writes_as} title="the channel this app writes to the library as" />
+      <Chip color="var(--text-3b)" label="writes as" value={s.writes_as} title="the channel this app writes to the library as" />
     </div>
   );
 }

@@ -17,6 +17,23 @@ import * as api from "./api.js";
 
 const STORAGE_KEY = "epist.workspace";
 
+// Light / dark switch. main.jsx sets the initial theme before the first paint.
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "dark");
+  const next = theme === "dark" ? "light" : "dark";
+  const flip = () => {
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("episteme.theme", next); } catch {}
+    setTheme(next);
+  };
+  return (
+    <button className="nav-tab" onClick={flip} title={`Switch to ${next} mode`} aria-label={`Switch to ${next} mode`}
+      style={{ fontSize: "15px", lineHeight: 1, padding: "14px 2px 12px" }}>
+      {theme === "dark" ? "☀" : "☾"}
+    </button>
+  );
+}
+
 export default function App() {
   // Workspace state
   const [workspaces, setWorkspaces] = useState([]);
@@ -297,6 +314,7 @@ export default function App() {
             aria-current={view === "admin" ? "page" : undefined}>
             Admin
           </button>
+          <ThemeToggle />
         </div>
       </header>
 
@@ -349,7 +367,7 @@ export default function App() {
                   <div style={{ fontSize: "12px", color: "var(--text-3)", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                     <span style={{ color: "var(--text-2)", fontWeight: 500 }}>{currentWorkspace}</span>
                     {currentBranch && currentBranch !== "master" && currentBranch !== "main" && (
-                      <span style={{ color: "#a597e2" }}>⑂ {currentBranch}</span>
+                      <span style={{ color: "var(--purple)" }}>⑂ {currentBranch}</span>
                     )}
                     {stats && (
                       <span title="claims · evidence · arguments">
@@ -399,8 +417,8 @@ export default function App() {
                 </div>
               </div>
               {publishMsg && (
-                <div style={{ marginTop: "6px", fontSize: "12px", color: publishMsg.ok ? "#74c391" : "#e27f7f" }}>
-                  {publishMsg.ok ? <a href={publishMsg.url} target="_blank" rel="noreferrer" style={{ color: "#74c391" }}>{publishMsg.text}</a> : publishMsg.text}
+                <div style={{ marginTop: "6px", fontSize: "12px", color: publishMsg.ok ? "var(--green)" : "var(--red)" }}>
+                  {publishMsg.ok ? <a href={publishMsg.url} target="_blank" rel="noreferrer" style={{ color: "var(--green)" }}>{publishMsg.text}</a> : publishMsg.text}
                 </div>
               )}
             </div>
@@ -470,7 +488,7 @@ export default function App() {
                 ) : (
                   <div style={{
                     height: "100%", display: "flex", alignItems: "center",
-                    justifyContent: "center", color: "#5b5b64", fontSize: "13px",
+                    justifyContent: "center", color: "var(--text-4)", fontSize: "13px",
                   }}>
                     Empty workspace
                   </div>
@@ -485,10 +503,10 @@ export default function App() {
                         fontSize: "12px", color: "var(--text-2)",
                       }}>
                         {[
-                          ["Role (left bar)", [["▌", "#e58a5c", "Thesis"], ["▌", "#80a8dc", "Claim"], ["▌", "#e27f7f", "Objection"], ["▌", "#d99a66", "Concession"], ["▌", "#74c391", "Evidence"]]],
-                          ["Status (corner dot)", [["●", "#74c391", "accepted"], ["●", "#d8b363", "provisional"], ["●", "#e27f7f", "defeated"], ["●", "#a597e2", "superseded · faded"], ["%", "#a1a1aa", "confidence (→ derived)"]]],
-                          ["Edges", [["—", "#74c391", "supports"], ["—", "#d8b363", "assumes"], ["- -", "#e27f7f", "rebuts / attacks"], ["- -", "#d99a66", "concedes"], ["- -", "#a597e2", "supersedes"]]],
-                          ["Defeaters (bottom dots)", [["●", "#e27f7f", "active"], ["●", "#d99a66", "conceded"], ["●", "#74c391", "answered"], ["┄", "#d8b363", "dashed card = asserted"]]],
+                          ["Role (left bar)", [["▌", "var(--accent)", "Thesis"], ["▌", "var(--blue)", "Claim"], ["▌", "var(--red)", "Objection"], ["▌", "var(--orange)", "Concession"], ["▌", "var(--green)", "Evidence"]]],
+                          ["Status (corner dot)", [["●", "var(--green)", "accepted"], ["●", "var(--yellow)", "provisional"], ["●", "var(--red)", "defeated"], ["●", "var(--purple)", "superseded · faded"], ["%", "var(--text-2)", "confidence (→ derived)"]]],
+                          ["Edges", [["—", "var(--green)", "supports"], ["—", "var(--yellow)", "assumes"], ["- -", "var(--red)", "rebuts / attacks"], ["- -", "var(--orange)", "concedes"], ["- -", "var(--purple)", "supersedes"]]],
+                          ["Defeaters (bottom dots)", [["●", "var(--red)", "active"], ["●", "var(--orange)", "conceded"], ["●", "var(--green)", "answered"], ["┄", "var(--yellow)", "dashed card = asserted"]]],
                         ].map(([title, items]) => (
                           <div key={title} style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
                             <div style={{ fontSize: "11px", color: "var(--text-3)", fontWeight: 500, marginBottom: "2px" }}>{title}</div>
@@ -608,12 +626,12 @@ export default function App() {
       {busyMessage && (
         <div style={{
           position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-          background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center",
+          background: "var(--overlay)", display: "flex", alignItems: "center",
           justifyContent: "center", zIndex: 1000,
         }}>
           <div style={{
-            background: "#18181b", border: "1px solid #34343b", borderRadius: "4px",
-            padding: "20px 32px", color: "#e58a5c", fontSize: "13px",
+            background: "var(--surface)", border: "1px solid var(--border-strong)", borderRadius: "4px",
+            padding: "20px 32px", color: "var(--accent)", fontSize: "13px",
             fontFamily: "var(--font-ui)", letterSpacing: "0.04em",
           }}>
             ⟳ {busyMessage}

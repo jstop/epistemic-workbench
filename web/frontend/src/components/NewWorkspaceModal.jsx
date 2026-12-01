@@ -40,19 +40,19 @@ export default function NewWorkspaceModal({ onClose, onCreated, setBusy }) {
 
   return (
     <div style={{
-      position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)",
+      position: "fixed", inset: 0, background: "var(--overlay)",
       display: "flex", alignItems: "center", justifyContent: "center",
       zIndex: 1000,
     }} onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "#141417", border: "1px solid #34343b", borderRadius: "4px",
+          background: "var(--bg-2)", border: "1px solid var(--border-strong)", borderRadius: "4px",
           padding: "20px 24px", width: "540px", maxWidth: "92vw",
-          fontFamily: "var(--font-ui)", color: "#e4e4e7",
+          fontFamily: "var(--font-ui)", color: "var(--text)",
         }}>
         <div style={{
-          fontSize: "12px", letterSpacing: "0.08em", color: "#e58a5c",
+          fontSize: "12px", letterSpacing: "0.08em", color: "var(--accent)",
           textTransform: "uppercase", marginBottom: "16px",
         }}>
           New Workspace
@@ -60,7 +60,7 @@ export default function NewWorkspaceModal({ onClose, onCreated, setBusy }) {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <div>
-            <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+            <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>
               Name (optional)
             </label>
             <input
@@ -68,19 +68,19 @@ export default function NewWorkspaceModal({ onClose, onCreated, setBusy }) {
               onChange={(e) => setName(e.target.value)}
               placeholder={thesis ? slugify(thesis.slice(0, 40)) : "my-thesis"}
               style={{
-                width: "100%", background: "#18181b", border: "1px solid #27272c",
-                borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px",
+                width: "100%", background: "var(--surface)", border: "1px solid var(--border)",
+                borderRadius: "3px", color: "var(--text)", padding: "8px 10px",
                 fontSize: "13px", fontFamily: "var(--font-ui)",
                 outline: "none", marginTop: "4px", boxSizing: "border-box",
               }}
             />
-            <div style={{ fontSize: "11px", color: "#5b5b64", marginTop: "2px" }}>
+            <div style={{ fontSize: "11px", color: "var(--text-4)", marginTop: "2px" }}>
               Slug from thesis if blank.
             </div>
           </div>
 
           <div>
-            <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+            <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>
               Thesis Statement
             </label>
             <textarea
@@ -89,8 +89,8 @@ export default function NewWorkspaceModal({ onClose, onCreated, setBusy }) {
               placeholder="What do you want to argue?"
               rows={6}
               style={{
-                width: "100%", background: "#18181b", border: "1px solid #27272c",
-                borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px",
+                width: "100%", background: "var(--surface)", border: "1px solid var(--border)",
+                borderRadius: "3px", color: "var(--text)", padding: "8px 10px",
                 fontSize: "13px", fontFamily: "var(--font-ui)",
                 outline: "none", marginTop: "4px", boxSizing: "border-box",
                 resize: "vertical", lineHeight: "1.5",
@@ -99,7 +99,7 @@ export default function NewWorkspaceModal({ onClose, onCreated, setBusy }) {
           </div>
 
           {error && (
-            <div style={{ fontSize: "12px", color: "#e27f7f" }}>{error}</div>
+            <div style={{ fontSize: "12px", color: "var(--red)" }}>{error}</div>
           )}
 
           <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
@@ -108,8 +108,8 @@ export default function NewWorkspaceModal({ onClose, onCreated, setBusy }) {
               disabled={!thesis.trim()}
               style={{
                 flex: 1,
-                background: thesis.trim() ? "#e58a5c" : "#27272c",
-                color: thesis.trim() ? "#111113" : "#75757f",
+                background: thesis.trim() ? "var(--accent)" : "var(--border)",
+                color: thesis.trim() ? "var(--bg)" : "var(--text-3)",
                 border: "none", borderRadius: "3px", padding: "10px",
                 fontSize: "13px", cursor: thesis.trim() ? "pointer" : "default",
                 fontFamily: "var(--font-ui)", fontWeight: 600,
@@ -121,8 +121,8 @@ export default function NewWorkspaceModal({ onClose, onCreated, setBusy }) {
             <button
               onClick={onClose}
               style={{
-                background: "transparent", border: "1px solid #34343b",
-                color: "#a1a1aa", borderRadius: "3px", padding: "10px 16px",
+                background: "transparent", border: "1px solid var(--border-strong)",
+                color: "var(--text-2)", borderRadius: "3px", padding: "10px 16px",
                 fontSize: "13px", cursor: "pointer",
                 fontFamily: "var(--font-ui)",
                 letterSpacing: "0.04em",

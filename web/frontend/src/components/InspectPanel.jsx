@@ -2,41 +2,41 @@ import { useState, useEffect } from "react";
 import * as api from "../api.js";
 
 const NODE_COLORS = {
-  claim: "#80a8dc",
-  thesis: "#e58a5c",
-  objection: "#e27f7f",
-  concession: "#d99a66",
-  evidence: "#74c391",
+  claim: "var(--blue)",
+  thesis: "var(--accent)",
+  objection: "var(--red)",
+  concession: "var(--orange)",
+  evidence: "var(--green)",
 };
 
 const ROLE_SYMBOLS = { claim: "●", thesis: "◉", objection: "◆", concession: "◇", evidence: "■" };
 const EDGE_COLORS = {
-  supports: "#74c391", grounds: "#74c391", attacks: "#e27f7f", refutes: "#e27f7f",
-  rebuts: "#e27f7f", concedes: "#d99a66", narrows: "#a597e2", supersedes: "#a597e2",
-  assumes: "#d8b363",
+  supports: "var(--green)", grounds: "var(--green)", attacks: "var(--red)", refutes: "var(--red)",
+  rebuts: "var(--red)", concedes: "var(--orange)", narrows: "var(--purple)", supersedes: "var(--purple)",
+  assumes: "var(--yellow)",
 };
 const SUPPORT_MODES = ["conjunctive", "disjunctive", "independent"];
 const RELATIONS = ["supports", "refutes", "rebuts", "concedes", "grounds", "narrows", "supersedes"];
 
 const ATMS_COLORS = {
-  accepted: "#74c391",
-  provisional: "#d8b363",
-  defeated: "#e27f7f",
-  unknown: "#75757f",
+  accepted: "var(--green)",
+  provisional: "var(--yellow)",
+  defeated: "var(--red)",
+  unknown: "var(--text-3)",
 };
 
 const DEFEATER_STATUS_COLORS = {
-  active: "#e27f7f",
-  conceded: "#d99a66",
-  answered: "#74c391",
-  withdrawn: "#75757f",
+  active: "var(--red)",
+  conceded: "var(--orange)",
+  answered: "var(--green)",
+  withdrawn: "var(--text-3)",
 };
 
 function btn(extra = {}) {
   return {
     background: "transparent",
-    border: "1px solid #34343b",
-    color: "#a1a1aa",
+    border: "1px solid var(--border-strong)",
+    color: "var(--text-2)",
     borderRadius: "3px",
     padding: "5px 8px",
     fontSize: "11px",
@@ -50,10 +50,10 @@ function btn(extra = {}) {
 
 function inputStyle() {
   return {
-    background: "#111113",
-    border: "1px solid #27272c",
+    background: "var(--bg)",
+    border: "1px solid var(--border)",
     borderRadius: "3px",
-    color: "#e4e4e7",
+    color: "var(--text)",
     padding: "6px",
     fontSize: "12px",
     fontFamily: "var(--font-ui)",
@@ -116,21 +116,21 @@ function DefeaterSection({ workspace, args, onUpdated }) {
 
   return (
     <div>
-      <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
+      <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
         Defeaters ({allDefeaters.length})
       </label>
 
       {allDefeaters.length === 0 && (
-        <div style={{ fontSize: "12px", color: "#5b5b64", fontStyle: "italic", marginBottom: "8px" }}>
+        <div style={{ fontSize: "12px", color: "var(--text-4)", fontStyle: "italic", marginBottom: "8px" }}>
           No defeaters on supporting arguments
         </div>
       )}
 
       {allDefeaters.map((d, i) => {
-        const statusColor = DEFEATER_STATUS_COLORS[d.status] || "#75757f";
+        const statusColor = DEFEATER_STATUS_COLORS[d.status] || "var(--text-3)";
         return (
           <div key={i} style={{
-            padding: "8px", background: "#18181b", borderRadius: "4px",
+            padding: "8px", background: "var(--surface)", borderRadius: "4px",
             borderLeft: `3px solid ${statusColor}`, marginBottom: "6px",
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
@@ -138,20 +138,20 @@ function DefeaterSection({ workspace, args, onUpdated }) {
                 {d.type} · {d.status}
               </span>
             </div>
-            <div style={{ fontSize: "12px", color: "#d4d4d8", lineHeight: "1.4", marginBottom: "6px" }}>
+            <div style={{ fontSize: "12px", color: "var(--text-1)", lineHeight: "1.4", marginBottom: "6px" }}>
               {d.description}
             </div>
             {d.response && (
               <div style={{
                 fontSize: "12px",
-                color: d.status === "conceded" ? "#d99a66" : "#74c391",
+                color: d.status === "conceded" ? "var(--orange)" : "var(--green)",
                 lineHeight: "1.4", marginBottom: "6px",
-                paddingLeft: "8px", borderLeft: "2px solid #34343b",
+                paddingLeft: "8px", borderLeft: "2px solid var(--border-strong)",
               }}>
                 {d.status === "conceded" ? "Conceded: " : "Response: "}{d.response}
               </div>
             )}
-            <div style={{ fontSize: "11px", color: "#5b5b64", marginBottom: "4px" }}>
+            <div style={{ fontSize: "11px", color: "var(--text-4)", marginBottom: "4px" }}>
               on: {d.argumentLabel || d.argumentId.slice(0, 12) + "…"}
             </div>
             <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
@@ -159,13 +159,13 @@ function DefeaterSection({ workspace, args, onUpdated }) {
                 <>
                   <button
                     onClick={() => handleAnswer(d)}
-                    style={btn({ background: "#74c39122", borderColor: "#74c391", color: "#74c391" })}
+                    style={btn({ background: "color-mix(in srgb, var(--green) 13%, transparent)", borderColor: "var(--green)", color: "var(--green)" })}
                   >
                     Answer
                   </button>
                   <button
                     onClick={() => handleConcede(d)}
-                    style={btn({ background: "#d99a6622", borderColor: "#d99a66", color: "#d99a66" })}
+                    style={btn({ background: "color-mix(in srgb, var(--orange) 13%, transparent)", borderColor: "var(--orange)", color: "var(--orange)" })}
                   >
                     Concede
                   </button>
@@ -180,7 +180,7 @@ function DefeaterSection({ workspace, args, onUpdated }) {
               {d.status !== "active" && (
                 <button
                   onClick={() => handleStatusChange(d.argumentId, d.index, "active")}
-                  style={btn({ background: "#e27f7f22", borderColor: "#e27f7f", color: "#e27f7f" })}
+                  style={btn({ background: "color-mix(in srgb, var(--red) 13%, transparent)", borderColor: "var(--red)", color: "var(--red)" })}
                 >
                   Reactivate
                 </button>
@@ -200,7 +200,7 @@ function DefeaterSection({ workspace, args, onUpdated }) {
               + Add Defeater
             </button>
           ) : (
-            <div style={{ background: "#18181b", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div style={{ background: "var(--surface)", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
               {args.length > 1 && (
                 <select
                   value={newDefeaterArg}
@@ -232,8 +232,8 @@ function DefeaterSection({ workspace, args, onUpdated }) {
                   disabled={!newDesc.trim()}
                   style={{
                     flex: 1,
-                    background: newDesc.trim() ? "#e58a5c" : "#27272c",
-                    color: newDesc.trim() ? "#111113" : "#75757f",
+                    background: newDesc.trim() ? "var(--accent)" : "var(--border)",
+                    color: newDesc.trim() ? "var(--bg)" : "var(--text-3)",
                     border: "none", borderRadius: "3px", padding: "6px",
                     fontSize: "11px", cursor: newDesc.trim() ? "pointer" : "default",
                     fontFamily: "var(--font-ui)", fontWeight: 600,
@@ -320,7 +320,7 @@ function ManualIntervention({ workspace, node, onUpdated }) {
 
   return (
     <div>
-      <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
+      <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
         Manual Intervention
       </label>
 
@@ -339,24 +339,24 @@ function ManualIntervention({ workspace, node, onUpdated }) {
       )}
 
       {openForm === "evidence" && (
-        <div style={{ background: "#18181b", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div style={{ background: "var(--surface)", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
           <input value={evTitle} onChange={(e) => setEvTitle(e.target.value)} placeholder="Title" style={inputStyle()} />
           <input value={evDesc} onChange={(e) => setEvDesc(e.target.value)} placeholder="Description" style={inputStyle()} />
           <input value={evSource} onChange={(e) => setEvSource(e.target.value)} placeholder="Source / citation" style={inputStyle()} />
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
-              <span style={{ fontSize: "11px", color: "#75757f" }}>RELIABILITY</span>
-              <span style={{ fontSize: "12px", color: "#e58a5c" }}>{(evReliability * 100).toFixed(0)}%</span>
+              <span style={{ fontSize: "11px", color: "var(--text-3)" }}>RELIABILITY</span>
+              <span style={{ fontSize: "12px", color: "var(--accent)" }}>{(evReliability * 100).toFixed(0)}%</span>
             </div>
             <input
               type="range" min="5" max="99" value={evReliability * 100}
               onChange={(e) => setEvReliability(parseInt(e.target.value) / 100)}
-              style={{ width: "100%", accentColor: "#e58a5c" }}
+              style={{ width: "100%", accentColor: "var(--accent)" }}
             />
           </div>
           <div style={{ display: "flex", gap: "4px" }}>
             <button onClick={submitEvidence} disabled={!evTitle.trim() || !evDesc.trim()} style={btn({
-              flex: 1, background: "#e58a5c22", borderColor: "#e58a5c", color: "#e58a5c",
+              flex: 1, background: "color-mix(in srgb, var(--accent) 13%, transparent)", borderColor: "var(--accent)", color: "var(--accent)",
             })}>Add</button>
             <button onClick={reset} style={btn()}>Cancel</button>
           </div>
@@ -364,7 +364,7 @@ function ManualIntervention({ workspace, node, onUpdated }) {
       )}
 
       {openForm === "challenge" && (
-        <div style={{ background: "#18181b", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div style={{ background: "var(--surface)", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
           <select value={chType} onChange={(e) => setChType(e.target.value)} style={inputStyle()}>
             <option value="undercutting">undercutting</option>
             <option value="rebutting">rebutting</option>
@@ -373,7 +373,7 @@ function ManualIntervention({ workspace, node, onUpdated }) {
           <input value={chDesc} onChange={(e) => setChDesc(e.target.value)} placeholder="What challenges this claim?" style={inputStyle()} />
           <div style={{ display: "flex", gap: "4px" }}>
             <button onClick={submitChallenge} disabled={!chDesc.trim()} style={btn({
-              flex: 1, background: "#e27f7f22", borderColor: "#e27f7f", color: "#e27f7f",
+              flex: 1, background: "color-mix(in srgb, var(--red) 13%, transparent)", borderColor: "var(--red)", color: "var(--red)",
             })}>Challenge</button>
             <button onClick={reset} style={btn()}>Cancel</button>
           </div>
@@ -381,22 +381,22 @@ function ManualIntervention({ workspace, node, onUpdated }) {
       )}
 
       {openForm === "confidence" && (
-        <div style={{ background: "#18181b", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div style={{ background: "var(--surface)", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "2px" }}>
-              <span style={{ fontSize: "11px", color: "#75757f" }}>CONFIDENCE</span>
-              <span style={{ fontSize: "12px", color: "#e58a5c" }}>{(confValue * 100).toFixed(0)}%</span>
+              <span style={{ fontSize: "11px", color: "var(--text-3)" }}>CONFIDENCE</span>
+              <span style={{ fontSize: "12px", color: "var(--accent)" }}>{(confValue * 100).toFixed(0)}%</span>
             </div>
             <input
               type="range" min="5" max="99" value={confValue * 100}
               onChange={(e) => setConfValue(parseInt(e.target.value) / 100)}
-              style={{ width: "100%", accentColor: "#e58a5c" }}
+              style={{ width: "100%", accentColor: "var(--accent)" }}
             />
           </div>
           <input value={confNote} onChange={(e) => setConfNote(e.target.value)} placeholder="Reason for adjustment (optional)" style={inputStyle()} />
           <div style={{ display: "flex", gap: "4px" }}>
             <button onClick={submitConfidence} style={btn({
-              flex: 1, background: "#e58a5c22", borderColor: "#e58a5c", color: "#e58a5c",
+              flex: 1, background: "color-mix(in srgb, var(--accent) 13%, transparent)", borderColor: "var(--accent)", color: "var(--accent)",
             })}>Save</button>
             <button onClick={reset} style={btn()}>Cancel</button>
           </div>
@@ -432,24 +432,24 @@ function ProvenanceSection({ workspace, node, onUpdated }) {
 
   return (
     <div>
-      <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
+      <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
         Provenance
       </label>
       <div style={{
-        padding: "8px", background: "#18181b", borderRadius: "4px",
-        borderLeft: `3px solid ${recorded ? "#74c391" : "#d8b363"}`, fontSize: "12px",
+        padding: "8px", background: "var(--surface)", borderRadius: "4px",
+        borderLeft: `3px solid ${recorded ? "var(--green)" : "var(--yellow)"}`, fontSize: "12px",
       }}>
-        <div style={{ color: recorded ? "#74c391" : "#d8b363", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: "11px", marginBottom: "4px" }}>
+        <div style={{ color: recorded ? "var(--green)" : "var(--yellow)", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: "11px", marginBottom: "4px" }}>
           {recorded ? "recorded" : "asserted — unverified"}
         </div>
         {recorded ? (
-          <div style={{ color: "#b0b0b8", lineHeight: 1.5, wordBreak: "break-all" }}>
+          <div style={{ color: "var(--text-1c)", lineHeight: 1.5, wordBreak: "break-all" }}>
             {detail.evidence_id && <div>library evidence {detail.evidence_id}</div>}{detail.source_id != null && <div>legacy recall source #{detail.source_id}</div>}
             {detail.url && <div>{detail.url}</div>}
-            {detail.quote && <div style={{ color: "#94949d", fontStyle: "italic" }}>“{detail.quote}”</div>}
+            {detail.quote && <div style={{ color: "var(--text-2b)", fontStyle: "italic" }}>“{detail.quote}”</div>}
           </div>
         ) : (
-          <div style={{ color: "#94949d", lineHeight: 1.5 }}>
+          <div style={{ color: "var(--text-2b)", lineHeight: 1.5 }}>
             A source string is not provenance. {node.source ? `Claimed source: ${node.source}` : "No source given."}
           </div>
         )}
@@ -460,13 +460,13 @@ function ProvenanceSection({ workspace, node, onUpdated }) {
         </button>
       )}
       {open && (
-        <div style={{ background: "#18181b", borderRadius: "4px", padding: "8px", marginTop: "6px", display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div style={{ background: "var(--surface)", borderRadius: "4px", padding: "8px", marginTop: "6px", display: "flex", flexDirection: "column", gap: "6px" }}>
           <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Source URL" style={inputStyle()} />
           <input value={quote} onChange={(e) => setQuote(e.target.value)} placeholder="Supporting quote (optional)" style={inputStyle()} />
           <input value={sourceId} onChange={(e) => setSourceId(e.target.value)} placeholder="…or an existing library evidence id (evd_…)" style={inputStyle()} />
-          {msg && <div style={{ fontSize: "11px", color: "#e27f7f" }}>{msg}</div>}
+          {msg && <div style={{ fontSize: "11px", color: "var(--red)" }}>{msg}</div>}
           <div style={{ display: "flex", gap: "4px" }}>
-            <button onClick={submit} disabled={!url && !sourceId} style={btn({ flex: 1, background: "#74c39122", borderColor: "#74c391", color: "#74c391" })}>Record</button>
+            <button onClick={submit} disabled={!url && !sourceId} style={btn({ flex: 1, background: "color-mix(in srgb, var(--green) 13%, transparent)", borderColor: "var(--green)", color: "var(--green)" })}>Record</button>
             <button onClick={() => { setOpen(false); setMsg(null); }} style={btn()}>Cancel</button>
           </div>
         </div>
@@ -487,21 +487,21 @@ function SupportModeSection({ workspace, args, onUpdated }) {
   };
   return (
     <div>
-      <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
+      <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
         Supporting arguments ({args.length})
       </label>
       {args.map((a) => (
-        <div key={a.id} style={{ padding: "6px 8px", background: "#18181b", borderRadius: "4px", marginBottom: "4px", fontSize: "12px" }}>
-          <div style={{ color: "#d4d4d8", marginBottom: "4px" }}>{a.label || "(unlabeled)"} <span style={{ color: "#75757f" }}>· {a.pattern} · {Math.round((a.confidence?.level ?? a.confidence ?? 0) * 100)}%</span></div>
+        <div key={a.id} style={{ padding: "6px 8px", background: "var(--surface)", borderRadius: "4px", marginBottom: "4px", fontSize: "12px" }}>
+          <div style={{ color: "var(--text-1)", marginBottom: "4px" }}>{a.label || "(unlabeled)"} <span style={{ color: "var(--text-3)" }}>· {a.pattern} · {Math.round((a.confidence?.level ?? a.confidence ?? 0) * 100)}%</span></div>
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ color: "#75757f", fontSize: "11px" }}>{a.premises?.length || 0} premises, combined</span>
+            <span style={{ color: "var(--text-3)", fontSize: "11px" }}>{a.premises?.length || 0} premises, combined</span>
             <select value={a.support_mode || "independent"} onChange={(e) => change(a.id, e.target.value)} style={{ ...inputStyle(), width: "auto", padding: "3px 6px" }}>
               {SUPPORT_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
         </div>
       ))}
-      <div style={{ fontSize: "11px", color: "#5b5b64", marginTop: "2px" }}>
+      <div style={{ fontSize: "11px", color: "var(--text-4)", marginTop: "2px" }}>
         conjunctive = all premises required (product) · disjunctive = alternatives (max) · independent = each lends support (noisy-OR)
       </div>
     </div>
@@ -552,15 +552,15 @@ function LifecycleSection({ workspace, node, allNodes, onUpdated, onSelectNode }
 
   return (
     <div>
-      <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
+      <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
         Lifecycle
       </label>
       {node.status && (
-        <div style={{ padding: "6px 8px", background: "#18181b", borderRadius: "4px", marginBottom: "6px", fontSize: "12px", borderLeft: "3px solid #a597e2" }}>
-          <span style={{ color: "#a597e2", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: "11px" }}>{node.status}</span>
+        <div style={{ padding: "6px 8px", background: "var(--surface)", borderRadius: "4px", marginBottom: "6px", fontSize: "12px", borderLeft: "3px solid var(--purple)" }}>
+          <span style={{ color: "var(--purple)", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: "11px" }}>{node.status}</span>
           {killer && (
-            <div onClick={() => onSelectNode(killer.id)} style={{ color: "#a1a1aa", cursor: "pointer", marginTop: "3px" }}>
-              {node.status === "superseded" ? "superseded by" : "killed by"}: <span style={{ color: "#d4d4d8" }}>{killer.label.slice(0, 60)}</span>
+            <div onClick={() => onSelectNode(killer.id)} style={{ color: "var(--text-2)", cursor: "pointer", marginTop: "3px" }}>
+              {node.status === "superseded" ? "superseded by" : "killed by"}: <span style={{ color: "var(--text-1)" }}>{killer.label.slice(0, 60)}</span>
             </div>
           )}
         </div>
@@ -578,18 +578,18 @@ function LifecycleSection({ workspace, node, allNodes, onUpdated, onSelectNode }
         </div>
       )}
       {openForm === "supersede" && (
-        <div style={{ background: "#18181b", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
-          <div style={{ fontSize: "11px", color: "#94949d" }}>This claim stays in the graph as history, marked superseded.</div>
+        <div style={{ background: "var(--surface)", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+          <div style={{ fontSize: "11px", color: "var(--text-2b)" }}>This claim stays in the graph as history, marked superseded.</div>
           {select}
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why? (kept as rationale)" style={inputStyle()} />
           <div style={{ display: "flex", gap: "4px" }}>
-            <button onClick={doSupersede} disabled={!target} style={btn({ flex: 1, background: "#a597e222", borderColor: "#a597e2", color: "#a597e2" })}>Supersede</button>
+            <button onClick={doSupersede} disabled={!target} style={btn({ flex: 1, background: "color-mix(in srgb, var(--purple) 13%, transparent)", borderColor: "var(--purple)", color: "var(--purple)" })}>Supersede</button>
             <button onClick={() => setOpenForm(null)} style={btn()}>Cancel</button>
           </div>
         </div>
       )}
       {openForm === "link" && (
-        <div style={{ background: "#18181b", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div style={{ background: "var(--surface)", borderRadius: "4px", padding: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
           <div style={{ display: "flex", gap: "4px" }}>
             <select value={direction} onChange={(e) => setDirection(e.target.value)} style={inputStyle()}>
               <option value="out">this node →</option>
@@ -601,7 +601,7 @@ function LifecycleSection({ workspace, node, allNodes, onUpdated, onSelectNode }
           </div>
           {select}
           <div style={{ display: "flex", gap: "4px" }}>
-            <button onClick={doLink} disabled={!target} style={btn({ flex: 1, background: "#e58a5c22", borderColor: "#e58a5c", color: "#e58a5c" })}>Link</button>
+            <button onClick={doLink} disabled={!target} style={btn({ flex: 1, background: "color-mix(in srgb, var(--accent) 13%, transparent)", borderColor: "var(--accent)", color: "var(--accent)" })}>Link</button>
             <button onClick={() => setOpenForm(null)} style={btn()}>Cancel</button>
           </div>
         </div>
@@ -622,15 +622,15 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
 
   if (!node) {
     return (
-      <div style={{ color: "#5b5b64", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>
+      <div style={{ color: "var(--text-4)", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>
         Click a node on the graph to inspect it
       </div>
     );
   }
 
   const role = node.node_type || (node.is_root ? "thesis" : node.type);
-  const color = NODE_COLORS[role] || NODE_COLORS[node.type] || "#80a8dc";
-  const atmsColor = ATMS_COLORS[node.atms] || "#75757f";
+  const color = NODE_COLORS[role] || NODE_COLORS[node.type] || "var(--blue)";
+  const atmsColor = ATMS_COLORS[node.atms] || "var(--text-3)";
 
   const connections = edges
     .map((e, i) => ({ edge: e, idx: i }))
@@ -671,7 +671,7 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
         <span style={{ color, fontSize: "15px" }}>{ROLE_SYMBOLS[role] || "●"}</span>
         <span style={{ fontSize: "12px", color, textTransform: "uppercase", letterSpacing: "0.04em" }}>{role}</span>
         {node.type === "evidence" && (
-          <span style={{ fontSize: "11px", color: node.provenance === "recorded" ? "#74c391" : "#d8b363", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <span style={{ fontSize: "11px", color: node.provenance === "recorded" ? "var(--green)" : "var(--yellow)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
             {node.provenance === "recorded" ? "recorded" : "asserted"}
           </span>
         )}
@@ -679,12 +679,12 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
       </div>
 
       <div>
-        <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+        <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>
           {node.type === "claim" ? "Statement" : "Title"}
         </label>
         <div style={{
-          width: "100%", background: "#18181b", border: "1px solid #27272c",
-          borderRadius: "3px", color: "#e4e4e7", padding: "8px 10px",
+          width: "100%", background: "var(--surface)", border: "1px solid var(--border)",
+          borderRadius: "3px", color: "var(--text)", padding: "8px 10px",
           fontSize: "13px", fontFamily: "var(--font-ui)",
           marginTop: "4px", boxSizing: "border-box", lineHeight: "1.4",
           wordBreak: "break-word",
@@ -695,22 +695,22 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
 
       <div>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+          <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>
             {node.type === "evidence" ? "Reliability" : "Confidence"}
           </label>
-          <span style={{ fontSize: "13px", color: "#e58a5c" }}>{(node.confidence * 100).toFixed(0)}%</span>
+          <span style={{ fontSize: "13px", color: "var(--accent)" }}>{(node.confidence * 100).toFixed(0)}%</span>
         </div>
         <input
           type="range" min="5" max="99"
           value={node.confidence * 100}
           readOnly
           disabled
-          style={{ width: "100%", marginTop: "4px", accentColor: "#e58a5c" }}
+          style={{ width: "100%", marginTop: "4px", accentColor: "var(--accent)" }}
         />
         {node.derived != null && (
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "4px", gap: "6px" }}>
-            <span style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>Derived (propagated)</span>
-            <span style={{ marginLeft: "auto", fontSize: "13px", color: Math.abs(node.derived - node.confidence) >= 0.05 ? "#d8b363" : "#a1a1aa" }}>
+            <span style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>Derived (propagated)</span>
+            <span style={{ marginLeft: "auto", fontSize: "13px", color: Math.abs(node.derived - node.confidence) >= 0.05 ? "var(--yellow)" : "var(--text-2)" }}>
               {(node.derived * 100).toFixed(0)}%
             </span>
             {node.type === "claim" && Math.abs(node.derived - node.confidence) >= 0.05 && (
@@ -719,7 +719,7 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
                   await api.setConfidence(workspace, { claim_id: node.id, confidence: Math.round(node.derived * 100) / 100, note: `adopted derived confidence (was ${(node.confidence * 100).toFixed(0)}%)` });
                   onUpdated();
                 }}
-                style={btn({ background: "#d8b36322", borderColor: "#d8b363", color: "#d8b363", padding: "3px 6px" })}
+                style={btn({ background: "color-mix(in srgb, var(--yellow) 13%, transparent)", borderColor: "var(--yellow)", color: "var(--yellow)", padding: "3px 6px" })}
               >
                 Adopt
               </button>
@@ -727,7 +727,7 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
           </div>
         )}
         {node.type === "claim" && (
-          <div style={{ fontSize: "11px", color: "#5b5b64", marginTop: "2px" }}>
+          <div style={{ fontSize: "11px", color: "var(--text-4)", marginTop: "2px" }}>
             Stored value is what was asserted; derived is what the supporting arguments and objections actually warrant. Use "Set confidence" below to change the stored value.
           </div>
         )}
@@ -735,17 +735,17 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
 
       {node.modality && (
         <div>
-          <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>Modality</label>
-          <div style={{ fontSize: "13px", color: "#a1a1aa", marginTop: "4px" }}>{node.modality}</div>
+          <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>Modality</label>
+          <div style={{ fontSize: "13px", color: "var(--text-2)", marginTop: "4px" }}>{node.modality}</div>
         </div>
       )}
 
       {node.notes && (
         <div>
-          <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>Notes</label>
+          <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>Notes</label>
           <div style={{
-            background: "#18181b", border: "1px solid #27272c", borderRadius: "3px",
-            color: "#b0b0b8", padding: "8px 10px", fontSize: "13px",
+            background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "3px",
+            color: "var(--text-1c)", padding: "8px 10px", fontSize: "13px",
             fontFamily: "var(--font-ui)", marginTop: "4px",
             lineHeight: "1.5", wordBreak: "break-word", whiteSpace: "pre-wrap",
           }}>
@@ -755,27 +755,27 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
       )}
 
       <div>
-        <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
+        <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "6px", display: "block" }}>
           Connections ({connections.length})
         </label>
         {connections.length === 0 ? (
-          <div style={{ fontSize: "12px", color: "#5b5b64", fontStyle: "italic" }}>No connections</div>
+          <div style={{ fontSize: "12px", color: "var(--text-4)", fontStyle: "italic" }}>No connections</div>
         ) : (
           connections.map(({ edge, isSource, other }, i) => {
-            const edgeColor = EDGE_COLORS[edge.type] || "#74c391";
+            const edgeColor = EDGE_COLORS[edge.type] || "var(--green)";
             return (
               <div
                 key={i}
                 onClick={() => other && onSelectNode(other.id)}
                 style={{
                   display: "flex", alignItems: "center", gap: "6px",
-                  padding: "5px 6px", background: "#18181b", borderRadius: "3px",
+                  padding: "5px 6px", background: "var(--surface)", borderRadius: "3px",
                   marginBottom: "4px", fontSize: "12px", cursor: "pointer",
                 }}
               >
                 <span style={{ color: edgeColor }}>{isSource ? "→" : "←"}</span>
                 <span style={{ color: edgeColor, fontSize: "11px" }}>{edge.type}{edge.support_mode && edge.support_mode !== "independent" ? ` (${edge.support_mode})` : ""}</span>
-                <span style={{ color: "#a1a1aa", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <span style={{ color: "var(--text-2)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {other?.label || "?"}
                 </span>
               </div>
@@ -829,8 +829,8 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
       )}
 
       <div>
-        <label style={{ fontSize: "11px", color: "#75757f", letterSpacing: "0.04em", textTransform: "uppercase" }}>ID</label>
-        <div style={{ fontSize: "11px", color: "#5b5b64", fontFamily: "var(--font-ui)", marginTop: "2px", wordBreak: "break-all" }}>
+        <label style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>ID</label>
+        <div style={{ fontSize: "11px", color: "var(--text-4)", fontFamily: "var(--font-ui)", marginTop: "2px", wordBreak: "break-all" }}>
           {node.id}
         </div>
       </div>
@@ -839,8 +839,8 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
         <button
           onClick={handleRetire}
           style={{
-            background: "transparent", border: "1px solid #34343b",
-            color: "#a597e2", borderRadius: "3px", padding: "8px",
+            background: "transparent", border: "1px solid var(--border-strong)",
+            color: "var(--purple)", borderRadius: "3px", padding: "8px",
             fontSize: "12px", cursor: "pointer", fontFamily: "var(--font-ui)",
           }}
           title="Withdraw this claim. It stays in the graph as history."
@@ -852,8 +852,8 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
         <button
           onClick={handleDelete}
           style={{
-            background: "transparent", border: "1px solid #34343b",
-            color: "#e27f7f", borderRadius: "3px", padding: "8px",
+            background: "transparent", border: "1px solid var(--border-strong)",
+            color: "var(--red)", borderRadius: "3px", padding: "8px",
             fontSize: "12px", cursor: "pointer", fontFamily: "var(--font-ui)",
           }}
           title="Only offered for nodes nothing else references."

@@ -32,39 +32,39 @@ export default function BelievePanel({ onSelectWorkspace, refreshKey, initialFil
 
   const chip = (key, label, color, n) => (
     <button key={key} onClick={() => { setFilter(key); setOpen(null); }} style={{
-      background: filter === key ? `${color}22` : "transparent", border: `1px solid ${filter === key ? color : "#27272c"}`,
-      color: filter === key ? color : "#94949d", padding: "5px 10px", borderRadius: "3px", fontSize: "12px",
+      background: filter === key ? `color-mix(in srgb, ${color} 13%, transparent)` : "transparent", border: `1px solid ${filter === key ? color : "var(--border)"}`,
+      color: filter === key ? color : "var(--text-2b)", padding: "5px 10px", borderRadius: "3px", fontSize: "12px",
       cursor: "pointer", fontFamily: mono, letterSpacing: "0",
-    }}>{label}{n != null ? <span style={{ color: "#75757f", marginLeft: "6px" }}>{n}</span> : null}</button>
+    }}>{label}{n != null ? <span style={{ color: "var(--text-3)", marginLeft: "6px" }}>{n}</span> : null}</button>
   );
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "14px", maxWidth: "900px" }}>
       <div>
-        <div style={{ fontSize: "20px", color: "#e4e4e7", fontFamily: mono, marginBottom: "4px" }}>What do I believe?</div>
-        <div style={{ fontSize: "13px", color: "#80808a", lineHeight: 1.5, maxWidth: "70ch" }}>
+        <div style={{ fontSize: "20px", color: "var(--text)", fontFamily: mono, marginBottom: "4px" }}>What do I believe?</div>
+        <div style={{ fontSize: "13px", color: "var(--text-3b)", lineHeight: 1.5, maxWidth: "70ch" }}>
           Every belief wears its stance. A belief nobody has stood behind is capped at NOTE until you confirm it, so the machine's guesses never pass as your word. Confirming, rephrasing and retiring happen in the library's review page, under your own channel.
         </div>
       </div>
       <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-        {chip("all", "All", "#e4e4e7", status?.counts?.beliefs)}
-        {chip("unreviewed", "Unreviewed", "#d8b363", unreviewed)}
+        {chip("all", "All", "var(--text)", status?.counts?.beliefs)}
+        {chip("unreviewed", "Unreviewed", "var(--yellow)", unreviewed)}
         {ORDER.map((st) => chip(st, st, STANCE[st], counts[st] || 0))}
       </div>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by claim or id…" style={{ width: "100%", background: "#111113", border: "1px solid #27272c", borderRadius: "3px", color: "#e4e4e7", padding: "9px 12px", fontSize: "13px", fontFamily: mono, outline: "none", boxSizing: "border-box" }} />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by claim or id…" style={{ width: "100%", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text)", padding: "9px 12px", fontSize: "13px", fontFamily: mono, outline: "none", boxSizing: "border-box" }} />
       {open && <BeliefDetail id={open} onClose={() => setOpen(null)} onSelectWorkspace={onSelectWorkspace} />}
       {!open && byStance.map(([st, xs]) => (
         <div key={st}>
           <div style={{ display: "flex", alignItems: "baseline", gap: "10px", marginBottom: "6px" }}>
             <span style={{ color: STANCE[st], fontSize: "13px", letterSpacing: "0.05em", fontFamily: mono }}>{st}</span>
-            <span style={{ color: "#75757f", fontSize: "12px" }}>{xs.length} · {GUIDE[st]}</span>
+            <span style={{ color: "var(--text-3)", fontSize: "12px" }}>{xs.length} · {GUIDE[st]}</span>
           </div>
-          <div style={{ background: "#18181b", border: "1px solid #27272c", borderRadius: "4px" }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "4px" }}>
             {xs.map((b) => <BeliefRow key={b.id} b={b} onOpen={setOpen} />)}
           </div>
         </div>
       ))}
-      {!open && shown.length === 0 && <div style={{ fontSize: "13px", color: "#5b5b64", fontStyle: "italic" }}>Nothing matches.</div>}
+      {!open && shown.length === 0 && <div style={{ fontSize: "13px", color: "var(--text-4)", fontStyle: "italic" }}>Nothing matches.</div>}
     </div>
   );
 }

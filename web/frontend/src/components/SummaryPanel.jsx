@@ -147,19 +147,19 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
   };
 
   if (!workspace) {
-    return <div style={{ color: "#75757f", fontSize: "12px" }}>Select a workspace first.</div>;
+    return <div style={{ color: "var(--text-3)", fontSize: "12px" }}>Select a workspace first.</div>;
   }
 
   if (loading) {
-    return <div style={{ color: "#5b5b64", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>Loading…</div>;
+    return <div style={{ color: "var(--text-4)", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>Loading…</div>;
   }
 
   if (!summary || !summary.thesis) {
-    return <div style={{ color: "#5b5b64", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>No claims to summarize yet.</div>;
+    return <div style={{ color: "var(--text-4)", fontSize: "13px", textAlign: "center", marginTop: "40px" }}>No claims to summarize yet.</div>;
   }
 
   const thesis = summary.thesis;
-  const atmsColor = thesis.atms_status === "accepted" ? "#74c391" : thesis.atms_status === "defeated" ? "#e27f7f" : "#d8b363";
+  const atmsColor = thesis.atms_status === "accepted" ? "var(--green)" : thesis.atms_status === "defeated" ? "var(--red)" : "var(--yellow)";
   const assessment = summary.confidence_assessment;
   const activeDefeaters = summary.objections.filter((d) => d.status === "active");
   const concededDefeaters = summary.objections.filter((d) => d.status === "conceded");
@@ -169,17 +169,17 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
   const assumptions = summary.assumptions || [];
 
   const changeTypeColors = {
-    scope: "#80a8dc", precision: "#a597e2", qualifier: "#d8b363",
-    strength: "#74c391", acknowledgment: "#d99a66",
+    scope: "var(--blue)", precision: "var(--purple)", qualifier: "var(--yellow)",
+    strength: "var(--green)", acknowledgment: "var(--orange)",
   };
 
   const pct = (x) => `${Math.round((x ?? 0) * 100)}%`;
   const VERDICT = {
-    accepted: { word: "Holds", color: "#74c391" },
-    provisional: { word: "Provisional", color: "#d8b363" },
-    defeated: { word: "Defeated", color: "#e27f7f" },
+    accepted: { word: "Holds", color: "var(--green)" },
+    provisional: { word: "Provisional", color: "var(--yellow)" },
+    defeated: { word: "Defeated", color: "var(--red)" },
   };
-  const verdict = VERDICT[thesis.atms_status] || { word: thesis.atms_status || "Unknown", color: "#a1a1aa" };
+  const verdict = VERDICT[thesis.atms_status] || { word: thesis.atms_status || "Unknown", color: "var(--text-2)" };
   const unsupported = assumptions.filter((a) => !a.supported);
   const supported = assumptions.filter((a) => a.supported);
   const resolved = [...concededDefeaters, ...answeredDefeaters];
@@ -212,20 +212,20 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           </select>
         )}
         <div style={{ marginLeft: "auto", display: "flex", gap: "6px" }}>
-          <button className="btn btn-ghost" onClick={handleCopy} style={copied ? { color: "#74c391" } : undefined}>{copied ? "Copied" : "Copy markdown"}</button>
+          <button className="btn btn-ghost" onClick={handleCopy} style={copied ? { color: "var(--green)" } : undefined}>{copied ? "Copied" : "Copy markdown"}</button>
           <button className="btn btn-ghost" onClick={handleDownload}>Download</button>
           <button className="btn" onClick={() => { fetchTheses(); fetch(); }} title="Refresh summary">↻</button>
-          <button className="btn" onClick={handleEnhance} disabled={enhancing} style={{ color: "#a597e2", borderColor: "#a597e255" }}
+          <button className="btn" onClick={handleEnhance} disabled={enhancing} style={{ color: "var(--purple)", borderColor: "color-mix(in srgb, var(--purple) 33%, transparent)" }}
             title="Ask for a sharper version of the thesis. Nothing changes until you accept.">
             {enhancing ? "Enhancing…" : "Enhance"}
           </button>
         </div>
       </div>
-      {enhanceError && <div style={{ fontSize: "12px", color: "#e27f7f", marginTop: "-16px" }}>{enhanceError}</div>}
+      {enhanceError && <div style={{ fontSize: "12px", color: "var(--red)", marginTop: "-16px" }}>{enhanceError}</div>}
 
       {/* Enhanced thesis suggestion */}
       {enhanced && (
-        <div style={{ ...card, borderColor: "#a597e255" }}>
+        <div style={{ ...card, borderColor: "color-mix(in srgb, var(--purple) 33%, transparent)" }}>
           <H right={<span style={quiet}>suggestion · nothing changed yet</span>}>Suggested thesis</H>
           <div style={{ fontSize: "14px", lineHeight: 1.6, color: "var(--text)" }}>{enhanced.enhanced_thesis}</div>
           {enhanced.rationale && <div style={{ ...quiet, fontSize: "13px", lineHeight: 1.55, marginTop: "10px" }}>{enhanced.rationale}</div>}
@@ -238,7 +238,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           )}
           <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "14px" }}>
             <button className="btn" onClick={handleAcceptEnhanced} disabled={accepting}
-              style={{ background: "#a597e2", borderColor: "#a597e2", color: "#111113", fontWeight: 600 }}>
+              style={{ background: "var(--purple)", borderColor: "var(--purple)", color: "var(--bg)", fontWeight: 600 }}>
               {accepting ? "Generating new graph…" : "Accept and generate new graph"}
             </button>
             <button className="btn btn-ghost" onClick={() => setEnhanced(null)}>Dismiss</button>
@@ -253,10 +253,10 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           <span style={{ fontSize: "20px", fontWeight: 600, color: verdict.color }}>{verdict.word}</span>
           <span style={{ fontSize: "14px", color: "var(--text-2)" }}>
             confidence {pct(assessment.thesis_confidence)}
-            {showDerived && <> · the argument supports <span style={{ color: "#d8b363" }}>{pct(derived)}</span></>}
+            {showDerived && <> · the argument supports <span style={{ color: "var(--yellow)" }}>{pct(derived)}</span></>}
           </span>
           {gap && (
-            <button className="btn" style={{ marginLeft: "auto", color: "#d8b363", borderColor: "#d8b36355" }}
+            <button className="btn" style={{ marginLeft: "auto", color: "var(--yellow)", borderColor: "color-mix(in srgb, var(--yellow) 33%, transparent)" }}
               title={`Set the stored confidence to what the arguments and objections actually warrant (${pct(gap.derived)})`}
               onClick={async () => {
                 await api.setConfidence(workspace, {
@@ -284,7 +284,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
             {activeDefeaters.map((d, i) => (
               <div key={`a-${i}`} style={{ ...card, padding: "12px 14px" }}>
                 <div style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
-                  <span style={{ color: "#e27f7f", fontSize: "12px", fontWeight: 500, flexShrink: 0, marginTop: "1px" }}>Objection</span>
+                  <span style={{ color: "var(--red)", fontSize: "12px", fontWeight: 500, flexShrink: 0, marginTop: "1px" }}>Objection</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: "13.5px", color: "var(--text)", lineHeight: 1.55 }}>{d.description}</div>
                     <div style={{ ...quiet, marginTop: "4px" }}>{nice(d.type)} · against “{d.argument_label}”</div>
@@ -299,13 +299,13 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
             {unsupported.map((a, i) => (
               <div key={`u-${i}`} onClick={() => a.id && onSelectNode && onSelectNode(a.id)}
                 style={{ ...card, padding: "10px 14px", display: "flex", gap: "10px", alignItems: "baseline", cursor: a.id ? "pointer" : "default" }}>
-                <span style={{ color: "#d8b363", fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>Assumption</span>
+                <span style={{ color: "var(--yellow)", fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>Assumption</span>
                 <span style={{ fontSize: "13.5px", color: "var(--text)", flex: 1, lineHeight: 1.5 }}>{premiseLabel(a.label)}</span>
                 <span style={quiet}>{a.type === "explicit" ? "stated" : "implicit"} · unsupported</span>
               </div>
             ))}
-            {[...coherenceIssues.map((x) => ({ ...x, kind: "Coherence", color: "#d8b363" })),
-              ...blindSpots.map((x) => ({ ...x, kind: "Blind spot", color: x.risk === "high" ? "#e27f7f" : "#d8b363" }))].map((x, i) => (
+            {[...coherenceIssues.map((x) => ({ ...x, kind: "Coherence", color: "var(--yellow)" })),
+              ...blindSpots.map((x) => ({ ...x, kind: "Blind spot", color: x.risk === "high" ? "var(--red)" : "var(--yellow)" }))].map((x, i) => (
               <div key={`i-${i}`} style={{ ...card, padding: "10px 14px", display: "flex", gap: "10px", alignItems: "baseline" }}>
                 <span style={{ color: x.color, fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>{x.kind}</span>
                 <span style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.5 }}>{x.message}</span>
@@ -330,7 +330,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
                   {arg.premises.map((p, j) => (
                     <div key={j} onClick={() => p.id && onSelectNode && onSelectNode(p.id)}
                       style={{ display: "flex", gap: "8px", alignItems: "baseline", fontSize: "13px", color: "var(--text-2)", lineHeight: 1.5, cursor: p.id ? "pointer" : "default" }}>
-                      <span style={{ width: "6px", height: "6px", borderRadius: p.type === "evidence" ? "1px" : "50%", background: p.type === "evidence" ? "#74c391" : "#80a8dc", flexShrink: 0, transform: "translateY(-1px)" }} />
+                      <span style={{ width: "6px", height: "6px", borderRadius: p.type === "evidence" ? "1px" : "50%", background: p.type === "evidence" ? "var(--green)" : "var(--blue)", flexShrink: 0, transform: "translateY(-1px)" }} />
                       <span style={{ flex: 1 }}>{premiseLabel(p.label)}</span>
                       {p.confidence != null && <span style={quiet}>{pct(p.confidence)}</span>}
                     </div>
@@ -348,7 +348,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           <Fold title="Resolved objections" count={resolved.length}>
             {resolved.map((d, i) => (
               <div key={i} style={{ padding: "8px 0", borderBottom: "1px solid var(--border)", fontSize: "13px", lineHeight: 1.5 }}>
-                <span style={{ color: d.status === "answered" ? "#74c391" : "#d99a66", fontWeight: 500 }}>{d.status === "answered" ? "Answered" : "Conceded"}</span>
+                <span style={{ color: d.status === "answered" ? "var(--green)" : "var(--orange)", fontWeight: 500 }}>{d.status === "answered" ? "Answered" : "Conceded"}</span>
                 <span style={{ color: "var(--text-2)" }}> — {d.description}</span>
                 {d.response && <div style={{ ...quiet, marginTop: "2px" }}>Response: {d.response}</div>}
               </div>
@@ -439,7 +439,7 @@ function Fold({ title, count, extra, defaultOpen = false, children }) {
 
 // ── Living-library bridge ───────────────────────────────────────────
 
-const STANCE_COLORS = { RELY: "#74c391", NOTE: "#d8b363", SUSPECT: "#d99a66", CONTESTED: "#e27f7f", HYPOTHESIS: "#80a8dc" };
+const STANCE_COLORS = { RELY: "var(--green)", NOTE: "var(--yellow)", SUSPECT: "var(--orange)", CONTESTED: "var(--red)", HYPOTHESIS: "var(--blue)" };
 
 function LibrarySection({ workspace, thesis, onUpdated }) {
   const [data, setData] = useState(null);
@@ -488,7 +488,7 @@ function LibrarySection({ workspace, thesis, onUpdated }) {
     finally { setBusy(false); }
   };
 
-  const inputStyle = { width: "100%", background: "#111113", border: "1px solid #27272c", borderRadius: "3px", color: "#e4e4e7", padding: "7px 9px", fontSize: "13px", fontFamily: "var(--font-ui)", outline: "none", boxSizing: "border-box" };
+  const inputStyle = { width: "100%", background: "var(--bg)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text)", padding: "7px 9px", fontSize: "13px", fontFamily: "var(--font-ui)", outline: "none", boxSizing: "border-box" };
 
   return (
     <Fold title="Living library beliefs" count={data.available ? grounded.length : "unavailable"}>
@@ -498,24 +498,24 @@ function LibrarySection({ workspace, thesis, onUpdated }) {
           {thesis && <button className="btn" onClick={() => { setMode(mode === "capture" ? null : "capture"); setCapId(`wb-${slug(workspace)}`); }}>Capture thesis as belief</button>}
         </div>
       )}
-      {!data.available && <div style={{ fontSize: "12px", color: "#e27f7f", marginBottom: "6px" }}>{data.reason || "library unavailable"}</div>}
-      <div style={{ fontSize: "11px", color: "#75757f", lineHeight: 1.5, marginBottom: "8px" }}>
+      {!data.available && <div style={{ fontSize: "12px", color: "var(--red)", marginBottom: "6px" }}>{data.reason || "library unavailable"}</div>}
+      <div style={{ fontSize: "11px", color: "var(--text-3)", lineHeight: 1.5, marginBottom: "8px" }}>
         The library is the substrate. A belief grounds in this workspace: a snapshot at the current commit becomes evidence under it, and its anchor re-runs the argument (<span style={{ fontFamily: "var(--font-ui)" }}>verify-thesis</span>). The workspace keeps no list of beliefs; this is a query.
       </div>
       {grounded.length === 0 && mode === null && (
-        <div style={{ fontSize: "12px", color: "#5b5b64", fontStyle: "italic" }}>No library belief cites this workspace yet.</div>
+        <div style={{ fontSize: "12px", color: "var(--text-4)", fontStyle: "italic" }}>No library belief cites this workspace yet.</div>
       )}
       {grounded.map((b) => (
-        <div key={b.id} style={{ padding: "6px 8px", background: "#111113", borderRadius: "3px", marginBottom: "4px", fontSize: "12px", borderLeft: `3px solid ${STANCE_COLORS[b.stance] || "#75757f"}` }}>
+        <div key={b.id} style={{ padding: "6px 8px", background: "var(--bg)", borderRadius: "3px", marginBottom: "4px", fontSize: "12px", borderLeft: `3px solid ${STANCE_COLORS[b.stance] || "var(--text-3)"}` }}>
           <div style={{ display: "flex", gap: "6px", alignItems: "baseline" }}>
-            <span style={{ color: STANCE_COLORS[b.stance] || "#a1a1aa", fontSize: "11px", letterSpacing: "0.04em", flexShrink: 0 }}>{b.stance}</span>
-            <span style={{ color: "#d4d4d8", lineHeight: 1.4 }}>{b.claim}</span>
+            <span style={{ color: STANCE_COLORS[b.stance] || "var(--text-2)", fontSize: "11px", letterSpacing: "0.04em", flexShrink: 0 }}>{b.stance}</span>
+            <span style={{ color: "var(--text-1)", lineHeight: 1.4 }}>{b.claim}</span>
           </div>
-          <div style={{ color: "#75757f", fontSize: "11px", marginTop: "2px" }}>
+          <div style={{ color: "var(--text-3)", fontSize: "11px", marginTop: "2px" }}>
             {b.id} · {b.method} · {b.freshness}{b.stood_behind_by ? ` · stood behind by ${b.stood_behind_by}` : " · not yet stood behind by the owner"}
             {b.snapshots?.length ? ` · ${b.snapshots.length} snapshot${b.snapshots.length === 1 ? "" : "s"}, latest ${b.snapshots[b.snapshots.length - 1].uri.split("@")[1] || ""}` : ""}
           </div>
-          {b.anchor && <div style={{ color: "#5b5b64", fontSize: "11px", marginTop: "2px", fontFamily: "var(--font-ui)", wordBreak: "break-all" }}>anchor: {b.anchor}</div>}
+          {b.anchor && <div style={{ color: "var(--text-4)", fontSize: "11px", marginTop: "2px", fontFamily: "var(--font-ui)", wordBreak: "break-all" }}>anchor: {b.anchor}</div>}
         </div>
       ))}
       {mode === "ground" && (
@@ -523,9 +523,9 @@ function LibrarySection({ workspace, thesis, onUpdated }) {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search beliefs by claim or id, then pick one to ground here…" autoFocus style={inputStyle} />
           <div style={{ maxHeight: "220px", overflow: "auto", marginTop: "4px" }}>
             {results.map((b) => (
-              <div key={b.id} onClick={() => !busy && ground(b.id)} style={{ padding: "5px 8px", cursor: busy ? "wait" : "pointer", fontSize: "12px", borderLeft: `3px solid ${STANCE_COLORS[b.stance] || "#75757f"}`, borderBottom: "1px solid #1f1f23" }}>
-                <span style={{ color: STANCE_COLORS[b.stance] || "#a1a1aa", fontSize: "11px", marginRight: "6px" }}>{b.stance}</span>
-                <span style={{ color: "#cacad1" }}>{b.claim}</span>
+              <div key={b.id} onClick={() => !busy && ground(b.id)} style={{ padding: "5px 8px", cursor: busy ? "wait" : "pointer", fontSize: "12px", borderLeft: `3px solid ${STANCE_COLORS[b.stance] || "var(--text-3)"}`, borderBottom: "1px solid var(--line-soft)" }}>
+                <span style={{ color: STANCE_COLORS[b.stance] || "var(--text-2)", fontSize: "11px", marginRight: "6px" }}>{b.stance}</span>
+                <span style={{ color: "var(--text-1a)" }}>{b.claim}</span>
               </div>
             ))}
           </div>
@@ -533,7 +533,7 @@ function LibrarySection({ workspace, thesis, onUpdated }) {
       )}
       {mode === "capture" && (
         <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
-          <div style={{ fontSize: "11px", color: "#94949d", lineHeight: 1.5 }}>
+          <div style={{ fontSize: "11px", color: "var(--text-2b)", lineHeight: 1.5 }}>
             Captures the thesis as a <b>derived</b> belief whose evidence is this workspace at its current commit, anchored to the argument. Written under the web channel's agent identity; it becomes your word only when you stand behind it from your own terminal.
           </div>
           <input value={capId} onChange={(e) => setCapId(e.target.value)} placeholder="belief id (kebab-case)" style={inputStyle} />
@@ -545,14 +545,14 @@ function LibrarySection({ workspace, thesis, onUpdated }) {
           </div>
         </div>
       )}
-      {msg && <div style={{ fontSize: "12px", color: msg.startsWith("Grounded") || msg.startsWith("Captured ") ? "#74c391" : "#d8b363", marginTop: "6px", lineHeight: 1.5 }}>{msg}</div>}
+      {msg && <div style={{ fontSize: "12px", color: msg.startsWith("Grounded") || msg.startsWith("Captured ") ? "var(--green)" : "var(--yellow)", marginTop: "6px", lineHeight: 1.5 }}>{msg}</div>}
     </Fold>
   );
 }
 
 // ── Interpreter runs (run identity) ─────────────────────────────────
 
-const RUN_COLORS = { generate: "#e58a5c", extract: "#a597e2", curate: "#74c391" };
+const RUN_COLORS = { generate: "var(--accent)", extract: "var(--purple)", curate: "var(--green)" };
 
 function RunsSection({ workspace, refreshKey }) {
   const [data, setData] = useState(null);
@@ -564,18 +564,18 @@ function RunsSection({ workspace, refreshKey }) {
   return (
     <Fold title="Interpreter runs" count={data.runs.length}>
       {data.runs.slice(-8).map((r) => {
-        const color = RUN_COLORS[r.kind] || "#a1a1aa";
+        const color = RUN_COLORS[r.kind] || "var(--text-2)";
         const out = r.outputs || [];
         const summary = r.kind === "generate" ? `${out[0]?.claims ?? "?"}c · ${out[0]?.evidence ?? "?"}e · ${out[0]?.arguments ?? "?"}a → snapshot`
           : r.kind === "extract" ? `${r.params?.nodes ?? out.length - 1} proposed${r.params?.ungrounded_nodes ? `, ${r.params.ungrounded_nodes} ungrounded` : ""}`
           : r.kind === "curate" ? `${r.params?.accepted ?? out.length} accepted by ${r.params?.accepted_by || r.actor}`
           : `${out.length} outputs`;
         return (
-          <div key={r.run_id} style={{ display: "flex", gap: "8px", fontSize: "12px", padding: "3px 0", borderBottom: "1px solid #1f1f23", alignItems: "baseline" }}>
-            <span style={{ color: "#5b5b64", flexShrink: 0 }}>{(r.recorded_at || "").slice(0, 10)}</span>
+          <div key={r.run_id} style={{ display: "flex", gap: "8px", fontSize: "12px", padding: "3px 0", borderBottom: "1px solid var(--line-soft)", alignItems: "baseline" }}>
+            <span style={{ color: "var(--text-4)", flexShrink: 0 }}>{(r.recorded_at || "").slice(0, 10)}</span>
             <span style={{ color, flexShrink: 0, fontSize: "11px", letterSpacing: "0.04em", textTransform: "uppercase" }}>{r.kind}</span>
-            <span style={{ color: "#b0b0b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={r.interpreter}>{summary}</span>
-            <span style={{ color: "#5b5b64", marginLeft: "auto", flexShrink: 0, fontFamily: "var(--font-ui)", fontSize: "11px" }}>{(r.interpreter || "").replace("epistemic-workbench/", "")}</span>
+            <span style={{ color: "var(--text-1c)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={r.interpreter}>{summary}</span>
+            <span style={{ color: "var(--text-4)", marginLeft: "auto", flexShrink: 0, fontFamily: "var(--font-ui)", fontSize: "11px" }}>{(r.interpreter || "").replace("epistemic-workbench/", "")}</span>
           </div>
         );
       })}
@@ -585,7 +585,7 @@ function RunsSection({ workspace, refreshKey }) {
 
 // ── Recent history with actor attribution ───────────────────────────
 
-const ACTOR_COLORS = (a) => a === "owner" ? "#74c391" : a?.startsWith("owner:") ? "#9ad3ad" : a?.startsWith("agent:") ? "#a597e2" : "#75757f";
+const ACTOR_COLORS = (a) => a === "owner" ? "var(--green)" : a?.startsWith("owner:") ? "var(--green-2)" : a?.startsWith("agent:") ? "var(--purple)" : "var(--text-3)";
 
 function HistorySection({ workspace, refreshKey }) {
   const [log, setLog] = useState([]);
@@ -597,10 +597,10 @@ function HistorySection({ workspace, refreshKey }) {
   return (
     <Fold title="History · who wrote what">
       {log.map((c) => (
-        <div key={c.hash} style={{ display: "flex", gap: "8px", fontSize: "12px", padding: "3px 0", borderBottom: "1px solid #1f1f23", alignItems: "baseline" }}>
-          <span style={{ color: "#5b5b64", flexShrink: 0 }}>{c.date.slice(0, 10)}</span>
+        <div key={c.hash} style={{ display: "flex", gap: "8px", fontSize: "12px", padding: "3px 0", borderBottom: "1px solid var(--line-soft)", alignItems: "baseline" }}>
+          <span style={{ color: "var(--text-4)", flexShrink: 0 }}>{c.date.slice(0, 10)}</span>
           <span style={{ color: ACTOR_COLORS(c.actor), flexShrink: 0, fontSize: "11px", letterSpacing: "0.04em" }}>{c.actor}</span>
-          <span style={{ color: "#b0b0b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.subject}</span>
+          <span style={{ color: "var(--text-1c)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.subject}</span>
         </div>
       ))}
     </Fold>

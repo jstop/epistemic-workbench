@@ -6,42 +6,42 @@ import * as api from "../api.js";
 const markdownStyles = {
   fontSize: "13px",
   lineHeight: "1.6",
-  color: "#d4d4d8",
+  color: "var(--text-1)",
   fontFamily: "var(--font-ui)",
 };
 
 const markdownComponents = {
   h1: ({ node, ...props }) => (
-    <h1 style={{ fontSize: "14px", color: "#e58a5c", marginTop: "16px", marginBottom: "8px",
-      letterSpacing: "0.04em", textTransform: "uppercase", borderBottom: "1px solid #34343b",
+    <h1 style={{ fontSize: "14px", color: "var(--accent)", marginTop: "16px", marginBottom: "8px",
+      letterSpacing: "0.04em", textTransform: "uppercase", borderBottom: "1px solid var(--border-strong)",
       paddingBottom: "4px" }} {...props} />
   ),
   h2: ({ node, ...props }) => (
-    <h2 style={{ fontSize: "13px", color: "#a597e2", marginTop: "14px", marginBottom: "6px",
+    <h2 style={{ fontSize: "13px", color: "var(--purple)", marginTop: "14px", marginBottom: "6px",
       letterSpacing: "0.04em", textTransform: "uppercase" }} {...props} />
   ),
   h3: ({ node, ...props }) => (
-    <h3 style={{ fontSize: "13px", color: "#a1a1aa", marginTop: "10px", marginBottom: "4px" }} {...props} />
+    <h3 style={{ fontSize: "13px", color: "var(--text-2)", marginTop: "10px", marginBottom: "4px" }} {...props} />
   ),
   p: ({ node, ...props }) => (
-    <p style={{ margin: "6px 0", color: "#d4d4d8" }} {...props} />
+    <p style={{ margin: "6px 0", color: "var(--text-1)" }} {...props} />
   ),
   ul: ({ node, ...props }) => (
     <ul style={{ paddingLeft: "18px", margin: "4px 0" }} {...props} />
   ),
   li: ({ node, ...props }) => (
-    <li style={{ margin: "2px 0", fontSize: "13px", color: "#b8b8c0" }} {...props} />
+    <li style={{ margin: "2px 0", fontSize: "13px", color: "var(--text-1b)" }} {...props} />
   ),
   strong: ({ node, ...props }) => (
-    <strong style={{ color: "#e4e4e7", fontWeight: 600 }} {...props} />
+    <strong style={{ color: "var(--text)", fontWeight: 600 }} {...props} />
   ),
   em: ({ node, ...props }) => (
-    <em style={{ color: "#a1a1aa", fontStyle: "italic" }} {...props} />
+    <em style={{ color: "var(--text-2)", fontStyle: "italic" }} {...props} />
   ),
   blockquote: ({ node, ...props }) => (
     <blockquote style={{
-      borderLeft: "3px solid #e58a5c", paddingLeft: "10px", margin: "8px 0",
-      color: "#d4d4d8", fontStyle: "italic",
+      borderLeft: "3px solid var(--accent)", paddingLeft: "10px", margin: "8px 0",
+      color: "var(--text-1)", fontStyle: "italic",
     }} {...props} />
   ),
   table: ({ node, ...props }) => (
@@ -52,28 +52,28 @@ const markdownComponents = {
   ),
   th: ({ node, ...props }) => (
     <th style={{
-      border: "1px solid #34343b", padding: "4px 8px",
-      textAlign: "left", color: "#e58a5c", background: "#18181b",
+      border: "1px solid var(--border-strong)", padding: "4px 8px",
+      textAlign: "left", color: "var(--accent)", background: "var(--surface)",
       fontWeight: 600,
     }} {...props} />
   ),
   td: ({ node, ...props }) => (
     <td style={{
-      border: "1px solid #34343b", padding: "4px 8px",
-      color: "#d4d4d8",
+      border: "1px solid var(--border-strong)", padding: "4px 8px",
+      color: "var(--text-1)",
     }} {...props} />
   ),
   code: ({ node, inline, ...props }) =>
     inline ? (
       <code style={{
-        background: "#18181b", padding: "1px 4px", borderRadius: "2px",
-        color: "#a597e2", fontSize: "12px",
+        background: "var(--surface)", padding: "1px 4px", borderRadius: "2px",
+        color: "var(--purple)", fontSize: "12px",
       }} {...props} />
     ) : (
       <code {...props} />
     ),
   del: ({ node, ...props }) => (
-    <del style={{ color: "#80808a", textDecoration: "line-through" }} {...props} />
+    <del style={{ color: "var(--text-3b)", textDecoration: "line-through" }} {...props} />
   ),
 };
 
@@ -127,29 +127,29 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
 
   return (
     <div style={{
-      position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)",
+      position: "fixed", inset: 0, background: "var(--overlay)",
       display: "flex", alignItems: "center", justifyContent: "center",
       zIndex: 1000,
     }} onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "#141417", border: "1px solid #34343b", borderRadius: "4px",
+          background: "var(--bg-2)", border: "1px solid var(--border-strong)", borderRadius: "4px",
           width: "780px", maxWidth: "92vw", maxHeight: "85vh",
           display: "flex", flexDirection: "column",
-          fontFamily: "var(--font-ui)", color: "#e4e4e7",
+          fontFamily: "var(--font-ui)", color: "var(--text)",
         }}
       >
         {/* Header */}
         <div style={{
           padding: "14px 20px",
-          borderBottom: "1px solid #34343b",
+          borderBottom: "1px solid var(--border-strong)",
           display: "flex", alignItems: "center", justifyContent: "space-between",
           flexShrink: 0,
         }}>
           <div style={{
             fontSize: "12px", letterSpacing: "0.08em",
-            color: mode === "merge" ? "#a597e2" : "#e58a5c",
+            color: mode === "merge" ? "var(--purple)" : "var(--accent)",
             textTransform: "uppercase",
           }}>
             {title}
@@ -157,8 +157,8 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
           <button
             onClick={onClose}
             style={{
-              background: "transparent", border: "1px solid #34343b",
-              color: "#a1a1aa", borderRadius: "3px", padding: "4px 10px",
+              background: "transparent", border: "1px solid var(--border-strong)",
+              color: "var(--text-2)", borderRadius: "3px", padding: "4px 10px",
               fontSize: "12px", cursor: "pointer",
               fontFamily: "var(--font-ui)",
             }}
@@ -170,26 +170,26 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
         {/* Body */}
         <div style={{ flex: 1, overflow: "auto", padding: "16px 20px" }}>
           {loading && (
-            <div style={{ color: "#80808a", fontSize: "13px", textAlign: "center", padding: "30px" }}>
+            <div style={{ color: "var(--text-3b)", fontSize: "13px", textAlign: "center", padding: "30px" }}>
               Loading…
             </div>
           )}
           {error && (
-            <div style={{ color: "#e27f7f", fontSize: "13px", padding: "12px" }}>
+            <div style={{ color: "var(--red)", fontSize: "13px", padding: "12px" }}>
               {error}
             </div>
           )}
 
           {mode === "merge" && !mergeResult && !merging && (
             <div style={{ marginBottom: "20px" }}>
-              <div style={{ fontSize: "12px", color: "#a1a1aa", marginBottom: "10px" }}>
+              <div style={{ fontSize: "12px", color: "var(--text-2)", marginBottom: "10px" }}>
                 Choose merge mode:
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <label style={{
                   display: "flex", alignItems: "flex-start", gap: "8px",
-                  padding: "10px", background: "#18181b", borderRadius: "3px",
-                  border: `1px solid ${mergeMode === "synthesize" ? "#a597e2" : "#27272c"}`,
+                  padding: "10px", background: "var(--surface)", borderRadius: "3px",
+                  border: `1px solid ${mergeMode === "synthesize" ? "var(--purple)" : "var(--border)"}`,
                   cursor: "pointer",
                 }}>
                   <input
@@ -199,10 +199,10 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                     style={{ marginTop: "2px" }}
                   />
                   <div>
-                    <div style={{ fontSize: "13px", color: "#a597e2", fontWeight: 600 }}>
+                    <div style={{ fontSize: "13px", color: "var(--purple)", fontWeight: 600 }}>
                       Synthesize
                     </div>
-                    <div style={{ fontSize: "12px", color: "#a1a1aa", marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: "var(--text-2)", marginTop: "2px" }}>
                       Use the LLM to synthesize a new thesis incorporating the strongest insights
                       from both forks. Creates a new <code>merge/...</code> branch with a regenerated
                       argument graph. ~30-60s.
@@ -211,8 +211,8 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                 </label>
                 <label style={{
                   display: "flex", alignItems: "flex-start", gap: "8px",
-                  padding: "10px", background: "#18181b", borderRadius: "3px",
-                  border: `1px solid ${mergeMode === "pick" ? "#a597e2" : "#27272c"}`,
+                  padding: "10px", background: "var(--surface)", borderRadius: "3px",
+                  border: `1px solid ${mergeMode === "pick" ? "var(--purple)" : "var(--border)"}`,
                   cursor: "pointer",
                 }}>
                   <input
@@ -222,10 +222,10 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                     style={{ marginTop: "2px" }}
                   />
                   <div>
-                    <div style={{ fontSize: "13px", color: "#a597e2", fontWeight: 600 }}>
+                    <div style={{ fontSize: "13px", color: "var(--purple)", fontWeight: 600 }}>
                       Pick wholesale
                     </div>
-                    <div style={{ fontSize: "12px", color: "#a1a1aa", marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: "var(--text-2)", marginTop: "2px" }}>
                       Adopt the source fork wholesale. The current branch is left as-is in git
                       history; you switch to the source branch.
                     </div>
@@ -236,9 +236,9 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
                 onClick={runMerge}
                 style={{
                   marginTop: "12px",
-                  background: "#a597e222",
-                  border: "1px solid #a597e2",
-                  color: "#a597e2",
+                  background: "color-mix(in srgb, var(--purple) 13%, transparent)",
+                  border: "1px solid var(--purple)",
+                  color: "var(--purple)",
                   borderRadius: "3px", padding: "10px 16px",
                   fontSize: "13px", cursor: "pointer",
                   fontFamily: "var(--font-ui)",
@@ -252,7 +252,7 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
           )}
 
           {merging && (
-            <div style={{ color: "#a597e2", fontSize: "13px", textAlign: "center", padding: "30px" }}>
+            <div style={{ color: "var(--purple)", fontSize: "13px", textAlign: "center", padding: "30px" }}>
               ⟳ Synthesizing…
             </div>
           )}
@@ -270,9 +270,9 @@ export default function CompareModal({ workspace, other, mode, onClose, onMerged
               onClick={() => { onMerged && onMerged(); }}
               style={{
                 marginTop: "16px",
-                background: "#a597e222",
-                border: "1px solid #a597e2",
-                color: "#a597e2",
+                background: "color-mix(in srgb, var(--purple) 13%, transparent)",
+                border: "1px solid var(--purple)",
+                color: "var(--purple)",
                 borderRadius: "3px", padding: "10px 16px",
                 fontSize: "13px", cursor: "pointer",
                 fontFamily: "var(--font-ui)",

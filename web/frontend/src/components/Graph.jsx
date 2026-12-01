@@ -12,41 +12,41 @@ import * as d3 from "d3";
 // Click selects (and re-centres focus); double-click opens Inspect.
 
 export const EDGE_TYPES = {
-  supports: { label: "supports", color: "#74c391", dash: "none" },
-  grounds: { label: "grounds", color: "#74c391", dash: "2,3" },
-  attacks: { label: "attacks", color: "#e27f7f", dash: "6,4" },
-  refutes: { label: "refutes", color: "#e27f7f", dash: "6,4" },
-  rebuts: { label: "rebuts", color: "#e27f7f", dash: "6,4" },
-  concedes: { label: "concedes", color: "#d99a66", dash: "5,3" },
-  narrows: { label: "narrows", color: "#a597e2", dash: "3,3" },
-  supersedes: { label: "supersedes", color: "#a597e2", dash: "8,4" },
-  assumes: { label: "assumes", color: "#d8b363", dash: "3,4" },
+  supports: { label: "supports", color: "var(--green)", dash: "none" },
+  grounds: { label: "grounds", color: "var(--green)", dash: "2,3" },
+  attacks: { label: "attacks", color: "var(--red)", dash: "6,4" },
+  refutes: { label: "refutes", color: "var(--red)", dash: "6,4" },
+  rebuts: { label: "rebuts", color: "var(--red)", dash: "6,4" },
+  concedes: { label: "concedes", color: "var(--orange)", dash: "5,3" },
+  narrows: { label: "narrows", color: "var(--purple)", dash: "3,3" },
+  supersedes: { label: "supersedes", color: "var(--purple)", dash: "8,4" },
+  assumes: { label: "assumes", color: "var(--yellow)", dash: "3,4" },
 };
 
 // node.type is the storage kind (claim | evidence); node.node_type is the
 // dialectical role (claim | thesis | objection | concession | evidence).
 export const NODE_TYPES = {
-  claim: { label: "Claim", color: "#80a8dc" },
-  thesis: { label: "Thesis", color: "#e58a5c" },
-  objection: { label: "Objection", color: "#e27f7f" },
-  concession: { label: "Concession", color: "#d99a66" },
-  evidence: { label: "Evidence", color: "#74c391" },
+  claim: { label: "Claim", color: "var(--blue)" },
+  thesis: { label: "Thesis", color: "var(--accent)" },
+  objection: { label: "Objection", color: "var(--red)" },
+  concession: { label: "Concession", color: "var(--orange)" },
+  evidence: { label: "Evidence", color: "var(--green)" },
 };
 
 const REJECTED = new Set(["superseded", "defeated", "rebutted", "conceded", "retired"]);
 
 const ATMS = {
-  accepted: "#74c391",
-  provisional: "#d8b363",
-  defeated: "#e27f7f",
-  unknown: "#75757f",
+  accepted: "var(--green)",
+  provisional: "var(--yellow)",
+  defeated: "var(--red)",
+  unknown: "var(--text-3)",
 };
 
 const DEFEATER_COLORS = {
-  active: "#e27f7f",
-  conceded: "#d99a66",
-  answered: "#74c391",
-  withdrawn: "#80808a",
+  active: "var(--red)",
+  conceded: "var(--orange)",
+  answered: "var(--green)",
+  withdrawn: "var(--text-3b)",
 };
 
 const FONT = "-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif";
@@ -369,7 +369,7 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
       <defs>
         {Object.entries(EDGE_TYPES).map(([key, cfg]) => (
           <marker key={key} id={`arrow-${key}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M0,0.5 L7.5,4 L0,7.5 Z" fill={cfg.color} />
+            <path d="M0,0.5 L7.5,4 L0,7.5 Z" style={{ fill: cfg.color }} />
           </marker>
         ))}
         <filter id="card-shadow" x="-20%" y="-20%" width="140%" height="160%">
@@ -387,7 +387,7 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
           const faded = focusId && !touches;
           return (
             <g key={`${src.id}-${tgt.id}-${i}`} style={{ pointerEvents: "none" }}>
-              <path d={d} fill="none" stroke={cfg.color} strokeWidth={touches ? 2 : 1.25}
+              <path d={d} fill="none" style={{ stroke: cfg.color }} strokeWidth={touches ? 2 : 1.25}
                 strokeDasharray={cfg.dash} markerEnd={`url(#arrow-${e.type in EDGE_TYPES ? e.type : "supports"})`}
                 opacity={faded ? 0.12 : touches ? 0.95 : 0.45} />
             </g>
@@ -431,8 +431,8 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
           return labels.map(({ key, cfg, text, w, mx, my }) => {
             return (
               <g key={key} transform={`translate(${mx},${my})`} style={{ pointerEvents: "none" }}>
-                <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill="#18181b" stroke={cfg.color} strokeOpacity={0.5} />
-                <text textAnchor="middle" dominantBaseline="central" fontSize="11" fontFamily={FONT} fill={cfg.color}>{text}</text>
+                <rect x={-w / 2} y={-10} width={w} height={20} rx={10} style={{ fill: "var(--surface)", stroke: cfg.color }} strokeOpacity={0.5} />
+                <text textAnchor="middle" dominantBaseline="central" fontSize="11" fontFamily={FONT} style={{ fill: cfg.color }}>{text}</text>
               </g>
             );
           });
@@ -447,7 +447,7 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
           const isSelected = node.id === selectedId;
           const rejected = REJECTED.has(node.status);
           const asserted = node.type === "evidence" && node.provenance !== "recorded";
-          const statusColor = rejected ? "#a597e2" : (ATMS[node.atms] || ATMS.unknown);
+          const statusColor = rejected ? "var(--purple)" : (ATMS[node.atms] || ATMS.unknown);
           // provisional/accepted read from the dot; only a loss of standing is spelled out
           const statusText = rejected ? node.status : node.atms === "defeated" ? "defeated" : null;
           const derivedMoved = node.derived != null && Math.abs(node.derived - node.confidence) >= 0.05;
@@ -466,46 +466,48 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
               onMouseLeave={() => setHoverId(null)}>
               <title>{node.notes || humanize(node.label)}</title>
               <rect x={x} y={y} width={s.w} height={s.h} rx={8}
-                fill={isSelected ? "#222228" : "#1b1b1f"}
-                stroke={isSelected ? cfg.color : role === "thesis" ? "#e58a5c88" : "#34343b"}
+                style={{
+                  fill: isSelected ? "var(--surface-3)" : "var(--surface-2)",
+                  stroke: isSelected ? cfg.color : role === "thesis" ? "color-mix(in srgb, var(--accent) 53%, transparent)" : "var(--border-strong)",
+                }}
                 strokeWidth={isSelected ? 1.75 : 1}
                 strokeDasharray={asserted ? "4,3" : "none"}
                 filter="url(#card-shadow)" />
               {/* role bar */}
-              <rect x={x} y={y} width={3} height={s.h} rx={1.5} fill={cfg.color} />
+              <rect x={x} y={y} width={3} height={s.h} rx={1.5} style={{ fill: cfg.color }} />
               {/* header: role · status · confidence */}
-              <text x={x + PAD + 2} y={y + PAD + 9} fontSize="10.5" fontFamily={FONT} fill={cfg.color} fontWeight="600" letterSpacing="0.02em">
+              <text x={x + PAD + 2} y={y + PAD + 9} fontSize="10.5" fontFamily={FONT} style={{ fill: cfg.color }} fontWeight="600" letterSpacing="0.02em">
                 {cfg.label}
               </text>
               <g transform={`translate(${x + s.w - PAD},${y + PAD + 9})`}>
-                <text textAnchor="end" fontSize="10.5" fontFamily={FONT} fill="#a1a1aa">
-                  {statusText && <tspan fill={statusColor}>{statusText} · </tspan>}
+                <text textAnchor="end" fontSize="10.5" fontFamily={FONT} style={{ fill: "var(--text-2)" }}>
+                  {statusText && <tspan style={{ fill: statusColor }}>{statusText} · </tspan>}
                   {Math.round((node.confidence ?? 0) * 100)}%
-                  {derivedMoved && <tspan fill="#e58a5c"> → {Math.round(node.derived * 100)}%</tspan>}
+                  {derivedMoved && <tspan style={{ fill: "var(--accent)" }}> → {Math.round(node.derived * 100)}%</tspan>}
                 </text>
               </g>
               {/* body */}
-              <text fontSize="12.5" fontFamily={FONT} fill={role === "thesis" ? "#e4e4e7" : "#cacad1"} fontWeight={role === "thesis" ? 500 : 400}>
+              <text fontSize="12.5" fontFamily={FONT} style={{ fill: role === "thesis" ? "var(--text)" : "var(--text-1a)" }} fontWeight={role === "thesis" ? 500 : 400}>
                 {s.lines.map((ln, i) => (
                   <tspan key={i} x={x + PAD + 2} y={y + PAD + HEADER_H + 12 + i * LINE_H}>{ln}</tspan>
                 ))}
               </text>
               {/* status dot at the top-right corner */}
-              <circle cx={x + s.w} cy={y} r={4.5} fill={statusColor} stroke="#111113" strokeWidth={2} />
+              <circle cx={x + s.w} cy={y} r={4.5} style={{ fill: statusColor, stroke: "var(--bg)" }} strokeWidth={2} />
               {/* defeaters */}
               {defeaters.length > 0 && (
                 <g transform={`translate(${x + s.w - PAD},${y + s.h + 1})`}>
                   {defeaters.slice(0, 6).map((d, i) => (
                     <circle key={`${d.argument_id}-${d.index}`} cx={-i * 11} cy={0} r={4}
-                      fill={DEFEATER_COLORS[d.status] || "#80808a"} stroke="#111113" strokeWidth={1.5}
-                      style={{ cursor: "pointer" }}
+                      strokeWidth={1.5}
+                      style={{ cursor: "pointer", fill: DEFEATER_COLORS[d.status] || "var(--text-3b)", stroke: "var(--bg)" }}
                       onMouseDown={(ev) => ev.stopPropagation()}
                       onClick={(ev) => { ev.stopPropagation(); onSelectDefeater && onSelectDefeater(d); }}>
                       <title>{`${d.status} ${d.type}: ${d.description}`}</title>
                     </circle>
                   ))}
                   {defeaters.length > 6 && (
-                    <text x={-6 * 11 - 4} y={3.5} textAnchor="end" fontSize="10" fontFamily={FONT} fill="#a1a1aa">+{defeaters.length - 6}</text>
+                    <text x={-6 * 11 - 4} y={3.5} textAnchor="end" fontSize="10" fontFamily={FONT} style={{ fill: "var(--text-2)" }}>+{defeaters.length - 6}</text>
                   )}
                 </g>
               )}

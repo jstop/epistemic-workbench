@@ -1,17 +1,17 @@
 import { useState } from "react";
 
-const COLOR_BG = "#141417";
-const COLOR_BORDER = "#1f1f23";
-const COLOR_TEXT = "#a1a1aa";
-const COLOR_TEXT_DIM = "#75757f";
-const COLOR_TEXT_BRIGHT = "#e4e4e7";
-const COLOR_ACCENT = "#e58a5c";
-const COLOR_BRANCH = "#a597e2";
+const COLOR_BG = "var(--bg-2)";
+const COLOR_BORDER = "var(--line-soft)";
+const COLOR_TEXT = "var(--text-2)";
+const COLOR_TEXT_DIM = "var(--text-3)";
+const COLOR_TEXT_BRIGHT = "var(--text)";
+const COLOR_ACCENT = "var(--accent)";
+const COLOR_BRANCH = "var(--purple)";
 
 function btn(extra = {}) {
   return {
     background: "transparent",
-    border: "1px solid #34343b",
+    border: "1px solid var(--border-strong)",
     borderRadius: "6px",
     color: COLOR_TEXT,
     padding: "3px 8px",
@@ -87,7 +87,7 @@ export default function WorkspaceSidebar({
           <button
             onClick={onNew}
             style={btn({
-              border: `1px solid ${COLOR_ACCENT}88`,
+              border: `1px solid color-mix(in srgb, ${COLOR_ACCENT} 53%, transparent)`,
               color: COLOR_ACCENT,
             })}
           >
@@ -103,14 +103,14 @@ export default function WorkspaceSidebar({
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter by name or thesis…"
           style={{
-            flex: 1, background: "#18181b", border: "1px solid #27272c", borderRadius: "6px",
+            flex: 1, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "6px",
             color: COLOR_TEXT_BRIGHT, padding: "5px 8px", fontSize: "12px",
             fontFamily: "var(--font-ui)", outline: "none", minWidth: 0,
           }}
         />
         {archivedCount > 0 && (
           <button onClick={() => setShowArchived(!showArchived)} title="Show archived workspaces"
-            style={btn({ color: showArchived ? COLOR_ACCENT : COLOR_TEXT_DIM, borderColor: showArchived ? COLOR_ACCENT : "#34343b" })}>
+            style={btn({ color: showArchived ? COLOR_ACCENT : COLOR_TEXT_DIM, borderColor: showArchived ? COLOR_ACCENT : "var(--border-strong)" })}>
             ▤
           </button>
         )}
@@ -141,9 +141,9 @@ export default function WorkspaceSidebar({
               onClick={() => onSelectWorkspace(w.name)}
               style={{
                 padding: "8px 12px",
-                borderBottom: "1px solid #18181b",
+                borderBottom: "1px solid var(--surface)",
                 cursor: "pointer",
-                background: isCurrent ? "#18181b" : "transparent",
+                background: isCurrent ? "var(--surface)" : "transparent",
                 borderLeft: isCurrent ? `2px solid ${COLOR_ACCENT}` : "2px solid transparent",
               }}
             >
@@ -183,7 +183,7 @@ export default function WorkspaceSidebar({
               )}
               <div style={{
                 fontSize: "10px",
-                color: "#5b5b64",
+                color: "var(--text-4)",
                 marginTop: "3px",
                 display: "flex",
                 gap: "8px",
@@ -223,7 +223,7 @@ export default function WorkspaceSidebar({
             </span>
             <button
               onClick={() => setShowFork(!showFork)}
-              style={btn({ color: COLOR_BRANCH, borderColor: `${COLOR_BRANCH}66` })}
+              style={btn({ color: COLOR_BRANCH, borderColor: `color-mix(in srgb, ${COLOR_BRANCH} 40%, transparent)` })}
             >
               + Fork
             </button>
@@ -239,8 +239,8 @@ export default function WorkspaceSidebar({
                 autoFocus
                 style={{
                   width: "100%",
-                  background: "#18181b",
-                  border: "1px solid #34343b",
+                  background: "var(--surface)",
+                  border: "1px solid var(--border-strong)",
                   borderRadius: "3px",
                   color: COLOR_TEXT_BRIGHT,
                   padding: "4px 6px",
@@ -254,7 +254,7 @@ export default function WorkspaceSidebar({
                 <button
                   type="submit"
                   style={btn({
-                    background: `${COLOR_BRANCH}22`,
+                    background: `color-mix(in srgb, ${COLOR_BRANCH} 13%, transparent)`,
                     border: `1px solid ${COLOR_BRANCH}`,
                     color: COLOR_BRANCH,
                     flex: 1,
@@ -282,7 +282,7 @@ export default function WorkspaceSidebar({
                   style={{
                     padding: "6px 12px",
                     fontSize: "12px",
-                    background: isCurrent ? "#18181b" : "transparent",
+                    background: isCurrent ? "var(--surface)" : "transparent",
                     borderLeft: isCurrent ? `2px solid ${COLOR_BRANCH}` : "2px solid transparent",
                   }}
                 >
@@ -303,7 +303,7 @@ export default function WorkspaceSidebar({
                       {isCurrent ? "→ " : "  "}{b.name}
                     </span>
                     {b.commits_ahead > 0 && (
-                      <span style={{ fontSize: "10px", color: "#80808a" }}>
+                      <span style={{ fontSize: "10px", color: "var(--text-3b)" }}>
                         +{b.commits_ahead}
                       </span>
                     )}
@@ -326,9 +326,9 @@ export default function WorkspaceSidebar({
                         onClick={() => onMerge(b.name)}
                         style={btn({
                           flex: 1,
-                          background: `${COLOR_BRANCH}18`,
+                          background: `color-mix(in srgb, ${COLOR_BRANCH} 9%, transparent)`,
                           color: COLOR_BRANCH,
-                          borderColor: `${COLOR_BRANCH}44`,
+                          borderColor: `color-mix(in srgb, ${COLOR_BRANCH} 27%, transparent)`,
                         })}
                       >
                         Merge
