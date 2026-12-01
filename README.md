@@ -38,7 +38,7 @@ same names into `/etc/episteme/episteme.env` on the host.
 
 | Variable | Meaning |
 |---|---|
-| `EPIST_MODEL` | model for every LLM call (default `claude-fable-5-1`) |
+| `EPIST_MODEL` | model for every LLM call (default `claude-opus-5-5`) |
 | `EPIST_CLAUDE_CLI` | Claude Code binary the Agent SDK drives (falls back to `~/.local/bin/claude`, then the SDK's bundle) |
 | `EPISTEME_TRANSPORT` | `stdio` (default, what Claude Code / Desktop spawn) or `http` |
 | `EPISTEME_TOKEN` | set = **remote mode**: `/mcp` and every `/api` route need `Authorization: Bearer <token>`, and a workspace is a name, never a path |

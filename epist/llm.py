@@ -159,7 +159,7 @@ def write_thesis_md(store, thesis_text: str):
 
 
 # One model for every LLM call in the workbench; override with EPIST_MODEL.
-MODEL = os.environ.get("EPIST_MODEL", "claude-fable-5-1")
+MODEL = os.environ.get("EPIST_MODEL", "claude-opus-5-5")
 GENERATE_MODEL = MODEL
 
 
