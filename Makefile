@@ -12,7 +12,8 @@
 
 PY      ?= $(HOME)/python/global/bin/python
 PORT    ?= 8111
-EPIST_WORKSPACES ?= $(HOME)/workspace/epistemic/workspaces
+ROOT    := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
+EPIST_WORKSPACES ?= $(ROOT)/workspaces
 export EPIST_WORKSPACES
 
 .PHONY: web serve build test open backup
@@ -32,4 +33,4 @@ test:
 	$(PY) -m pytest tests -q
 
 backup:
-	$(HOME)/workspace/epistemic/workspaces-backup/backup.sh
+	$(ROOT)/workspaces-backup/backup.sh

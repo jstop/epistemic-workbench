@@ -28,7 +28,7 @@ from epist.engine import (
     surface_assumptions, stress_test, bayesian_update, compute_calibration,
     propagate_confidence,
 )
-from epist import graph_io, provenance, ingest, library_client, braid
+from epist import graph_io, provenance, ingest, library_client, braid, paths
 from epist.provenance import provenance_kind
 from epist.engine import display_text
 from epist.actor import declare_channel
@@ -101,7 +101,7 @@ def healthz():
 
 WORKSPACES_DIR = Path(os.environ.get(
     "EPIST_WORKSPACES",
-    Path.home() / "workspace" / "epistemic" / "workspaces",
+    paths.WORKSPACES,
 ))
 
 

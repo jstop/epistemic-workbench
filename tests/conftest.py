@@ -1,10 +1,19 @@
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 # Make the `epist` package importable when running pytest from anywhere.
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+# Importing the MCP server creates the workspaces directory and its log file,
+# before any fixture runs: keep that, and library data, out of the real ones.
+_SCRATCH = tempfile.TemporaryDirectory(prefix="epist-tests-")
+os.environ["EPIST_WORKSPACES"] = str(Path(_SCRATCH.name) / "workspaces")
+os.environ["EPISTEMIC_DATA_DIR"] = str(Path(_SCRATCH.name) / "data")
+os.environ["EPISTEMIC_BUILDS_DIR"] = str(Path(_SCRATCH.name) / "data" / "builds")
 
 
 import pytest as _pytest

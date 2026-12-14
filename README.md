@@ -27,7 +27,7 @@ make serve    # serve only
 make test
 ```
 
-Workspaces live in `~/workspace/epistemic/workspaces` (override with
+Workspaces live in `../workspaces`, beside this repo (override with
 `EPIST_WORKSPACES`). The CLI is `epist/cli.py`.
 
 ## Configuration and remote mode

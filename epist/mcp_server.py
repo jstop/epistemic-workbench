@@ -3,7 +3,7 @@ MCP server for the Epistemic Workbench.
 Exposes thesis generation, analysis, and enhancement as tools for Claude Desktop.
 
 Logging: all output goes to stderr (stdout is the JSON-RPC channel).
-Log file: ~/EPISTEMIC_TOOLS/workspaces/.mcp-server.log (if writable).
+Log file: <workspaces dir>/.mcp-server.log (if writable).
 """
 import json
 import logging
@@ -19,6 +19,7 @@ from mcp.server.fastmcp import FastMCP
 # Ensure epist package is importable
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from epist import paths
 from epist.store import Store
 from epist.model import DefeaterStatus
 from epist.actor import declare_channel, agent_actor
@@ -53,7 +54,7 @@ logger.addHandler(_stderr_handler)
 # Also log to a file if the workspaces dir is writable
 _log_dir = Path(os.environ.get(
     "EPIST_WORKSPACES",
-    Path.home() / "workspace" / "epistemic" / "workspaces",
+    paths.WORKSPACES,
 ))
 try:
     _log_dir.mkdir(parents=True, exist_ok=True)
@@ -159,7 +160,7 @@ def _run_job_in_thread(job_id, coro_fn, *args):
 
 WORKSPACES_DIR = Path(os.environ.get(
     "EPIST_WORKSPACES",
-    Path.home() / "workspace" / "epistemic" / "workspaces",
+    paths.WORKSPACES,
 ))
 
 logger.info(f"Workspaces dir: {WORKSPACES_DIR}")

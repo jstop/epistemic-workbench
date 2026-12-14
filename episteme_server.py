@@ -28,9 +28,9 @@ from pathlib import Path
 # ── channel + paths, before anything that reads them at import ───────
 os.environ.setdefault("EPISTEMIC_AGENT", "episteme")
 os.environ.setdefault("EPIST_AGENT", os.environ["EPISTEMIC_AGENT"])
-os.environ.setdefault("EPIST_WORKSPACES", str(Path.home() / "workspace" / "epistemic" / "workspaces"))
-_MEMORY = Path(os.environ.get("EPIST_MEMORY_PATH", Path.home() / "workspace" / "epistemic" / "memory"))
 _HERE = Path(__file__).resolve().parent
+os.environ.setdefault("EPIST_WORKSPACES", str(_HERE.parent / "workspaces"))
+_MEMORY = Path(os.environ.get("EPIST_MEMORY_PATH", _HERE.parent / "memory"))
 for p in (str(_MEMORY), str(_HERE)):
     if p not in sys.path:
         sys.path.insert(0, p)

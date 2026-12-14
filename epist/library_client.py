@@ -1,4 +1,4 @@
-"""Bridge to the living library (~/workspace/epistemic/memory) — the substrate.
+"""Bridge to the living library (../memory beside this repo) — the substrate.
 
 Decided 2026-09-15: the library's canonical log is the one provenance substrate
 for every epistemic tool. The workbench is an interpreter over it:
@@ -24,7 +24,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-_DEFAULT_PATH = Path.home() / "workspace" / "epistemic" / "memory"
+from epist import paths
+
+_DEFAULT_PATH = paths.MEMORY
 _EXEC = ThreadPoolExecutor(max_workers=1, thread_name_prefix="living-library")
 _engine = None
 _error: str | None = None
@@ -734,7 +736,7 @@ def admin_jobs() -> list[dict]:
         row["log_tail"] = lines
         row["last_line"] = lines[-1] if lines else None
         # the platform wrapper's status file is the authoritative outcome
-        status_dir = Path(os.environ.get("EPIST_STATUS_DIR", Path.home() / "workspace" / "epistemic" / "platform" / "status"))
+        status_dir = Path(os.environ.get("EPIST_STATUS_DIR", paths.STATUS))
         sf = status_dir / f"{key}.json"
         if sf.exists():
             try:
@@ -785,7 +787,7 @@ def admin_servers() -> dict:
 
 
 def admin_archive() -> dict:
-    root = Path.home() / "workspace" / "epistemic" / "workspaces-backup"
+    root = paths.WORKSPACES_BACKUP
     manifest = root / "sources" / "MANIFEST.tsv"
     rows = []
     if manifest.exists():

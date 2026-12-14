@@ -18,6 +18,7 @@ from rich import box
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from epist import paths
 from epist.model import (
     Claim, Evidence, Argument, Evaluation, Prediction,
     Confidence, Scope, Identity, Defeater,
@@ -480,7 +481,7 @@ def verify_thesis(ctx, workspace, min_derived):
     if workspace:
         wp = Path(workspace)
         home = wp if wp.is_absolute() else Path(
-            os.environ.get("EPIST_WORKSPACES", Path.home() / "workspace" / "epistemic" / "workspaces")) / workspace
+            os.environ.get("EPIST_WORKSPACES", paths.WORKSPACES)) / workspace
     s = Store(Path(home))
     thesis = _find_root_thesis(s)
     if thesis is None:
@@ -515,7 +516,7 @@ def snapshot(ctx, workspace):
     if workspace:
         wp = Path(workspace)
         home = wp if wp.is_absolute() else Path(
-            os.environ.get("EPIST_WORKSPACES", Path.home() / "workspace" / "epistemic" / "workspaces")) / workspace
+            os.environ.get("EPIST_WORKSPACES", paths.WORKSPACES)) / workspace
     s = Store(Path(home))
     r = library_client.snapshot_workspace(s, Path(home).name)
     click.echo(json.dumps(r))
