@@ -21,6 +21,16 @@ function btn(extra = {}) {
   };
 }
 
+const SORT_KEY = "epist.workspaceSort";
+
+function formatUpdated(seconds) {
+  const d = new Date(seconds * 1000);
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleDateString(undefined, {
+    month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }),
+  });
+}
+
 export default function WorkspaceSidebar({
   workspaces,
   currentWorkspace,
@@ -40,6 +50,15 @@ export default function WorkspaceSidebar({
   const [filter, setFilter] = useState("");
   const [showArchived, setShowArchived] = useState(false);
 
+  const [sort, setSort] = useState(() => {
+    try { return localStorage.getItem(SORT_KEY) === "name" ? "name" : "recent"; }
+    catch { return "recent"; }
+  });
+  const changeSort = (value) => {
+    setSort(value);
+    try { localStorage.setItem(SORT_KEY, value); } catch { /* not persisted */ }
+  };
+
   const archivedCount = workspaces.filter((w) => w.archived).length;
   const visible = workspaces.filter((w) => {
     if (w.archived && !showArchived && w.name !== currentWorkspace) return false;
@@ -47,6 +66,8 @@ export default function WorkspaceSidebar({
     const f = filter.toLowerCase();
     return w.name.toLowerCase().includes(f) || (w.thesis_text || "").toLowerCase().includes(f);
   });
+  // The API lists by name; sort is stable, so ties stay alphabetical.
+  if (sort === "recent") visible.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
 
   const handleFork = (e) => {
     e.preventDefault();
@@ -108,6 +129,16 @@ export default function WorkspaceSidebar({
             fontFamily: "var(--font-ui)", outline: "none", minWidth: 0,
           }}
         />
+        <select
+          value={sort}
+          onChange={(e) => changeSort(e.target.value)}
+          aria-label="Sort workspaces"
+          title="Sort workspaces"
+          style={btn({ padding: "3px 4px", fontFamily: "var(--font-ui)" })}
+        >
+          <option value="recent">Recent</option>
+          <option value="name">Name</option>
+        </select>
         {archivedCount > 0 && (
           <button onClick={() => setShowArchived(!showArchived)} title="Show archived workspaces"
             style={btn({ color: showArchived ? COLOR_ACCENT : COLOR_TEXT_DIM, borderColor: showArchived ? COLOR_ACCENT : "var(--border-strong)" })}>
@@ -191,6 +222,11 @@ export default function WorkspaceSidebar({
                 <span>{w.claims}c · {w.evidence}e · {w.arguments}a</span>
                 {w.is_git && w.branch && w.branch !== "master" && w.branch !== "main" && (
                   <span style={{ color: COLOR_BRANCH }}>⎇ {w.branch}</span>
+                )}
+                {w.updated_at && (
+                  <span style={{ marginLeft: "auto" }} title={`Last updated ${new Date(w.updated_at * 1000).toLocaleString()}`}>
+                    {formatUpdated(w.updated_at)}
+                  </span>
                 )}
               </div>
             </div>

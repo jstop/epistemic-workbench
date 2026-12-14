@@ -358,6 +358,15 @@ class Store:
 
     # ── Branch operations ────────────────────────────────────────────
 
+    def last_updated(self) -> float | None:
+        """When the argument last changed, as epoch seconds: the latest commit,
+        or the newest JSON file for a workspace with no git history."""
+        if self.is_git_repo():
+            result = self._git("log", "-1", "--format=%ct", check=False)
+            if result.returncode == 0 and result.stdout.strip():
+                return float(result.stdout.strip())
+        return max((f.stat().st_mtime for f in self.home.glob("*.json")), default=None)
+
     def git_current_branch(self) -> str:
         """Return current branch name."""
         result = self._git("rev-parse", "--abbrev-ref", "HEAD", check=False)

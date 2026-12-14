@@ -38,6 +38,24 @@ def test_create_and_list(client):
     assert w["archived"] is False
 
 
+def test_list_reports_last_updated(client, tmp_path):
+    import os
+    import subprocess
+    _mk(client, "versioned")
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+         "commit", "--allow-empty", "-m", "later"],
+        cwd=tmp_path / "ws" / "versioned", check=True, capture_output=True,
+        env={**os.environ, "GIT_COMMITTER_DATE": "2030-01-01T00:00:00+0000"})
+    plain = tmp_path / "ws" / "plain"
+    plain.mkdir()
+    (plain / "claims.json").write_text("[]")
+    os.utime(plain / "claims.json", (1_700_000_000, 1_700_000_000))
+    (tmp_path / "ws" / "bare").mkdir()
+    updated = {w["name"]: w["updated_at"] for w in client.get("/api/workspaces").json()}
+    assert updated == {"versioned": 1893456000, "plain": 1_700_000_000, "bare": None}
+
+
 def test_authoring_graph_and_derived(client):
     ws = _mk(client)
     t = _claim(client, ws, "thesis text", node_type="thesis", confidence=0.6)

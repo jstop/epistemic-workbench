@@ -353,10 +353,12 @@ def list_workspaces():
                 "claims": len(s.claims),
                 "evidence": len(s.evidence),
                 "arguments": len(s.arguments),
+                "updated_at": s.last_updated(),
             })
         except Exception as e:
             results.append({
                 "name": d.name,
+                "updated_at": None,
                 "thesis_text": "(error loading)",
                 "error": str(e),
                 "is_git": False,
