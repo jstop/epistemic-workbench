@@ -224,9 +224,22 @@ def episteme_status() -> dict:
     }
 
 
+def oauth_mode() -> bool:
+    """Is this ChatGPT's process? Any other value is a mistake, not a reason to fall back."""
+    mode = (os.environ.get("EPISTEME_OAUTH") or "").strip().lower()
+    if mode not in ("", "chatgpt"):
+        raise SystemExit(f"EPISTEME_OAUTH must be chatgpt or unset, not {mode!r}")
+    if mode and os.environ["EPISTEMIC_AGENT"] != "chatgpt":
+        raise SystemExit("EPISTEME_OAUTH=chatgpt requires EPISTEMIC_AGENT=chatgpt (writes must name their channel)")
+    return bool(mode)
+
+
 def http_app():
     """The MCP server as an ASGI app for remote mode: streamable HTTP at /mcp,
-    a bearer token on every call (epist.auth), /healthz open for the proxy."""
+    a bearer token on every call (epist.auth), /healthz open for the proxy.
+
+    With EPISTEME_OAUTH=chatgpt it is ChatGPT's own process instead: /chatgpt/mcp,
+    behind OAuth (epist.oauth) rather than the bearer token."""
     from starlette.applications import Starlette
     from starlette.routing import Mount, Route
     from epist.auth import BearerAuthMiddleware, healthz
@@ -240,10 +253,18 @@ def http_app():
     if public:
         hosts |= {public, f"{public}:443", f"{public}:*"}
     hosts |= {h.strip() for h in os.environ.get("EPISTEME_ALLOWED_HOSTS", "").split(",") if h.strip()}
+    origins = [f"https://{public}"] if public else []
+    oauth = None
+    if oauth_mode():
+        from epist.oauth import MCP_PATH, Grants, OAuth, OAuthMiddleware, default_db
+        if not public:
+            raise SystemExit("EPISTEME_OAUTH requires EPISTEME_HOSTNAME (the public name)")
+        oauth = OAuth(f"https://{public}", Grants(default_db()))
+        origins.append("https://chatgpt.com")
     mcp.settings.transport_security = TransportSecuritySettings(
         allowed_hosts=sorted(hosts),
-        allowed_origins=[f"https://{public}"] if public else [])
-    mcp.settings.streamable_http_path = "/mcp"
+        allowed_origins=origins)
+    mcp.settings.streamable_http_path = MCP_PATH if oauth else "/mcp"
     inner = mcp.streamable_http_app()          # serves /mcp; creates the session manager
 
     from contextlib import asynccontextmanager
@@ -253,8 +274,12 @@ def http_app():
         async with mcp.session_manager.run():
             yield
 
-    outer = Starlette(routes=[Route("/healthz", healthz), Mount("/", app=inner)], lifespan=_lifespan)
-    outer.add_middleware(BearerAuthMiddleware)
+    routes = [Route("/healthz", healthz), *(oauth.routes() if oauth else []), Mount("/", app=inner)]
+    outer = Starlette(routes=routes, lifespan=_lifespan)
+    if oauth:
+        outer.add_middleware(OAuthMiddleware, oauth=oauth)
+    else:
+        outer.add_middleware(BearerAuthMiddleware)
     return outer
 
 
