@@ -20,7 +20,7 @@ const btn = (color = "var(--text-2)", solid = false) => ({
 function Section({ title, hint, children, right }) {
   return (
     <div style={box}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: "10px", marginBottom: "10px" }}>
+      <div className="row-wrap" style={{ display: "flex", alignItems: "baseline", gap: "10px", marginBottom: "10px" }}>
         <span style={{ fontSize: "13px", color: "var(--text)", letterSpacing: "0.04em" }}>{title}</span>
         {hint && <span style={{ fontSize: "12px", color: "var(--text-3)" }}>{hint}</span>}
         {right && <div style={{ marginLeft: "auto" }}>{right}</div>}
@@ -69,7 +69,7 @@ export default function AdminPanel({ onChanged }) {
           <input value={rebuildName} onChange={(e) => setRebuildName(e.target.value)} style={{ width: "80px", background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "12px", fontFamily: mono, padding: "4px 6px", borderRadius: "3px" }} />
           <button disabled={!!busy || rebuildName === "main"} onClick={() => act(`rebuild ${rebuildName}`, () => api.adminRebuild(rebuildName))} style={btn("var(--purple)")}>Rebuild from main</button>
         </div>}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "10.5px" }}>
+        <div className="table-scroll"><table style={{ width: "100%", borderCollapse: "collapse", fontSize: "10.5px" }}>
           <thead><tr style={{ color: "var(--text-3)" }}>{["build", "events", "beliefs", "interpretations", "runs", "last gate", "last event", ""].map((h) => <th key={h} style={{ textAlign: "left", fontWeight: 400, padding: "4px 8px 6px 0", ...label }}>{h}</th>)}</tr></thead>
           <tbody>
             {o.builds.map((b) => {
@@ -96,14 +96,14 @@ export default function AdminPanel({ onChanged }) {
               );
             })}
           </tbody>
-        </table>
+        </table></div>
       </Section>
 
       <Section title="Scheduled jobs" hint="launchd · a run's last line is shown; silence is never success">
         {o.jobs.map((j) => {
           const ok = j.last_exit === "0";
           return (
-            <div key={j.key} style={{ display: "grid", gridTemplateColumns: "90px 1fr auto", gap: "10px", alignItems: "start", padding: "7px 0", borderTop: "1px solid var(--line-soft)", fontSize: "10.5px" }}>
+            <div key={j.key} className="job-row" style={{ display: "grid", gridTemplateColumns: "90px 1fr auto", gap: "10px", alignItems: "start", padding: "7px 0", borderTop: "1px solid var(--line-soft)", fontSize: "10.5px" }}>
               <div><div style={{ color: "var(--text)" }}>{j.key}</div><div style={{ color: "var(--text-3)", fontSize: "11px" }}>{j.when}</div></div>
               <div>
                 <div style={{ color: "var(--text-2)" }}>{j.what}</div>
@@ -125,7 +125,7 @@ export default function AdminPanel({ onChanged }) {
           <div key={surface} style={{ marginBottom: "8px" }}>
             <div style={{ ...label, marginBottom: "4px" }}>{surface.replace("_", " ")}</div>
             {list.filter((s) => s.epistemic).map((s) => (
-              <div key={s.name} style={{ display: "flex", gap: "12px", fontSize: "10.5px", padding: "3px 0", alignItems: "baseline" }}>
+              <div key={s.name} className="row-wrap" style={{ display: "flex", gap: "12px", fontSize: "10.5px", padding: "3px 0", alignItems: "baseline" }}>
                 <span style={{ color: s.name.startsWith("episteme") ? "var(--accent)" : "var(--text-1b)", width: "180px" }}>{s.name}</span>
                 <span style={{ color: s.branch === "main" ? "var(--green)" : "var(--purple)", width: "60px" }}>{s.branch}</span>
                 <span style={{ color: "var(--text-3b)" }}>{s.agent ? `agent:${s.agent}` : <span style={{ color: "var(--yellow)" }}>no agent named → agent:unknown</span>}</span>
@@ -140,7 +140,7 @@ export default function AdminPanel({ onChanged }) {
 
       <Section title="Source archive" hint={`s3://${o.archive.bucket} · ${o.archive.manifest_rows} manifest rows`}>
         {o.archive.latest.map((r) => (
-          <div key={r.s3_key} style={{ display: "flex", gap: "10px", fontSize: "12px", padding: "3px 0", borderTop: "1px solid var(--line-soft)", alignItems: "baseline" }}>
+          <div key={r.s3_key} className="row-wrap" style={{ display: "flex", gap: "10px", fontSize: "12px", padding: "3px 0", borderTop: "1px solid var(--line-soft)", alignItems: "baseline" }}>
             <span style={{ color: "var(--text-3)", width: "150px", flexShrink: 0 }}>{(r.archived_at || "").slice(0, 16).replace("T", " ")}</span>
             <span style={{ color: r.kind === "human-input" ? "var(--green)" : r.kind === "derived" ? "var(--orange)" : "var(--blue)", width: "84px", flexShrink: 0 }}>{r.kind}</span>
             <span style={{ color: "var(--text-1a)", flex: 1, wordBreak: "break-all" }}>{r.s3_key}</span>

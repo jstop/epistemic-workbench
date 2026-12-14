@@ -283,7 +283,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {activeDefeaters.map((d, i) => (
               <div key={`a-${i}`} style={{ ...card, padding: "12px 14px" }}>
-                <div style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
+                <div className="attention-row" style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
                   <span style={{ color: "var(--red)", fontSize: "12px", fontWeight: 500, flexShrink: 0, marginTop: "1px" }}>Objection</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: "13.5px", color: "var(--text)", lineHeight: 1.55 }}>{d.description}</div>
@@ -297,7 +297,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
               </div>
             ))}
             {unsupported.map((a, i) => (
-              <div key={`u-${i}`} onClick={() => a.id && onSelectNode && onSelectNode(a.id)}
+              <div key={`u-${i}`} className="attention-row" onClick={() => a.id && onSelectNode && onSelectNode(a.id)}
                 style={{ ...card, padding: "10px 14px", display: "flex", gap: "10px", alignItems: "baseline", cursor: a.id ? "pointer" : "default" }}>
                 <span style={{ color: "var(--yellow)", fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>Assumption</span>
                 <span style={{ fontSize: "13.5px", color: "var(--text)", flex: 1, lineHeight: 1.5 }}>{premiseLabel(a.label)}</span>
@@ -306,7 +306,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
             ))}
             {[...coherenceIssues.map((x) => ({ ...x, kind: "Coherence", color: "var(--yellow)" })),
               ...blindSpots.map((x) => ({ ...x, kind: "Blind spot", color: x.risk === "high" ? "var(--red)" : "var(--yellow)" }))].map((x, i) => (
-              <div key={`i-${i}`} style={{ ...card, padding: "10px 14px", display: "flex", gap: "10px", alignItems: "baseline" }}>
+              <div key={`i-${i}`} className="attention-row" style={{ ...card, padding: "10px 14px", display: "flex", gap: "10px", alignItems: "baseline" }}>
                 <span style={{ color: x.color, fontSize: "12px", fontWeight: 500, flexShrink: 0 }}>{x.kind}</span>
                 <span style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.5 }}>{x.message}</span>
               </div>
@@ -571,7 +571,7 @@ function RunsSection({ workspace, refreshKey }) {
           : r.kind === "curate" ? `${r.params?.accepted ?? out.length} accepted by ${r.params?.accepted_by || r.actor}`
           : `${out.length} outputs`;
         return (
-          <div key={r.run_id} style={{ display: "flex", gap: "8px", fontSize: "12px", padding: "3px 0", borderBottom: "1px solid var(--line-soft)", alignItems: "baseline" }}>
+          <div key={r.run_id} className="row-wrap" style={{ display: "flex", gap: "8px", fontSize: "12px", padding: "3px 0", borderBottom: "1px solid var(--line-soft)", alignItems: "baseline" }}>
             <span style={{ color: "var(--text-4)", flexShrink: 0 }}>{(r.recorded_at || "").slice(0, 10)}</span>
             <span style={{ color, flexShrink: 0, fontSize: "11px", letterSpacing: "0.04em", textTransform: "uppercase" }}>{r.kind}</span>
             <span style={{ color: "var(--text-1c)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={r.interpreter}>{summary}</span>

@@ -32,6 +32,8 @@ function formatUpdated(seconds) {
 }
 
 export default function WorkspaceSidebar({
+  open,
+  onClose,
   workspaces,
   currentWorkspace,
   branches,
@@ -78,7 +80,7 @@ export default function WorkspaceSidebar({
   };
 
   return (
-    <div style={{
+    <div className={`sidebar${open ? " open" : ""}`} style={{
       width: "280px",
       borderRight: `1px solid ${COLOR_BORDER}`,
       background: COLOR_BG,
@@ -114,6 +116,7 @@ export default function WorkspaceSidebar({
           >
             + New
           </button>
+          <button className="phone-only" onClick={onClose} aria-label="Close workspace list" style={btn()}>✕</button>
         </div>
       </div>
 

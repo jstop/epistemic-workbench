@@ -258,10 +258,13 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
   const validEdges = edges.filter((e) => nodeIds.has(edgeSourceId(e)) && nodeIds.has(edgeTargetId(e)));
   const size = new Map(nodes.map((n) => [n.id, measure(n)]));
 
-  const fit = useCallback((animate = true) => {
+  // Fit shows everything. readable (the automatic view) stops shrinking on
+  // narrow screens while cards can still be read, and starts from the thesis.
+  const fit = useCallback((animate = true, readable = false) => {
     const svg = svgRef.current;
     if (!svg || !zoomRef.current || nodes.length === 0) return;
-    const W = svg.clientWidth || 800, H = svg.clientHeight || 600;
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return; // tab hidden: the resize observer fits when it appears
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     nodes.forEach((n) => {
       const s = measure(n);
@@ -271,17 +274,22 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
     });
     if (!isFinite(x0)) return;
     const k = Math.min(1.1, 0.9 * Math.min(W / (x1 - x0), (H - 40) / (y1 - y0)));
-    const t = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, (H + 20) / 2 - k * (y0 + y1) / 2).scale(k);
+    let t = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, (H + 20) / 2 - k * (y0 + y1) / 2).scale(k);
+    if (readable && W < 600 && k < 0.6) {
+      const top = nodes.find(isThesis) || nodes[0];
+      t = d3.zoomIdentity.translate(W / 2 - 0.6 * top.x, 64 - 0.6 * y0).scale(0.6);
+    }
     const sel = d3.select(svg);
     (animate ? sel.transition().duration(350) : sel).call(zoomRef.current.transform, t);
   }, [nodes]);
 
-  // Zoom / pan. Drags that start on a node move the node, not the canvas.
+  // Zoom / pan. Mouse drags that start on a node move the node; touch drags
+  // always pan, since cards fill most of a phone screen. A tap still selects.
   useEffect(() => {
     if (!svgRef.current) return;
     const z = d3.zoom()
       .scaleExtent([0.15, 2.5])
-      .filter((ev) => !ev.target.closest?.("[data-node]") && (!ev.ctrlKey || ev.type === "wheel") && !ev.button)
+      .filter((ev) => (ev.type.startsWith("touch") || !ev.target.closest?.("[data-node]")) && (!ev.ctrlKey || ev.type === "wheel") && !ev.button)
       .on("zoom", (ev) => setTransform(ev.transform));
     zoomRef.current = z;
     d3.select(svgRef.current).call(z).on("dblclick.zoom", null);
@@ -295,9 +303,25 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
     setTick((t) => t + 1);
     const animate = !firstLayout.current;
     firstLayout.current = false;
-    requestAnimationFrame(() => fit(animate));
+    requestAnimationFrame(() => fit(animate, true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodes, edges]);
+
+  // Refit when the graph first becomes visible or its width changes (rotation).
+  // Height alone is ignored: phone browsers change it as their bars hide.
+  const fitRef = useRef(fit);
+  fitRef.current = fit;
+  useEffect(() => {
+    let width = svgRef.current.clientWidth;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = Math.round(entry.contentRect.width);
+      if (w === Math.round(width)) return;
+      width = w;
+      if (w) fitRef.current(false, true);
+    });
+    ro.observe(svgRef.current);
+    return () => ro.disconnect();
+  }, []);
 
   const handleDragStart = (ev, node) => {
     if (ev.button !== 0) return;
@@ -344,6 +368,9 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
   return (
     <>
     <div style={{ position: "absolute", top: "12px", right: "14px", display: "flex", gap: "6px", zIndex: 2 }}>
+      {selectedId && onOpenNode && (
+        <button className="btn phone-only" onClick={() => onOpenNode(selectedId)} style={ctl(false)}>Inspect</button>
+      )}
       <button className="btn" onClick={() => setFocusOn((f) => !f)} disabled={!selectedId} style={ctl(!!focusRoot)}
         title={selectedId ? "Show only the selected node, its premises, conclusions and objections (F)" : "Select a node to focus on it"}>
         Focus
@@ -351,7 +378,7 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
       <button className="btn" onClick={() => fit()} style={ctl(false)} title="Fit graph to view">Fit</button>
     </div>
     {focusRoot && (
-      <div style={{
+      <div className="focus-note" style={{
         position: "absolute", top: "12px", left: "14px", zIndex: 2, maxWidth: "60%",
         display: "flex", alignItems: "center", gap: "10px", fontSize: "12px", color: "var(--text-3)",
         background: "color-mix(in srgb, var(--surface) 92%, transparent)", border: "1px solid var(--border)",
@@ -364,7 +391,7 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
         <button className="btn" onClick={() => setFocusOn(false)} title="Show the whole graph (Esc)">Show all</button>
       </div>
     )}
-    <svg ref={svgRef} style={{ width: "100%", height: "100%", background: "transparent", cursor: "default", display: "block" }}
+    <svg ref={svgRef} style={{ width: "100%", height: "100%", background: "transparent", cursor: "default", display: "block", touchAction: "none" }}
       onClick={() => setHoverId(null)}>
       <defs>
         {Object.entries(EDGE_TYPES).map(([key, cfg]) => (

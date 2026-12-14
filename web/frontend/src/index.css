@@ -137,3 +137,54 @@ a:hover { text-decoration: underline; }
 .btn-ghost { border-color: transparent; }
 
 .legend { transition: opacity 120ms; }
+
+/* Layout: the shell fills the visible viewport (dvh follows phone browser bars) */
+.app-shell { height: 100vh; height: 100dvh; }
+.phone-only { display: none !important; }
+
+/* Phones. Components style themselves inline, hence the !importants. */
+@media (max-width: 760px) {
+  .phone-only { display: inline-block !important; }
+  .wide-only { display: none !important; }
+
+  .app-header { flex-wrap: wrap; gap: 0 12px !important; padding: 0 14px !important; }
+  .app-status { gap: 12px !important; min-height: 42px; }
+  .app-nav { order: 3; flex: 1 0 100%; justify-content: space-between; gap: 12px !important; }
+  .app-nav .nav-tab { padding: 8px 2px 9px; font-size: 14px; }
+
+  .sidebar { display: none !important; }
+  .sidebar.open {
+    display: flex !important; position: absolute; inset: 0; z-index: 20;
+    width: 100% !important; border-right: none !important;
+  }
+  .drawer-toggle { align-self: flex-start; margin: 10px 14px 0; flex-shrink: 0; }
+
+  .ws-head { padding: 10px 14px 0 !important; }
+  .ws-head-row { flex-direction: column; gap: 8px !important; }
+  .ws-head-row > * { width: 100%; flex: none !important; }
+  .ws-actions { order: -1; }
+  .ws-actions select { min-width: 0; flex: 0 1 auto; }
+  .tab-bar { padding: 0 14px !important; gap: 10px !important; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-bar .nav-tab { flex-shrink: 0; }
+  .tab-detail { display: none !important; }
+  .pane { padding: 16px 14px 32px !important; overflow-wrap: break-word; }
+
+  /* Dense rows: let the trailing detail drop to its own line */
+  .row-wrap { flex-wrap: wrap; gap: 2px 10px !important; }
+  .row-wrap > * { max-width: 100%; overflow-wrap: anywhere; }
+  .attention-row { flex-wrap: wrap; gap: 4px 10px !important; }
+  .attention-row > :nth-child(2) { flex: 1 1 100% !important; }
+  .table-scroll { overflow-x: auto; }
+  .table-scroll table { min-width: 760px; }
+  .job-row { grid-template-columns: 1fr auto !important; }
+  .job-row > :nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  .mode-row { display: grid !important; grid-template-columns: repeat(3, 1fr); }
+
+  .legend-grid { grid-template-columns: auto auto !important; row-gap: 12px !important; }
+  .focus-note { top: 54px !important; right: 14px; max-width: none !important; }
+
+  .btn { padding: 7px 12px; }
+  /* iOS zooms the page when a focused field is smaller than 16px */
+  input, select, textarea { font-size: 16px !important; }
+}

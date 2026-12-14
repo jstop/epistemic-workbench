@@ -210,7 +210,7 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
       {/* Mode selector */}
-      <div style={{ display: "flex", gap: "4px" }}>
+      <div className="mode-row" style={{ display: "flex", gap: "4px" }}>
         {["text", "claim", "evidence", "argument", "link", "import"].map((m) => (
           <button
             key={m}

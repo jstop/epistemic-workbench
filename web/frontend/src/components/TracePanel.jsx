@@ -29,7 +29,7 @@ function EvidenceDetail({ id, onClose, onOpenBelief }) {
         <div style={{ ...label, marginBottom: "4px" }}>Rests on it: {e.beliefs.length} beliefs · {e.interpretations.length} interpretations · {e.runs.length} runs</div>
         {e.beliefs.map((b) => <div key={b.id} onClick={() => onOpenBelief(b.id)} style={{ fontSize: "12px", color: "var(--text-1)", cursor: "pointer", padding: "3px 0" }}>● {b.claim}{b.spans[0] ? <span style={{ color: "var(--text-3b)", fontStyle: "italic" }}> — “{b.spans[0]}”</span> : null}</div>)}
         {e.interpretations.map((i) => <div key={i.id} style={{ fontSize: "12px", color: "var(--text-1b)", padding: "3px 0" }}><span style={{ color: "var(--purple)", fontSize: "11px" }}>{i.kind}</span> {i.statement}</div>)}
-        {e.runs.map((r) => <div key={r.run_id} style={{ fontSize: "12px", color: "var(--text-2)", padding: "3px 0" }}><span style={{ color: RUN_COLORS[r.kind] || "var(--text-2)", fontSize: "11px" }}>{r.kind}</span> {r.interpreter} · {(r.recorded_at || "").slice(0, 10)}</div>)}
+        {e.runs.map((r) => <div key={r.run_id} className="row-wrap" style={{ fontSize: "12px", color: "var(--text-2)", padding: "3px 0" }}><span style={{ color: RUN_COLORS[r.kind] || "var(--text-2)", fontSize: "11px" }}>{r.kind}</span> {r.interpreter} · {(r.recorded_at || "").slice(0, 10)}</div>)}
       </div>
     </div>
   );
@@ -88,7 +88,7 @@ export default function TracePanel({ onSelectWorkspace, refreshKey }) {
               ))}
             </div>
           )}
-          {trace.runs.length > 0 && <div style={box}><div style={{ ...label, marginBottom: "6px" }}>Runs that produced these ({trace.runs.length})</div>{trace.runs.map((r) => <div key={r.run_id} style={{ fontSize: "12px", color: "var(--text-2)" }}>{(r.recorded_at || "").slice(0, 10)} · <span style={{ color: RUN_COLORS[r.kind] || "var(--text-2)" }}>{r.kind}</span> · {r.interpreter} · {r.actor}</div>)}</div>}
+          {trace.runs.length > 0 && <div style={box}><div style={{ ...label, marginBottom: "6px" }}>Runs that produced these ({trace.runs.length})</div>{trace.runs.map((r) => <div key={r.run_id} className="row-wrap" style={{ fontSize: "12px", color: "var(--text-2)" }}>{(r.recorded_at || "").slice(0, 10)} · <span style={{ color: RUN_COLORS[r.kind] || "var(--text-2)" }}>{r.kind}</span> · {r.interpreter} · {r.actor}</div>)}</div>}
         </div>
       )}
       {!trace && !openBelief && !openEvidence && (
@@ -111,7 +111,7 @@ export default function TracePanel({ onSelectWorkspace, refreshKey }) {
               : r.kind === "import-recall" ? `${r.n_outputs} interpretations from recall`
               : `${r.n_outputs} outputs`;
             return (
-              <div key={r.run_id} style={{ display: "flex", gap: "10px", fontSize: "12px", padding: "4px 0", borderBottom: "1px solid var(--line-soft)", alignItems: "baseline" }}>
+              <div key={r.run_id} className="row-wrap" style={{ display: "flex", gap: "10px", fontSize: "12px", padding: "4px 0", borderBottom: "1px solid var(--line-soft)", alignItems: "baseline" }}>
                 <span style={{ color: "var(--text-4)", flexShrink: 0, width: "78px" }}>{(r.recorded_at || "").slice(0, 10)}</span>
                 <span style={{ color, flexShrink: 0, fontSize: "11px", letterSpacing: "0.04em", textTransform: "uppercase", width: "84px" }}>{r.kind}</span>
                 <span style={{ color: "var(--text-1b)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{what}</span>

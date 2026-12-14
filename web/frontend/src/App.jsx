@@ -58,6 +58,7 @@ export default function App() {
   const [analysisKey, setAnalysisKey] = useState(0);
   const [showLegend, setShowLegend] = useState(false);
   const [thesisOpen, setThesisOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false); // phones: the workspace list is a drawer
 
   // Thesis selection (for workspaces with multiple thesis lineages)
   const [theses, setTheses] = useState([]);
@@ -283,16 +284,16 @@ export default function App() {
     { key: "sources", label: "Sources" },
     { key: "analysis", label: "Analysis" },
   ];
-  const page = { flex: 1, overflow: "auto", padding: "32px 40px" };
+  const page = { flex: 1, minHeight: 0, overflow: "auto", padding: "32px 40px" };
   const pageInner = { maxWidth: "1080px", margin: "0 auto" };
 
   return (
-    <div style={{
-      height: "100vh", display: "flex", flexDirection: "column",
+    <div className="app-shell" style={{
+      display: "flex", flexDirection: "column",
       background: "var(--bg)", color: "var(--text)", overflow: "hidden",
     }}>
       {/* The four questions, and the state a corrigible system keeps in view */}
-      <header style={{
+      <header className="app-header" style={{
         display: "flex", alignItems: "center", gap: "28px",
         padding: "0 20px", borderBottom: "1px solid var(--border)", flexShrink: 0,
       }}>
@@ -300,17 +301,18 @@ export default function App() {
           <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--accent)" }} />
           Episteme
         </span>
-        <nav style={{ display: "flex", gap: "20px" }}>
+        <nav className="app-nav" style={{ display: "flex", gap: "20px" }}>
           {VIEWS.map((v) => (
             <button key={v.key} className="nav-tab" onClick={() => goto(v.key)} title={v.q}
               aria-current={view === v.key ? "page" : undefined}>
               {v.label}
             </button>
           ))}
+          <button className="nav-tab phone-only" onClick={() => goto("admin")} aria-current={view === "admin" ? "page" : undefined}>Admin</button>
         </nav>
-        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "20px" }}>
+        <div className="app-status" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "20px" }}>
           <StatusStrip refreshKey={analysisKey} onGoto={goto} />
-          <button className="nav-tab" onClick={() => goto("admin")} title="Builds, jobs, servers, archive, health"
+          <button className="nav-tab wide-only" onClick={() => goto("admin")} title="Builds, jobs, servers, archive, health"
             aria-current={view === "admin" ? "page" : undefined}>
             Admin
           </button>
@@ -319,36 +321,38 @@ export default function App() {
       </header>
 
       {view === "admin" && (
-        <div style={page}><div style={pageInner}>
+        <div className="pane" style={page}><div style={pageInner}>
           <AdminPanel onChanged={() => setAnalysisKey((k) => k + 1)} />
         </div></div>
       )}
       {view === "believe" && (
-        <div style={page}><div style={pageInner}>
+        <div className="pane" style={page}><div style={pageInner}>
           <BelievePanel onSelectWorkspace={handleSelectWorkspace} refreshKey={analysisKey} initialFilter={believeFilter} />
         </div></div>
       )}
       {view === "trace" && (
-        <div style={page}><div style={pageInner}>
+        <div className="pane" style={page}><div style={pageInner}>
           <TracePanel onSelectWorkspace={handleSelectWorkspace} refreshKey={analysisKey} />
         </div></div>
       )}
       {view === "patterns" && (
-        <div style={page}><div style={pageInner}>
+        <div className="pane" style={page}><div style={pageInner}>
           <PatternsPanel />
         </div></div>
       )}
 
       {view === "argue" && (<>
-      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+      <div style={{ display: "flex", flex: 1, minHeight: 0, overflow: "hidden", position: "relative" }}>
         {/* Workspace sidebar */}
         <WorkspaceSidebar
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
           workspaces={workspaces}
           currentWorkspace={currentWorkspace}
           branches={branches}
           currentBranch={currentBranch}
-          onSelectWorkspace={handleSelectWorkspace}
-          onSwitchBranch={handleSwitchBranch}
+          onSelectWorkspace={(name) => { setDrawerOpen(false); handleSelectWorkspace(name); }}
+          onSwitchBranch={(name) => { setDrawerOpen(false); handleSwitchBranch(name); }}
           onFork={handleFork}
           onCompare={handleCompare}
           onMerge={handleMerge}
@@ -359,10 +363,13 @@ export default function App() {
 
         {/* Main pane */}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+          {!currentWorkspace && <button className="btn phone-only drawer-toggle" onClick={() => setDrawerOpen(true)}>
+            ☰ Workspaces
+          </button>}
           {/* Context: the thesis is the headline; workspace, branch and counts are its caption */}
           {currentWorkspace && (
-            <div style={{ padding: "18px 28px 0", flexShrink: 0 }}>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "16px" }}>
+            <div className="ws-head" style={{ padding: "18px 28px 0", flexShrink: 0 }}>
+              <div className="ws-head-row" style={{ display: "flex", alignItems: "flex-start", gap: "16px" }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ fontSize: "12px", color: "var(--text-3)", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                     <span style={{ color: "var(--text-2)", fontWeight: 500 }}>{currentWorkspace}</span>
@@ -370,7 +377,7 @@ export default function App() {
                       <span style={{ color: "var(--purple)" }}>⑂ {currentBranch}</span>
                     )}
                     {stats && (
-                      <span title="claims · evidence · arguments">
+                      <span className="wide-only" title="claims · evidence · arguments">
                         · {stats.claims} claims · {stats.evidence} evidence · {stats.arguments} arguments
                       </span>
                     )}
@@ -389,7 +396,8 @@ export default function App() {
                     </div>
                   )}
                 </div>
-                <div style={{ display: "flex", gap: "8px", alignItems: "center", flexShrink: 0 }}>
+                <div className="ws-actions" style={{ display: "flex", gap: "8px", alignItems: "center", flexShrink: 0 }}>
+                  <button className="btn phone-only" style={{ marginRight: "auto" }} onClick={() => setDrawerOpen(true)}>☰ Workspaces</button>
                   {theses.length > 1 && (
                     <select
                       value={activeThesisId || ""}
@@ -425,7 +433,7 @@ export default function App() {
           )}
 
           {/* Tab bar */}
-          <div style={{ display: "flex", gap: "22px", padding: "0 28px", borderBottom: "1px solid var(--border)", flexShrink: 0, marginTop: "8px" }}>
+          <div className="tab-bar" style={{ display: "flex", gap: "22px", padding: "0 28px", borderBottom: "1px solid var(--border)", flexShrink: 0, marginTop: "8px" }}>
             {TABS.map((tab) => (
               <button
                 key={tab.key}
@@ -436,7 +444,7 @@ export default function App() {
               >
                 {tab.label}
                 {tab.key === "inspect" && selectedNode && (
-                  <span style={{ color: "var(--text-3)", fontWeight: 400, marginLeft: "6px", display: "inline-block", maxWidth: "220px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>
+                  <span className="tab-detail" style={{ color: "var(--text-3)", fontWeight: 400, marginLeft: "6px", display: "inline-block", maxWidth: "220px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", verticalAlign: "bottom" }}>
                     {selectedNode.label}
                   </span>
                 )}
@@ -456,7 +464,7 @@ export default function App() {
           ) : (
             <>
               {/* Summary — always mounted to preserve scroll/state */}
-              <div style={{
+              <div className="pane" style={{
                 flex: 1, overflow: "auto",
                 padding: "24px 28px 40px",
                 display: panel === "summary" ? "block" : "none",
@@ -496,7 +504,7 @@ export default function App() {
                 {fullGraph.nodes.length > 0 && (
                   <div style={{ position: "absolute", bottom: "14px", left: "14px", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "8px" }}>
                     {showLegend && (
-                      <div className="legend" style={{
+                      <div className="legend legend-grid" style={{
                         background: "color-mix(in srgb, var(--surface) 92%, transparent)", backdropFilter: "blur(6px)",
                         border: "1px solid var(--border)", borderRadius: "8px", padding: "12px 14px",
                         display: "grid", gridTemplateColumns: "auto auto auto auto", columnGap: "28px", rowGap: "4px",
@@ -528,7 +536,7 @@ export default function App() {
               </div>
 
               {/* Inspect */}
-              <div style={{
+              <div className="pane" style={{
                 flex: 1, overflow: "auto",
                 padding: "20px 28px",
                 display: panel === "inspect" ? "block" : "none",
@@ -544,7 +552,7 @@ export default function App() {
               </div>
 
               {/* Add */}
-              <div style={{
+              <div className="pane" style={{
                 flex: 1, overflow: "auto",
                 padding: "20px 28px",
                 display: panel === "add" ? "block" : "none",
@@ -558,7 +566,7 @@ export default function App() {
               </div>
 
               {/* Sources — provenance + ingestion */}
-              <div style={{
+              <div className="pane" style={{
                 flex: 1, overflow: "auto",
                 padding: "20px 28px",
                 display: panel === "sources" ? "block" : "none",
@@ -571,7 +579,7 @@ export default function App() {
               </div>
 
               {/* Analysis */}
-              <div style={{
+              <div className="pane" style={{
                 flex: 1, overflow: "auto",
                 padding: "20px 28px",
                 display: panel === "analysis" ? "block" : "none",
