@@ -1,3 +1,4 @@
+import { bandMoved, bandText } from "./DerivedMethods.jsx";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import * as d3 from "d3";
 
@@ -477,7 +478,7 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
           const statusColor = rejected ? "var(--purple)" : (ATMS[node.atms] || ATMS.unknown);
           // provisional/accepted read from the dot; only a loss of standing is spelled out
           const statusText = rejected ? node.status : node.atms === "defeated" ? "defeated" : null;
-          const derivedMoved = node.derived != null && Math.abs(node.derived - node.confidence) >= 0.05;
+          const derivedMoved = bandMoved(node.derived, node.confidence);
           let opacity = 1;
           if (focusId && !focusSet.has(node.id)) opacity = 0.3;
           if (highlightSet.size && !highlightSet.has(node.id) && !isSelected) opacity = Math.min(opacity, 0.3);
@@ -510,7 +511,7 @@ export default function Graph({ nodes: allNodes, edges: allEdges, selectedId, hi
                 <text textAnchor="end" fontSize="10.5" fontFamily={FONT} style={{ fill: "var(--text-2)" }}>
                   {statusText && <tspan style={{ fill: statusColor }}>{statusText} · </tspan>}
                   {Math.round((node.confidence ?? 0) * 100)}%
-                  {derivedMoved && <tspan style={{ fill: "var(--accent)" }}> → {Math.round(node.derived * 100)}%</tspan>}
+                  {derivedMoved && <tspan style={{ fill: "var(--accent)" }}> → {bandText(node.derived)}</tspan>}
                 </text>
               </g>
               {/* body */}

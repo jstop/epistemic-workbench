@@ -816,7 +816,8 @@ async def show_graph(workspace: str, include_superseded: bool = True) -> str:
         workspace: Workspace name or path
         include_superseded: include rejected/superseded positions (default True)
     """
-    from epist.engine import compute_atms
+    from epist.engine import compute_atms, propagate_all, band_of
+    from epist.model import effective_support_mode
 
     s = _get_store(workspace)
     thesis = next((c for c in s.claims.values() if c.is_root), None)
@@ -824,6 +825,16 @@ async def show_graph(workspace: str, include_superseded: bool = True) -> str:
         return "No thesis found."
 
     atms = compute_atms(s)
+    all_derived = propagate_all(s, atms)
+
+    def derived_note(oid, stored):
+        """' → derived 2–72% (by pattern 4%, …)' when the methods say otherwise."""
+        b = band_of(all_derived, oid)
+        if not b or (b["spread"] < 0.05 and abs(b["low"] - stored) < 0.05):
+            return ""
+        rng = f"{b['low']:.0%}" if b["spread"] < 0.005 else f"{b['low']:.0%}–{b['high']:.0%}"
+        per = ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in b["methods"].items())
+        return f" → derived {rng} ({per})"
 
     def status_icon(st):
         return {"accepted": "+", "provisional": "~", "defeated": "x", "unknown": "?"}.get(st, "?")
@@ -833,7 +844,8 @@ async def show_graph(workspace: str, include_superseded: bool = True) -> str:
     if len(thesis_label) > 100:
         thesis_label = thesis_label[:97] + "..."
     st = atms.get(thesis.id, "unknown")
-    lines.append(f"[{status_icon(st)}] **THESIS:** {thesis_label} ({thesis.confidence.level:.0%})")
+    lines.append(f"[{status_icon(st)}] **THESIS:** {thesis_label} ({thesis.confidence.level:.0%})"
+                 f"{derived_note(thesis.id, thesis.confidence.level)}")
     lines.append(f"    ID: `{thesis.id[:16]}`")
 
     def render_node(node_id, indent=1, visited=None):
@@ -850,13 +862,17 @@ async def show_graph(workspace: str, include_superseded: bool = True) -> str:
                 defeaters_active = [d for d in arg.defeaters if d.status == DefeaterStatus.ACTIVE]
                 defeaters_answered = [d for d in arg.defeaters if d.status == DefeaterStatus.ANSWERED]
 
-                lines.append(f"{prefix}[{status_icon(arg_st)}] **Argument:** {arg.label or '(unlabeled)'} ({arg.pattern.value}, {arg.confidence.level:.0%})")
+                mode = effective_support_mode(arg) + ("" if arg.support_mode else " from pattern")
+                lines.append(f"{prefix}[{status_icon(arg_st)}] **Argument:** {arg.label or '(unlabeled)'} "
+                             f"({arg.pattern.value}, {arg.confidence.level:.0%}"
+                             f"{', ' + mode if len(arg.premises) > 1 else ''})")
                 lines.append(f"{prefix}    ID: `{arg.id[:16]}`")
 
                 for d in defeaters_active:
                     lines.append(f"{prefix}    [x] DEFEATER ({d.type.value}): {d.description[:80]}")
                 for d in defeaters_answered:
-                    lines.append(f"{prefix}    [+] ~~{d.description[:60]}~~ — {d.response or '(answered)'}")
+                    waiting = "" if d.reviewed_by else f" [awaiting owner review; answered by {d.answered_by or 'unattributed'}]"
+                    lines.append(f"{prefix}    [+] ~~{d.description[:60]}~~ — {d.response or '(answered)'}{waiting}")
 
                 for pid in arg.premises:
                     p = s.get(pid)
@@ -865,7 +881,7 @@ async def show_graph(workspace: str, include_superseded: bool = True) -> str:
                     p_st = atms.get(pid, "unknown")
                     if hasattr(p, 'subject'):
                         plabel = f"{p.subject} {p.predicate} {p.object}"
-                        pconf = f"{p.confidence.level:.0%}"
+                        pconf = f"{p.confidence.level:.0%}{derived_note(pid, p.confidence.level)}"
                         lines.append(f"{prefix}    [{status_icon(p_st)}] Claim: {plabel} ({pconf})")
                         lines.append(f"{prefix}        ID: `{pid[:16]}`")
                         render_node(pid, indent + 2, visited)
@@ -976,7 +992,7 @@ async def add_claim(workspace: str, text: str, node_type: str = "claim",
 async def add_argument(workspace: str, conclusion_id: str, premise_ids: str,
                        pattern: str = "modus_ponens", label: str = "",
                        confidence: float = 0.7,
-                       support_mode: str = "conjunctive") -> str:
+                       support_mode: str = "pattern") -> str:
     """Create an argument linking premise ids to a conclusion id.
 
     Args:
@@ -986,7 +1002,8 @@ async def add_argument(workspace: str, conclusion_id: str, premise_ids: str,
         pattern: inference pattern (modus_ponens, abduction, induction, …)
         label: short description
         confidence: 0.0–1.0
-        support_mode: conjunctive | disjunctive | independent (drives F3 propagation)
+        support_mode: pattern (default: follow the inference pattern — independent for
+            induction/statistical, conjunctive otherwise) | conjunctive | disjunctive | independent
     """
     from epist import graph_io
     raw = premise_ids.strip()
@@ -1004,7 +1021,9 @@ async def add_argument(workspace: str, conclusion_id: str, premise_ids: str,
     except ValueError as e:
         return f"Error: {e}"
     s.git_commit(f"[manual] Add argument: {label or a.id[:12]}")
-    return (f"Created argument `{a.id[:16]}` ({support_mode}, {len(a.premises)} premises)\n"
+    from epist.model import effective_support_mode
+    mode_note = effective_support_mode(a) + ("" if a.support_mode else f", from the {a.pattern.value} pattern")
+    return (f"Created argument `{a.id[:16]}` ({mode_note}, {len(a.premises)} premises)\n"
             f"{label or '(unlabeled)'}")
 
 
@@ -1040,14 +1059,16 @@ async def link(workspace: str, from_id: str, to_id: str, relation: str) -> str:
 async def set_support_mode(workspace: str, argument_id: str, mode: str) -> str:
     """Set how an argument combines its premises (F3 confidence propagation).
 
-    mode = conjunctive (all required — product) | disjunctive (alternatives — max)
-    | independent (each lends support — noisy-OR). Conjunctive is the honest
-    default for an all-required multi-premise argument.
+    mode = conjunctive (all required) | disjunctive (alternatives — max)
+    | independent (each lends support — noisy-OR) | pattern (clear the choice:
+    follow the inference pattern — independent for induction/statistical,
+    conjunctive otherwise). An explicit choice holds under every calculation
+    method, so characterising an argument narrows the range the methods give.
 
     Args:
         workspace: Workspace name or path
         argument_id: id (or prefix) of the argument
-        mode: conjunctive | disjunctive | independent
+        mode: conjunctive | disjunctive | independent | pattern
     """
     from epist import graph_io
     s = _get_store(workspace)
@@ -1057,10 +1078,13 @@ async def set_support_mode(workspace: str, argument_id: str, mode: str) -> str:
         return f"Error: {e}"
     if s.is_git_repo():
         s.git_commit(f"[manual] Set support_mode={mode} on {argument_id[:12]}")
-    from epist.engine import propagate_confidence
-    derived = propagate_confidence(s)
-    return (f"Argument `{a.id[:16]}` support_mode = **{mode}**.\n"
-            f"Conclusion derived confidence is now {derived.get(a.conclusion, 0):.0%}.")
+    from epist.engine import propagate_all, band_of
+    from epist.model import effective_support_mode
+    band = band_of(propagate_all(s), a.conclusion, 0.0)
+    per = ", ".join(f"{m.replace('_', ' ')} {v:.0%}" for m, v in band["methods"].items())
+    return (f"Argument `{a.id[:16]}` support_mode = **{effective_support_mode(a)}**"
+            f"{'' if a.support_mode else ' (following its pattern)'}.\n"
+            f"Conclusion derived confidence by method: {per}.")
 
 
 @mcp.tool()

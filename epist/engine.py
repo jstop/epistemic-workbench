@@ -8,6 +8,7 @@ Epistemic analysis engine.
 - Stress testing
 """
 import math
+from .model import effective_support_mode
 from .model import (
     Claim, Evidence, Argument, Evaluation, Prediction,
     Modality, InferencePattern, DefeaterStatus, EvaluationJudgment,
@@ -324,15 +325,43 @@ def _noisy_or(xs):
     return 1.0 - q
 
 
-def _combine_premises(values, mode):
+# ── Calculation methods ───────────────────────────────────────────────
+# There is no single right way to combine an argument's premises, and on real
+# workspaces the choice moves a thesis by up to ~70 points. So the engine does
+# not pick one: every method is computed, shown and published side by side, and
+# the spread between them is itself reported. A method only decides arguments
+# nobody has characterised; an explicit support_mode is a statement about the
+# argument's structure and holds under every method (it narrows the spread).
+METHODS = ("by_pattern", "product", "weakest_link", "noisy_or")
+METHOD_INFO = {
+    "by_pattern": "each argument combined as its inference pattern implies "
+                  "(independent for induction/statistical, all-required otherwise)",
+    "product": "every premise required, treated as independent: the product",
+    "weakest_link": "every premise required; an argument is as strong as its weakest premise (min)",
+    "noisy_or": "each premise lends support on its own: 1 - prod(1 - p)",
+}
+_METHOD_DEFAULT_MODE = {"product": "conjunctive", "weakest_link": "conjunctive",
+                        "noisy_or": "independent"}
+
+
+def mode_under(arg, method: str) -> str:
+    """The structure an argument is computed with under `method`."""
+    if getattr(arg, "support_mode", None):
+        return arg.support_mode
+    if method == "by_pattern":
+        return effective_support_mode(arg)
+    return _METHOD_DEFAULT_MODE[method]
+
+
+def _combine_premises(values, mode, method="by_pattern"):
     if not values:
         return 0.0
     if mode == "disjunctive":
         return max(values)
     if mode == "independent":
         return _noisy_or(values)
-    # default + "conjunctive": product (the all-required AND)
-    return _product(values)
+    # "conjunctive": all required. How an AND is scored is itself a method choice.
+    return min(values) if method == "weakest_link" else _product(values)
 
 
 def _stored_conf(obj):
@@ -341,11 +370,15 @@ def _stored_conf(obj):
     return getattr(obj, "reliability", 1.0)
 
 
-def propagate_confidence(store, atms=None):
-    """Return {object_id: derived_confidence} computed bottom-up.
+def propagate_confidence(store, atms=None, method="by_pattern"):
+    """Return {object_id: derived_confidence} computed bottom-up under one
+    calculation method (see METHODS). Callers that show or publish a result
+    use propagate_all / confidence_band, which carry every method.
 
     Pure: never mutates the store. Cycle-safe (a node currently being computed
     falls back to its stored confidence to break the loop)."""
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}, got {method!r}")
     if atms is None:
         atms = compute_atms(store)
 
@@ -387,8 +420,8 @@ def propagate_confidence(store, atms=None):
                     arg_contributions.append(0.0)
                     continue
                 premise_vals = [conf(pid) for pid in a.premises]
-                mode = getattr(a, "support_mode", "independent")
-                combined = _combine_premises(premise_vals, mode)
+                mode = mode_under(a, method)
+                combined = _combine_premises(premise_vals, mode, method)
                 arg_contributions.append(a.confidence.level * combined)
             support_term = _noisy_or(arg_contributions)
         else:
@@ -423,6 +456,49 @@ def propagate_confidence(store, atms=None):
     return derived
 
 
+def propagate_all(store, atms=None) -> dict:
+    """{method: {object_id: derived}} for every calculation method."""
+    if atms is None:
+        atms = compute_atms(store)
+    return {m: propagate_confidence(store, atms, m) for m in METHODS}
+
+
+def band_of(all_derived: dict, oid, fallback=None):
+    """One object's results across methods: {methods, low, high, spread}, or
+    None when no method derives a value for it."""
+    vals = {m: d.get(oid) for m, d in all_derived.items() if d.get(oid) is not None}
+    if not vals:
+        if fallback is None:
+            return None
+        vals = {m: fallback for m in all_derived}
+    lo, hi = min(vals.values()), max(vals.values())
+    return {"methods": vals, "low": lo, "high": hi, "spread": hi - lo}
+
+
+def confidence_band(store, claim_id, atms=None):
+    return band_of(propagate_all(store, atms), claim_id)
+
+
+def method_sensitive_arguments(store, atms=None, all_derived=None, limit=5, min_spread=0.1):
+    """Arguments nobody has characterised whose result depends most on the
+    method: where choosing a support_mode would actually narrow the band."""
+    if all_derived is None:
+        all_derived = propagate_all(store, atms)
+    base = all_derived["by_pattern"]
+    out = []
+    for a in store.arguments.values():
+        if a.support_mode or len(a.premises) < 2:
+            continue
+        vals = [base.get(p, _stored_conf(store.get(p))) if store.get(p) else 0.0 for p in a.premises]
+        per = {m: _combine_premises(vals, mode_under(a, m), m) for m in METHODS}
+        spread = max(per.values()) - min(per.values())
+        if spread >= min_spread:
+            out.append({"argument_id": a.id, "label": a.label, "pattern": a.pattern.value,
+                        "premises": len(a.premises), "methods": per, "spread": spread})
+    out.sort(key=lambda x: -x["spread"])
+    return out[:limit]
+
+
 def conjunction_report(store, claim_id, atms=None):
     """Explain a claim's derived confidence vs its averaged display value.
 
@@ -430,7 +506,8 @@ def conjunction_report(store, claim_id, atms=None):
     multi-premise conjunctive support worth warning about."""
     if atms is None:
         atms = compute_atms(store)
-    derived = propagate_confidence(store, atms)
+    all_derived = propagate_all(store, atms)
+    derived = all_derived["by_pattern"]
 
     args = [a for a in store.arguments.values() if a.conclusion == claim_id]
     if not args:
@@ -438,7 +515,7 @@ def conjunction_report(store, claim_id, atms=None):
 
     # Focus on the conjunctive, multi-premise supporters — the overstatement risk.
     conj = [a for a in args
-            if getattr(a, "support_mode", "independent") != "disjunctive"
+            if effective_support_mode(a) != "disjunctive"
             and len(a.premises) >= 2]
     if not conj:
         return None
@@ -464,9 +541,9 @@ def conjunction_report(store, claim_id, atms=None):
         "n_premises": len(premises),
         "product": product,
         "average": average,
-        "derived": derived.get(claim_id, 0.0),
+        "derived": band_of(all_derived, claim_id, 0.0),
         "weakest_links": weakest,
-        "support_mode": getattr(arg, "support_mode", "independent"),
+        "support_mode": effective_support_mode(arg),
     }
 
 
@@ -479,16 +556,20 @@ def confidence_gap_report(store, claim_id, atms=None, threshold=0.15):
     objection-driven: a thesis with many parallel supports but live refutes/rebuts
     edges (osmio). Returns a dict or None if the gap is below `threshold`. Honest
     about cause: it reports the binding objections, not a premise product that
-    isn't there."""
+    isn't there.
+
+    The gap is measured against EVERY calculation method: it fires only when the
+    stored value sits above the highest method's result by `threshold`, i.e. when
+    no way of combining the premises supports the number of record."""
     if atms is None:
         atms = compute_atms(store)
-    derived = propagate_confidence(store, atms)
+    all_derived = propagate_all(store, atms)
     claim = store.claims.get(claim_id)
     if claim is None:
         return None
     stored = claim.confidence.level
-    derived_c = derived.get(claim_id, stored)
-    if stored - derived_c < threshold:
+    band = band_of(all_derived, claim_id, stored)
+    if stored - band["high"] < threshold:
         return None
 
     binding = []
@@ -498,13 +579,14 @@ def confidence_gap_report(store, claim_id, atms=None, threshold=0.15):
             label = ((getattr(src, "notes", "") or
                       f"{getattr(src, 'subject', '')} {getattr(src, 'predicate', '')} "
                       f"{getattr(src, 'object', '')}").strip() if src else e.from_id)
-            binding.append({"id": e.from_id, "rel": e.rel,
-                            "label": label[:80], "strength": derived.get(e.from_id, 0.0)})
-    binding.sort(key=lambda b: b["strength"], reverse=True)
+            sb = band_of(all_derived, e.from_id, 0.0)
+            binding.append({"id": e.from_id, "rel": e.rel, "label": label[:80],
+                            "strength": sb, "strength_high": sb["high"]})
+    binding.sort(key=lambda b: b["strength_high"], reverse=True)
     return {
         "claim_id": claim_id,
         "stored": stored,
-        "derived": derived_c,
+        "derived": band,
         "binding_objections": binding,
     }
 

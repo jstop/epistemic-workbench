@@ -137,6 +137,25 @@ for p in InferencePattern:
     if p not in PATTERN_METADATA:
         PATTERN_METADATA[p] = {"min_premises": 1, "validity_conditions": [], "strength": "ampliative"}
 
+# How an argument's premises combine when nobody has said. Only patterns that
+# accumulate separate instances let each premise add support on its own; every
+# other pattern needs its premises jointly (a conditional and its antecedent,
+# a cause and its mechanism, the analogues and their relevant similarity, every
+# rival eliminated, every strand of a convergence). When unsure, conjunctive:
+# the honest AND is the default that cannot inflate.
+PATTERN_SUPPORT_MODE = {
+    InferencePattern.INDUCTION: "independent",
+    InferencePattern.STATISTICAL: "independent",
+}
+
+
+def effective_support_mode(arg) -> str:
+    """The mode the engine uses: an explicit choice, else the pattern's."""
+    mode = getattr(arg, "support_mode", None)
+    if mode:
+        return mode
+    return PATTERN_SUPPORT_MODE.get(getattr(arg, "pattern", None), "conjunctive")
+
 
 def _hash(obj: dict) -> str:
     canonical = json.dumps(obj, sort_keys=True, default=str)
@@ -242,7 +261,11 @@ class Argument:
     label: str = ""
     confidence: Confidence = field(default_factory=lambda: Confidence(0.7))
     defeaters: list = field(default_factory=list)
-    support_mode: str = "independent"  # conjunctive|disjunctive|independent (F3 propagation)
+    # conjunctive|disjunctive|independent (F3 propagation). None = not chosen:
+    # the mode follows from the pattern (effective_support_mode). A choice records
+    # the channel that made it.
+    support_mode: Optional[str] = None
+    support_mode_set_by: Optional[str] = None
     identity: Identity = field(default_factory=Identity)
     notes: str = ""
     created_at: float = field(default_factory=time.time)

@@ -315,6 +315,14 @@ def count_subgraph(store, thesis_id: str) -> dict:
 
 # ── Summary ──────────────────────────────────────────────────────────
 
+def _band_str(band) -> str:
+    if not band:
+        return "n/a"
+    if band["spread"] < 0.005:
+        return f"{band['low']:.0%}"
+    return f"{band['low']:.0%}–{band['high']:.0%}"
+
+
 def compute_summary(store, thesis_id=None) -> dict:
     """Compute summary data for a thesis. Returns dict with markdown, thesis info, etc."""
     if not store.claims:
@@ -438,14 +446,18 @@ def compute_summary(store, thesis_id=None) -> dict:
     conceded_defeaters = sum(1 for d in all_defeaters if d["status"] == "conceded")
 
     from epist.provenance import provenance_counts
-    from epist.engine import propagate_confidence, conjunction_report, confidence_gap_report
+    from epist.engine import (propagate_all, band_of, conjunction_report, confidence_gap_report,
+                              method_sensitive_arguments, METHOD_INFO)
     prov_counts = provenance_counts(store)
-    derived = propagate_confidence(store, atms)
+    all_derived = propagate_all(store, atms)
     conj_note = conjunction_report(store, thesis_id, atms)
     gap_note = confidence_gap_report(store, thesis_id, atms)
     assessment = {
         "thesis_confidence": thesis.confidence.level,
-        "derived_confidence": derived.get(thesis_id, thesis.confidence.level),
+        # Every calculation method, side by side; none is privileged.
+        "derived": band_of(all_derived, thesis_id, thesis.confidence.level),
+        "methods": METHOD_INFO,
+        "method_sensitive": method_sensitive_arguments(store, atms, all_derived),
         "average_argument_strength": sum(arg_confidences) / len(arg_confidences) if arg_confidences else 0,
         "claims_supported": f"{claims_with_support}/{len(claims_in_subgraph)}",
         "active_defeaters": active_defeaters,
@@ -560,21 +572,21 @@ def compute_summary(store, thesis_id=None) -> dict:
             f"**{conj['n_premises']} all-required premises**. Their **product "
             f"(premises only, before objections) = {conj['product']:.0%}** — gated by the "
             f"two weakest links: {weak} — not the average of {conj['average']:.0%}. "
-            f"(See the advisory derived estimate below for the figure after objections.)"
+            f"(See the derived estimates below for the figures after objections.)"
         )
         md.append("")
 
     gap = assessment.get("confidence_gap")
     if gap and gap.get("binding_objections"):
         objs = "; ".join(
-            f"{o['label']} ({o['rel']}, {o['strength']:.0%})"
+            f"{o['label']} ({o['rel']}, {_band_str(o['strength'])})"
             for o in gap["binding_objections"]
         )
         md.append("## ⚠ Confidence Gap")
         md.append("")
         md.append(
-            f"The advisory derived estimate (**{gap['derived']:.0%}**) is well below the "
-            f"stored confidence of record (**{gap['stored']:.0%}**), because "
+            f"Every calculation method gives less than the stored confidence of record "
+            f"(**{gap['stored']:.0%}**; methods give {_band_str(gap['derived'])}), because "
             f"**{len(gap['binding_objections'])} standing objection(s)** bind on the thesis: "
             f"{objs}. The headline number does not reflect these unless it is lowered to match."
         )
@@ -583,11 +595,24 @@ def compute_summary(store, thesis_id=None) -> dict:
     md.append("## Confidence Assessment")
     md.append("")
     md.append(f"- **Thesis confidence (of record):** {assessment['thesis_confidence']:.0%}")
+    band = assessment["derived"]
     md.append(
-        f"- **Derived estimate (advisory, experimental):** "
-        f"{assessment['derived_confidence']:.0%} — propagated bottom-up "
-        f"(support × objections); a diagnostic, not authoritative"
+        f"- **Derived estimates (advisory), by calculation method:** {_band_str(band)} — "
+        f"propagated bottom-up (support × objections); each method is a different, "
+        f"defensible way to combine premises, and none is authoritative"
     )
+    for m, v in band["methods"].items():
+        md.append(f"  - {m.replace('_', ' ')}: **{v:.0%}** — {METHOD_INFO[m]}")
+    if band["spread"] >= 0.25:
+        md.append(
+            f"  - ⚠ The methods disagree by {band['spread']*100:.0f} points: this figure depends "
+            f"more on how premises are combined than on the evidence."
+        )
+    sens = assessment.get("method_sensitive") or []
+    if sens:
+        md.append("  - Arguments where saying how the premises combine would narrow the range: " + "; ".join(
+            f"“{s['label'][:60]}” ({s['premises']} premises, {s['pattern'].replace('_', ' ')}, "
+            f"{min(s['methods'].values()):.0%}–{max(s['methods'].values()):.0%})" for s in sens[:3]))
     md.append(f"- **Average argument strength:** {assessment['average_argument_strength']:.0%}")
     md.append(f"- **Claims with support:** {assessment['claims_supported']}")
     md.append(f"- **Active defeaters:** {assessment['active_defeaters']}")

@@ -1,3 +1,4 @@
+import DerivedMethods, { bandMoved, bandText, METHOD_LABELS } from "./DerivedMethods.jsx";
 import { useState, useEffect } from "react";
 import * as api from "../api.js";
 
@@ -495,7 +496,8 @@ function SupportModeSection({ workspace, args, onUpdated }) {
           <div style={{ color: "var(--text-1)", marginBottom: "4px" }}>{a.label || "(unlabeled)"} <span style={{ color: "var(--text-3)" }}>· {a.pattern} · {Math.round((a.confidence?.level ?? a.confidence ?? 0) * 100)}%</span></div>
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <span style={{ color: "var(--text-3)", fontSize: "11px" }}>{a.premises?.length || 0} premises, combined</span>
-            <select value={a.support_mode || "independent"} onChange={(e) => change(a.id, e.target.value)} style={{ ...inputStyle(), width: "auto", padding: "3px 6px" }}>
+            <select value={a.support_mode_chosen === false ? "pattern" : (a.support_mode || "pattern")} onChange={(e) => change(a.id, e.target.value)} style={{ ...inputStyle(), width: "auto", padding: "3px 6px" }}>
+              <option value="pattern">{a.support_mode_chosen === false ? `${a.support_mode} (from ${a.pattern})` : "from pattern"}</option>
               {SUPPORT_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
@@ -708,27 +710,25 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
           style={{ width: "100%", marginTop: "4px", accentColor: "var(--accent)" }}
         />
         {node.derived != null && (
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "4px", gap: "6px" }}>
-            <span style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>Derived (propagated)</span>
-            <span style={{ marginLeft: "auto", fontSize: "13px", color: Math.abs(node.derived - node.confidence) >= 0.05 ? "var(--yellow)" : "var(--text-2)" }}>
-              {(node.derived * 100).toFixed(0)}%
-            </span>
-            {node.type === "claim" && Math.abs(node.derived - node.confidence) >= 0.05 && (
-              <button
-                onClick={async () => {
-                  await api.setConfidence(workspace, { claim_id: node.id, confidence: Math.round(node.derived * 100) / 100, note: `adopted derived confidence (was ${(node.confidence * 100).toFixed(0)}%)` });
-                  onUpdated();
-                }}
-                style={btn({ background: "color-mix(in srgb, var(--yellow) 13%, transparent)", borderColor: "var(--yellow)", color: "var(--yellow)", padding: "3px 6px" })}
-              >
-                Adopt
-              </button>
-            )}
+          <div style={{ marginTop: "6px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
+              <span style={{ fontSize: "11px", color: "var(--text-3)", letterSpacing: "0.04em", textTransform: "uppercase" }}>Derived, by calculation method</span>
+              <span style={{ fontSize: "13px", color: bandMoved(node.derived, node.confidence) ? "var(--yellow)" : "var(--text-2)" }}>{bandText(node.derived)}</span>
+            </div>
+            <DerivedMethods
+              compact
+              band={node.derived}
+              stored={node.confidence}
+              onAdopt={node.type === "claim" ? async (m, v) => {
+                await api.setConfidence(workspace, { claim_id: node.id, confidence: Math.round(v * 100) / 100, note: `adopted derived confidence, ${METHOD_LABELS[m] || m} (was ${(node.confidence * 100).toFixed(0)}%)` });
+                onUpdated();
+              } : null}
+            />
           </div>
         )}
         {node.type === "claim" && (
           <div style={{ fontSize: "11px", color: "var(--text-4)", marginTop: "2px" }}>
-            Stored value is what was asserted; derived is what the supporting arguments and objections actually warrant. Use "Set confidence" below to change the stored value.
+            Stored value is what was asserted; each derived value is what the supporting arguments and objections warrant under one way of combining premises. None is privileged. Use "Set confidence" below to change the stored value.
           </div>
         )}
       </div>

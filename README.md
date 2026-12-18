@@ -104,6 +104,16 @@ F1–F5 decisions.
   review, or `epist review` from a terminal. Concessions need no review (they
   only weaken the case), and an import never carries a sign-off into a
   non-owner channel.
+- **No calculation method is privileged.** Derived confidence is computed
+  under every method — by pattern, product, weakest link, noisy-OR — and shown,
+  given to agents and published to Braid side by side, with the spread between
+  them reported (a wide spread means the figure depends on how premises are
+  combined, not on the evidence). An argument's support mode follows its
+  inference pattern (independent for induction/statistical, conjunctive
+  otherwise) unless someone chooses one; a choice records who made it and holds
+  under every method. The confidence gap fires only when every method falls
+  below the stored value; `verify-thesis --min-derived` must hold under every
+  method unless `--method` names some.
 - **Who wrote it is a property of the channel.** Every workspace commit carries
   the actor as its git author and an `Actor:` trailer: `owner:web` from the
   browser, `agent:claude-desktop` from the MCP server (set `EPIST_AGENT` to

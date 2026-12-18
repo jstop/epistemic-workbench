@@ -70,7 +70,8 @@ def test_authoring_graph_and_derived(client):
     assert by_id[t]["derived"] is not None
     assert any(e["type"] == "supports" and e["support_mode"] == "conjunctive" for e in g["edges"])
     prop = client.get(f"/api/workspaces/{ws}/analysis/propagation").json()
-    assert t in prop
+    assert set(prop["derived"]) == {"by_pattern", "product", "weakest_link", "noisy_or"}
+    assert all(t in d for d in prop["derived"].values())
 
 
 def test_typed_link_strips_edge_tag_in_display(client):

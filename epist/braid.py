@@ -66,6 +66,9 @@ def build_bundle(store, name: str) -> dict:
     if waiting:
         raise ReviewPending(waiting)
     g = graph_io.export_graph(store)
+    from epist.engine import propagate_all, band_of, METHOD_INFO
+    from epist.model import effective_support_mode
+    all_derived = propagate_all(store)
     claims = [c for c in g["claims"] if (c.get("status") or "") not in DEAD_STATUSES]
     if not claims:
         raise BraidError("this workspace has no live claims to publish")
@@ -94,12 +97,16 @@ def build_bundle(store, name: str) -> dict:
             "id": c["id"], "text": claim_text(c), "modality": _val(c.get("modality")),
             "kind": c.get("node_type") or "claim",
             "confidence": float((c.get("confidence") or {}).get("level", 0.5)),
+            # Derived confidence under every calculation method, none privileged.
+            "derived": (band_of(all_derived, c["id"]) or {}).get("methods"),
             "assumes": [a for a in c.get("assumes") or [] if a in live],
         } for c in claims],
+        "calculation_methods": METHOD_INFO,
         "arguments": [{
             "id": a["id"], "conclusion": a["conclusion"],
             "premises": [p for p in a["premises"] if p in live],
             "pattern": _val(a.get("pattern")), "label": a.get("label") or "",
+            "support_mode": a.get("support_mode"),   # null = not characterised; methods differ on it
             "confidence": float((a.get("confidence") or {}).get("level", 0.5)),
             "objections": [{
                 "type": _val(d.get("type")), "text": d.get("description") or "",

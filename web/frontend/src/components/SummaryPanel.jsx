@@ -1,3 +1,4 @@
+import DerivedMethods, { bandMoved, bandText, METHOD_LABELS } from "./DerivedMethods.jsx";
 import { useState, useEffect } from "react";
 import * as api from "../api.js";
 
@@ -194,13 +195,24 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
   const resolved = [...concededDefeaters, ...answeredDefeaters];
   const pendingReview = summary.pending_review || [];
   const gap = assessment.confidence_gap;
-  const derived = assessment.derived_confidence;
-  const showDerived = derived != null && Math.abs(derived - assessment.thesis_confidence) >= 0.05;
+  const derived = assessment.derived;   // {methods, low, high, spread}: every method, none privileged
+  const showDerived = bandMoved(derived, assessment.thesis_confidence);
+  const sensitive = assessment.method_sensitive || [];
+  const adoptMethod = async (m, v) => {
+    await api.setConfidence(workspace, {
+      claim_id: summary.thesis.id,
+      confidence: Math.round(v * 100) / 100,
+      note: `adopted derived confidence, ${METHOD_LABELS[m] || m} (was ${pct(assessment.thesis_confidence)})`,
+    });
+    fetch(selectedThesis);
+    if (onUpdated) onUpdated();
+  };
   const attentionCount = activeDefeaters.length + unsupported.length + coherenceIssues.length + blindSpots.length;
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const reasons = [
     activeDefeaters.length && plural(activeDefeaters.length, "open objection"),
     unsupported.length && plural(unsupported.length, "unsupported assumption"),
+    derived && derived.spread >= 0.25 && `confidence depends on calculation method (${bandText(derived)})`,
     assessment.evidence_asserted > 0 && `${assessment.evidence_asserted} of ${assessment.evidence_recorded + assessment.evidence_asserted} evidence asserted, not recorded`,
   ].filter(Boolean);
   const nice = (s) => (s || "").replace(/_/g, " ").toLowerCase();
@@ -263,24 +275,17 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           <span style={{ fontSize: "20px", fontWeight: 600, color: verdict.color }}>{verdict.word}</span>
           <span style={{ fontSize: "14px", color: "var(--text-2)" }}>
             confidence {pct(assessment.thesis_confidence)}
-            {showDerived && <> · the argument supports <span style={{ color: "var(--yellow)" }}>{pct(derived)}</span></>}
+            {showDerived && <> · the argument supports <span style={{ color: "var(--yellow)" }}>{bandText(derived)}</span> <span style={quiet}>across calculation methods</span></>}
           </span>
-          {gap && (
-            <button className="btn" style={{ marginLeft: "auto", color: "var(--yellow)", borderColor: "color-mix(in srgb, var(--yellow) 33%, transparent)" }}
-              title={`Set the stored confidence to what the arguments and objections actually warrant (${pct(gap.derived)})`}
-              onClick={async () => {
-                await api.setConfidence(workspace, {
-                  claim_id: gap.claim_id,
-                  confidence: Math.round(gap.derived * 100) / 100,
-                  note: `adopted derived confidence (was ${pct(gap.stored)})`,
-                });
-                fetch(selectedThesis);
-                if (onUpdated) onUpdated();
-              }}>
-              Adopt {pct(gap.derived)}
-            </button>
-          )}
         </div>
+        {gap && (
+          <div style={{ marginTop: "10px", maxWidth: "420px" }}>
+            <div style={{ fontSize: "12.5px", color: "var(--yellow)", marginBottom: "6px" }}>
+              Every calculation method gives less than the stored {pct(gap.stored)}. Adopt one, or keep yours:
+            </div>
+            <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={adoptMethod} />
+          </div>
+        )}
         <div style={{ marginTop: "6px", fontSize: "13px", color: "var(--text-2)", lineHeight: 1.5 }}>
           {reasons.length ? reasons.join(" · ") : "No open objections or unsupported assumptions."}
         </div>
@@ -408,18 +413,34 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
         <Fold title="Confidence details">
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 16px", fontSize: "13px", color: "var(--text-2)", maxWidth: "420px" }}>
             <span>Stored thesis confidence</span><span>{pct(assessment.thesis_confidence)}</span>
-            {derived != null && (<><span>Derived (propagated)</span><span>{pct(derived)}</span></>)}
+            {derived != null && (<><span>Derived, across methods</span><span>{bandText(derived)}</span></>)}
             <span>Average argument strength</span><span>{pct(assessment.average_argument_strength)}</span>
             <span>Claims with support</span><span>{assessment.claims_supported}</span>
             <span>Active defeaters</span><span>{assessment.active_defeaters}</span>
             {assessment.evidence_recorded != null && (<><span>Evidence recorded / asserted</span><span>{assessment.evidence_recorded} / {assessment.evidence_asserted}</span></>)}
           </div>
+          {derived && (
+            <div style={{ marginTop: "12px", maxWidth: "420px" }}>
+              <div style={{ ...quiet, marginBottom: "4px" }}>Derived by each calculation method (hover a method for how it combines premises)</div>
+              <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={adoptMethod} />
+            </div>
+          )}
+          {sensitive.length > 0 && (
+            <div style={{ marginTop: "12px" }}>
+              <div style={{ ...quiet, marginBottom: "4px" }}>Arguments where saying how the premises combine would narrow the range (Inspect → support mode)</div>
+              {sensitive.map((x) => (
+                <div key={x.argument_id} style={{ fontSize: "13px", color: "var(--text-2)", padding: "2px 0" }}>
+                  {x.label || x.argument_id.slice(0, 12)} <span style={quiet}>· {x.premises} premises, {nice(x.pattern)}, {pct(Math.min(...Object.values(x.methods)))}–{pct(Math.max(...Object.values(x.methods)))}</span>
+                </div>
+              ))}
+            </div>
+          )}
           {gap?.binding_objections?.length > 0 && (
             <div style={{ marginTop: "12px" }}>
               <div style={{ ...quiet, marginBottom: "4px" }}>Objections holding the derived value down</div>
               {gap.binding_objections.map((o) => (
                 <div key={o.id} onClick={() => onSelectNode && onSelectNode(o.id)} style={{ fontSize: "13px", color: "var(--text-2)", cursor: "pointer", padding: "2px 0" }}>
-                  {premiseLabel(o.label)} <span style={quiet}>· {o.rel}, {pct(o.strength)}</span>
+                  {premiseLabel(o.label)} <span style={quiet}>· {o.rel}, {bandText(o.strength)}</span>
                 </div>
               ))}
             </div>
@@ -427,7 +448,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           {assessment.conjunction && (
             <div style={{ marginTop: "12px" }}>
               <div style={{ ...quiet, marginBottom: "4px" }}>
-                {assessment.conjunction.n_premises} premises ({assessment.conjunction.support_mode}): average {pct(assessment.conjunction.average)}, product {pct(assessment.conjunction.product)}, derived {pct(assessment.conjunction.derived)}
+                {assessment.conjunction.n_premises} premises ({assessment.conjunction.support_mode}): average {pct(assessment.conjunction.average)}, product {pct(assessment.conjunction.product)}, derived {bandText(assessment.conjunction.derived)}
                 {(assessment.conjunction.weakest_links || []).length > 0 && " · weakest links:"}
               </div>
               {(assessment.conjunction.weakest_links || []).map((w) => (

@@ -72,6 +72,16 @@ def _deserialize_evidence(d):
     )
 
 
+def _stored_support_mode(d):
+    """An explicit choice, or None to follow the pattern. Records from before
+    choices were attributed stored "independent" as the old default on every
+    argument nobody had touched; read that as no choice."""
+    mode = d.get("support_mode")
+    if mode == "independent" and "support_mode_set_by" not in d:
+        return None
+    return mode or None
+
+
 def _deserialize_argument(d):
     defeaters = []
     for df in d.get("defeaters", []):
@@ -90,7 +100,8 @@ def _deserialize_argument(d):
         label=d.get("label", ""),
         confidence=Confidence(**d["confidence"]) if isinstance(d["confidence"], dict) else Confidence(d["confidence"]),
         defeaters=defeaters,
-        support_mode=d.get("support_mode", "independent"),
+        support_mode=_stored_support_mode(d),
+        support_mode_set_by=d.get("support_mode_set_by"),
         identity=Identity(**d.get("identity", {})) if isinstance(d.get("identity"), dict) else Identity(),
         notes=d.get("notes", ""),
         created_at=d.get("created_at", 0),

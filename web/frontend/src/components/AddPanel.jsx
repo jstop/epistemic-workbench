@@ -8,7 +8,7 @@ const PATTERNS = [
   "analogy", "testimony", "causal", "statistical",
 ];
 const NODE_ROLES = ["claim", "thesis", "objection", "concession"];
-const SUPPORT_MODES = ["conjunctive", "disjunctive", "independent"];
+const SUPPORT_MODES = ["pattern", "conjunctive", "disjunctive", "independent"];
 const RELATIONS = ["supports", "refutes", "rebuts", "concedes", "grounds", "narrows", "supersedes"];
 const ROLE_SYMBOLS = { claim: "●", thesis: "◉", objection: "◆", concession: "◇", evidence: "■" };
 const ROLE_COLORS = { claim: "var(--blue)", thesis: "var(--accent)", objection: "var(--red)", concession: "var(--orange)", evidence: "var(--green)" };
@@ -106,7 +106,7 @@ export default function AddPanel({ workspace, graphNodes, onAdded }) {
   const [importMode, setImportMode] = useState("merge");
   const [ioMsg, setIoMsg] = useState(null);
 
-  const [argSupportMode, setArgSupportMode] = useState("conjunctive");
+  const [argSupportMode, setArgSupportMode] = useState("pattern");
 
   // Claim form
   const [subject, setSubject] = useState("");

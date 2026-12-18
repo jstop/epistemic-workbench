@@ -27,10 +27,15 @@ from epist.engine import (
     compute_atms, ATMSStatus, check_coherence, find_blind_spots,
     surface_assumptions, stress_test, bayesian_update, compute_calibration,
     propagate_confidence,
+    propagate_all,
+    band_of,
+    METHODS,
+    METHOD_INFO,
 )
 from epist import graph_io, provenance, ingest, library_client, braid, paths, review
 from epist.provenance import provenance_kind
 from epist.engine import display_text
+from epist.model import effective_support_mode
 from epist.actor import declare_channel
 # The browser is the owner's own channel into the workspaces; unlike an AI
 # surface, what is written here is the owner acting (through the web UI).
@@ -270,7 +275,7 @@ class AuthoredArgumentRequest(BaseModel):
     pattern: str = "modus_ponens"
     label: str = ""
     confidence: float = 0.7
-    support_mode: str = "conjunctive"
+    support_mode: Optional[str] = None  # None/"pattern" = follow the pattern
 
 class LinkRequest(BaseModel):
     from_id: str
@@ -568,7 +573,7 @@ def arguments_for_node(name: str, eo_id: str, s: Store = Depends(get_store)):
                      "status": d.status.value, "response": d.response}
                     for i, d in enumerate(a.defeaters)
                 ],
-                "support_mode": getattr(a, "support_mode", "independent"),
+                "support_mode": effective_support_mode(a), "support_mode_chosen": bool(a.support_mode),
             })
     return results
 
@@ -652,9 +657,10 @@ def update_defeater(name: str, eo_id: str, idx: int, body: DefeaterUpdate, s: St
 def get_graph(name: str, s: Store = Depends(get_store)):
     atms = compute_atms(s)
     try:
-        derived = propagate_confidence(s, atms)
+        all_derived = propagate_all(s, atms)
     except Exception:
-        derived = {}
+        all_derived = {}
+    derived = {oid: band_of(all_derived, oid) for oid in list(s.claims) + list(s.evidence)} if all_derived else {}
     nodes = []
     edges = []
 
@@ -704,7 +710,7 @@ def get_graph(name: str, s: Store = Depends(get_store)):
                     "label": a.label,
                     "pattern": a.pattern.value,
                     "confidence": a.confidence.level,
-                    "support_mode": getattr(a, "support_mode", "independent"),
+                    "support_mode": effective_support_mode(a), "support_mode_chosen": bool(a.support_mode),
                 })
         # Attach full per-defeater records to the conclusion node
         for i, d in enumerate(a.defeaters):
@@ -1318,9 +1324,8 @@ def set_support_mode_route(name: str, body: SupportModeRequest, s: Store = Depen
     except ValueError as e:
         raise HTTPException(400, str(e))
     _git_commit_manual(s, f"Set support_mode={body.mode} on {body.argument_id[:12]}")
-    derived = propagate_confidence(s)
     return {"ok": True, "argument_id": a.id, "mode": body.mode,
-            "conclusion_derived": derived.get(a.conclusion)}
+            "conclusion_derived": band_of(propagate_all(s), a.conclusion)}
 
 
 @app.post("/api/workspaces/{name}/supersede")
@@ -1382,8 +1387,10 @@ def publish_to_braid_route(name: str, s: Store = Depends(get_store)):
 
 @app.get("/api/workspaces/{name}/analysis/propagation")
 def propagation_route(name: str, s: Store = Depends(get_store)):
-    """F3 — derived (propagated) confidence for every object. Never persisted."""
-    return propagate_confidence(s)
+    """F3 — derived (propagated) confidence for every object, under every
+    calculation method: {methods: {name: description}, derived: {method: {id: value}}}.
+    Never persisted."""
+    return {"methods": METHOD_INFO, "derived": propagate_all(s)}
 
 
 # ── F2: provenance ───────────────────────────────────────────────────

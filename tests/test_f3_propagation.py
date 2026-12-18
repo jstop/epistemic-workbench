@@ -205,7 +205,7 @@ def test_confidence_gap_report_names_binding_objections(tmp_path):
     import_graph(s, json.loads(fixture.read_text()), mode="replace")
     rep = confidence_gap_report(s, "I_claim")
     assert rep is not None
-    assert rep["stored"] - rep["derived"] >= 0.15
+    assert rep["stored"] - rep["derived"]["high"] >= 0.15   # every method falls short
     assert len(rep["binding_objections"]) == 2  # O_network, O_conjunction
     assert {o["id"] for o in rep["binding_objections"]} == {"O_network", "O_conjunction"}
 

@@ -69,14 +69,17 @@ def add_claim(store, text, node_type="claim", status=None, confidence=0.7,
 
 
 def add_argument(store, conclusion_id, premise_ids, pattern="modus_ponens",
-                 label="", confidence=0.7, support_mode="conjunctive"):
+                 label="", confidence=0.7, support_mode=None):
     """Create an argument linking premise ids to a conclusion id. Returns the Argument.
 
-    Defaults to support_mode='conjunctive' for multi-premise arguments (the
-    honest default — F3 wires the propagation that makes this matter); a single
-    premise behaves identically under any mode.
+    support_mode None (or "pattern") follows the pattern (model.effective_support_mode:
+    conjunctive unless the pattern accumulates instances); a value is an explicit
+    choice, recorded with the channel that made it. A single premise behaves
+    identically under any mode.
     """
-    if support_mode not in SUPPORT_MODES:
+    if support_mode in ("", "pattern"):
+        support_mode = None
+    if support_mode is not None and support_mode not in SUPPORT_MODES:
         raise ValueError(f"support_mode must be one of {sorted(SUPPORT_MODES)}, got {support_mode!r}")
     conc = store.get(conclusion_id)
     if not conc:
@@ -96,6 +99,7 @@ def add_argument(store, conclusion_id, premise_ids, pattern="modus_ponens",
         label=label,
         confidence=Confidence(confidence),
         support_mode=support_mode,
+        support_mode_set_by=_chooser(support_mode),
     )
     store.add_argument(a)
     return a
@@ -177,14 +181,25 @@ def revise_thesis(store, old_thesis_id, new_thesis_text, generate_fn, reason="")
             "edge_id": result["edge_id"]}
 
 
+def _chooser(mode):
+    if mode is None:
+        return None
+    from epist.actor import resolve_actor
+    return resolve_actor()
+
+
 def set_support_mode(store, argument_id, mode):
-    """Set how an argument combines its premises (drives F3 propagation)."""
-    if mode not in SUPPORT_MODES:
+    """Set how an argument combines its premises (drives F3 propagation).
+    "pattern" (or None) clears the choice so the mode follows the pattern again."""
+    if mode in (None, "", "pattern"):
+        mode = None
+    elif mode not in SUPPORT_MODES:
         raise ValueError(f"support_mode must be one of {sorted(SUPPORT_MODES)}, got {mode!r}")
     arg = store.get(argument_id)
     if not arg or not hasattr(arg, "support_mode"):
         raise ValueError(f"argument not found: {argument_id}")
     arg.support_mode = mode
+    arg.support_mode_set_by = _chooser(mode)
     store.save()
     return arg
 
@@ -226,7 +241,6 @@ def _apply_edge_side_effects(store, src, dst, rel):
             pattern=InferencePattern.INDUCTION if rel == "grounds" else InferencePattern.MODUS_PONENS,
             label=f"{rel}: {_short(src)}",
             confidence=Confidence(_conf_of(src)),
-            support_mode="independent",
         ))
     elif rel in ("refutes", "rebuts", "concedes"):
         status = DefeaterStatus.CONCEDED if rel == "concedes" else DefeaterStatus.ACTIVE
