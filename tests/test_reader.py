@@ -192,10 +192,16 @@ def test_assigned_session_challenge_and_retention(bundle, monkeypatch):
     now += 7 * 86400 - 1
     assert client.post(submit, json=delayed).status_code == 400
     now += 1
+    # Eligibility alone does not record when the participant opened the
+    # questions. A direct submit must not bypass the follow-up timer.
+    assert client.post(submit, json=delayed).status_code == 400
     demo = TestClient(reader.reader_app(*bundle))
     assert demo.post(READ + "/resume", json=code).status_code == 400
     assert demo.post(submit, json=delayed).status_code == 400
     assert len(list(study.report(db, guide))) == 1  # Wrong channel cannot record a return.
     retest = public(client.post(READ + "/resume", json=code))
     assert retest["questions"][0]["id"] == "two" and "reading" not in retest
+    now += 15
     assert public(client.post(submit, json=delayed))["phase"] == "complete"
+    _, followup = study.report(db, guide)
+    assert followup["elapsed_ms"] == 15_000

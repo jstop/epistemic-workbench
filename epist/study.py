@@ -146,6 +146,8 @@ def submit(db, edition, token, phase, questions, answers, effort, challenge, *, 
         events, previous = _history(conn, edition, actor, kind)
         if phase not in ("immediate", "retention") or phase != _state(events, now)["phase"]:
             raise ValueError("This assessment is not open")
+        if phase == "retention" and "return" not in events:
+            raise ValueError("Resume the session to open the follow-up questions first")
         _validate(questions, answers, effort, challenge)
         data = dict(answers=answers, effort=effort, challenge=challenge)
         _append(conn, actor, edition, phase, now, data, previous)
