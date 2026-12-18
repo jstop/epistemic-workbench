@@ -198,6 +198,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
   const derived = assessment.derived;   // {methods, low, high, spread}: every method, none privileged
   const showDerived = bandMoved(derived, assessment.thesis_confidence);
   const sensitive = assessment.method_sensitive || [];
+  const cut = assessment.support_cut;   // every argument rests on a defeated premise
   const adoptMethod = async (m, v) => {
     await api.setConfidence(workspace, {
       claim_id: summary.thesis.id,
@@ -274,11 +275,49 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
         <div style={{ display: "flex", alignItems: "baseline", gap: "12px", flexWrap: "wrap" }}>
           <span style={{ fontSize: "20px", fontWeight: 600, color: verdict.color }}>{verdict.word}</span>
           <span style={{ fontSize: "14px", color: "var(--text-2)" }}>
-            confidence {pct(assessment.thesis_confidence)}
-            {showDerived && <> · the argument supports <span style={{ color: "var(--yellow)" }}>{bandText(derived)}</span> <span style={quiet}>across calculation methods</span></>}
+            <span title="The figure of record: set when the thesis was generated, or last set by hand. It is not a calculation.">
+              stored confidence {pct(assessment.thesis_confidence)}
+            </span>
+            {cut
+              ? <> · the argument supports <span style={{ color: "var(--red)" }}>0%</span> <span style={quiet}>under every method: its support is cut off</span></>
+              : showDerived && <> · the argument supports <span style={{ color: "var(--yellow)" }}>{bandText(derived)}</span> <span style={quiet}>across calculation methods</span></>}
           </span>
         </div>
-        {gap && (
+        {cut && (
+          <div style={{ marginTop: "10px" }}>
+            <div style={{ fontSize: "12.5px", color: "var(--text-2)", lineHeight: 1.5, marginBottom: "8px", maxWidth: "640px" }}>
+              Every argument for the thesis rests on a premise that is itself defeated, so there is nothing for the calculation methods to combine.
+              The way back is through these objections — answer them, concede them, or revise the premise — not by lowering the stored figure.
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {cut.arguments.flatMap((a) => a.defeated_premises).map((p) => (
+                <div key={p.id} style={{ border: "1px solid var(--border)", borderRadius: "8px", padding: "10px 12px" }}>
+                  <div onClick={() => onSelectNode && onSelectNode(p.id)} style={{ cursor: "pointer", fontSize: "13.5px", color: "var(--text)", lineHeight: 1.5 }}>
+                    <span style={{ color: "var(--red)", fontSize: "12px", fontWeight: 500, marginRight: "8px" }}>Defeated premise</span>
+                    {premiseLabel(p.label)}
+                  </div>
+                  {p.objections.length === 0 && <div style={{ ...quiet, marginTop: "4px" }}>defeated by an evaluation or a defeated premise further down — open it to see why</div>}
+                  {p.objections.map((o, i) => (
+                    <div key={i} style={{ display: "flex", gap: "10px", alignItems: "flex-start", marginTop: "6px", paddingLeft: "12px" }}>
+                      <div style={{ flex: 1, minWidth: 0, fontSize: "13px", color: "var(--text-2)", lineHeight: 1.5,
+                                    cursor: o.kind === "edge" ? "pointer" : "default" }}
+                           onClick={() => o.kind === "edge" && onSelectNode && onSelectNode(o.id)}>
+                        <span style={quiet}>{nice(o.type)} objection · </span>{o.label}
+                      </div>
+                      {o.kind === "defeater" && (
+                        <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
+                          <button className="btn" onClick={() => handleRespond(o)} title="Answer it: the objection no longer defeats the argument">Rebut</button>
+                          <button className="btn" onClick={() => handleConcede(o)} title="Accept it as valid: the argument stays defeated, acknowledged">Concede</button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {gap && !cut && (
           <div style={{ marginTop: "10px", maxWidth: "420px" }}>
             <div style={{ fontSize: "12.5px", color: "var(--yellow)", marginBottom: "6px" }}>
               Every calculation method gives less than the stored {pct(gap.stored)}. Adopt one, or keep yours:
@@ -412,7 +451,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
         )}
         <Fold title="Confidence details">
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 16px", fontSize: "13px", color: "var(--text-2)", maxWidth: "420px" }}>
-            <span>Stored thesis confidence</span><span>{pct(assessment.thesis_confidence)}</span>
+            <span title="Set when the thesis was generated, or last set by hand; not a calculation">Stored thesis confidence</span><span>{pct(assessment.thesis_confidence)}</span>
             {derived != null && (<><span>Derived, across methods</span><span>{bandText(derived)}</span></>)}
             <span>Average argument strength</span><span>{pct(assessment.average_argument_strength)}</span>
             <span>Claims with support</span><span>{assessment.claims_supported}</span>
@@ -422,7 +461,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           {derived && (
             <div style={{ marginTop: "12px", maxWidth: "420px" }}>
               <div style={{ ...quiet, marginBottom: "4px" }}>Derived by each calculation method (hover a method for how it combines premises)</div>
-              <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={adoptMethod} />
+              <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={cut ? null : adoptMethod} />
             </div>
           )}
           {sensitive.length > 0 && (

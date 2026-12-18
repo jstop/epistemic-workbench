@@ -499,6 +499,68 @@ def method_sensitive_arguments(store, atms=None, all_derived=None, limit=5, min_
     return out[:limit]
 
 
+def _node_label(obj, fallback=""):
+    if obj is None:
+        return fallback
+    notes = (getattr(obj, "notes", "") or "").strip()
+    if notes:
+        return notes
+    if hasattr(obj, "subject"):
+        return f"{obj.subject} {obj.predicate} {obj.object}".replace("-", " ").strip()
+    return getattr(obj, "title", "") or getattr(obj, "label", "") or fallback
+
+
+def standing_objections(store, claim_id, atms=None) -> list[dict]:
+    """Every objection currently binding on a claim, from both channels: open or
+    conceded defeaters on the arguments that conclude it, and standing
+    refutes/rebuts edges from objection nodes."""
+    if atms is None:
+        atms = compute_atms(store)
+    out = []
+    for aid, a in store.arguments.items():
+        if a.conclusion != claim_id:
+            continue
+        for i, d in enumerate(a.defeaters):
+            if d.status not in (DefeaterStatus.ACTIVE, DefeaterStatus.CONCEDED):
+                continue
+            if (d.description or "").startswith(EDGE_DEFEATER_PREFIX):
+                continue  # the edge below is the same objection
+            out.append({"kind": "defeater", "argument_id": aid, "index": i,
+                        "type": d.type.value, "status": d.status.value,
+                        "label": display_text(d.description)})
+    for e in getattr(store, "edges", {}).values():
+        if e.to == claim_id and e.rel in OBJECTION_RELS and _objection_stands(store, atms, e.from_id):
+            out.append({"kind": "edge", "id": e.from_id, "type": e.rel, "status": "active",
+                        "label": _node_label(store.get(e.from_id), e.from_id)})
+    return out
+
+
+def support_cut_report(store, claim_id, atms=None):
+    """When every argument for a claim rests on an ATMS-defeated premise, its
+    support is cut before any calculation method runs, so every method gives 0
+    for the same structural reason. Returns which premises are defeated and the
+    objections that defeat them, or None when some argument still stands."""
+    if atms is None:
+        atms = compute_atms(store)
+    args = [a for a in store.arguments.values() if a.conclusion == claim_id]
+    if not args:
+        return None
+    report = []
+    for a in args:
+        dead = [p for p in a.premises if atms.get(p) == ATMSStatus.DEFEATED]
+        if not dead:
+            return None
+        report.append({
+            "argument_id": a.id, "label": a.label,
+            "defeated_premises": [{
+                "id": p, "label": _node_label(store.get(p), p),
+                "objections": standing_objections(store, p, atms),
+            } for p in dead],
+        })
+    return {"claim_id": claim_id, "arguments": report,
+            "own_objections": standing_objections(store, claim_id, atms)}
+
+
 def conjunction_report(store, claim_id, atms=None):
     """Explain a claim's derived confidence vs its averaged display value.
 
@@ -573,15 +635,18 @@ def confidence_gap_report(store, claim_id, atms=None, threshold=0.15):
         return None
 
     binding = []
-    for e in getattr(store, "edges", {}).values():
-        if e.to == claim_id and e.rel in OBJECTION_RELS and _objection_stands(store, atms, e.from_id):
-            src = store.get(e.from_id)
-            label = ((getattr(src, "notes", "") or
-                      f"{getattr(src, 'subject', '')} {getattr(src, 'predicate', '')} "
-                      f"{getattr(src, 'object', '')}").strip() if src else e.from_id)
-            sb = band_of(all_derived, e.from_id, 0.0)
-            binding.append({"id": e.from_id, "rel": e.rel, "label": label[:80],
+    for o in standing_objections(store, claim_id, atms):
+        if o["kind"] == "edge":
+            sb = band_of(all_derived, o["id"], 0.0)
+            binding.append({"id": o["id"], "rel": o["type"], "label": o["label"][:80],
                             "strength": sb, "strength_high": sb["high"]})
+        else:
+            # An objection attached to an argument has no node of its own; the
+            # engine weighs it at DEFAULT_OBJECTION_STRENGTH under every method.
+            s = DEFAULT_OBJECTION_STRENGTH
+            sb = {"methods": {m: s for m in METHODS}, "low": s, "high": s, "spread": 0.0}
+            binding.append({"id": o["argument_id"], "rel": o["type"], "label": o["label"][:80],
+                            "strength": sb, "strength_high": s})
     binding.sort(key=lambda b: b["strength_high"], reverse=True)
     return {
         "claim_id": claim_id,

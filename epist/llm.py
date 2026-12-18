@@ -447,7 +447,7 @@ def compute_summary(store, thesis_id=None) -> dict:
 
     from epist.provenance import provenance_counts
     from epist.engine import (propagate_all, band_of, conjunction_report, confidence_gap_report,
-                              method_sensitive_arguments, METHOD_INFO)
+                              method_sensitive_arguments, support_cut_report, METHOD_INFO)
     prov_counts = provenance_counts(store)
     all_derived = propagate_all(store, atms)
     conj_note = conjunction_report(store, thesis_id, atms)
@@ -458,6 +458,9 @@ def compute_summary(store, thesis_id=None) -> dict:
         "derived": band_of(all_derived, thesis_id, thesis.confidence.level),
         "methods": METHOD_INFO,
         "method_sensitive": method_sensitive_arguments(store, atms, all_derived),
+        # Set when every argument for the thesis rests on a defeated premise: then
+        # every method gives 0 for that structural reason, not a calculation one.
+        "support_cut": support_cut_report(store, thesis_id, atms),
         "average_argument_strength": sum(arg_confidences) / len(arg_confidences) if arg_confidences else 0,
         "claims_supported": f"{claims_with_support}/{len(claims_in_subgraph)}",
         "active_defeaters": active_defeaters,
@@ -576,8 +579,27 @@ def compute_summary(store, thesis_id=None) -> dict:
         )
         md.append("")
 
+    cut = assessment.get("support_cut")
+    if cut:
+        md.append("## ⚠ Support Cut Off")
+        md.append("")
+        md.append(
+            "Every argument for the thesis rests on a premise that is itself defeated, so "
+            "the support is cut before premises are combined: every calculation method gives "
+            "0% for this reason, not because of how premises are combined. Address these "
+            "objections (answer, concede, or revise the premise):"
+        )
+        for a in cut["arguments"]:
+            for p in a["defeated_premises"]:
+                md.append(f"- Premise defeated: {p['label']}")
+                for o in p["objections"]:
+                    md.append(f"  - {o['type']} objection: {o['label']}")
+        for o in cut["own_objections"]:
+            md.append(f"- Open against the thesis's own argument ({o['type']}): {o['label']}")
+        md.append("")
+
     gap = assessment.get("confidence_gap")
-    if gap and gap.get("binding_objections"):
+    if gap and gap.get("binding_objections") and not cut:
         objs = "; ".join(
             f"{o['label']} ({o['rel']}, {_band_str(o['strength'])})"
             for o in gap["binding_objections"]
@@ -594,7 +616,8 @@ def compute_summary(store, thesis_id=None) -> dict:
 
     md.append("## Confidence Assessment")
     md.append("")
-    md.append(f"- **Thesis confidence (of record):** {assessment['thesis_confidence']:.0%}")
+    md.append(f"- **Thesis confidence (of record):** {assessment['thesis_confidence']:.0%} — the stored "
+              f"figure, set when the thesis was generated or last set by hand; not a calculation")
     band = assessment["derived"]
     md.append(
         f"- **Derived estimates (advisory), by calculation method:** {_band_str(band)} — "

@@ -119,3 +119,53 @@ def test_verify_thesis_threshold_per_method(tmp_path, monkeypatch):
     assert run("--min-derived", "0.45", "--method", "weakest_link").exit_code == 0
     assert run("--min-derived", "0.45", "--method", "noisy_or", "--method", "product").exit_code == 3
     assert run("--min-derived", "0.45", "--method", "average").exit_code == 5
+
+
+def _cut_off(tmp_path):
+    """global-recourse-alliance's shape: the thesis's only argument rests on a
+    premise whose own argument carries an open objection."""
+    from epist.model import Defeater, DefeaterType
+    s = Store(tmp_path / "cut")
+    t = add_claim(s, "the thesis", node_type="thesis", confidence=0.62)
+    good = add_claim(s, "a sound premise", confidence=0.8)
+    weak = add_claim(s, "a contested premise", confidence=0.6)
+    e = add_claim(s, "its support", confidence=0.7)
+    a_weak = add_argument(s, weak.id, [e.id], pattern="abduction")
+    a_weak.defeaters.append(Defeater(type=DefeaterType.UNDERMINING, description="the evidence is anecdotal"))
+    a_t = add_argument(s, t.id, [good.id, weak.id])
+    a_t.defeaters.append(Defeater(type=DefeaterType.REBUTTING, description="a federation would do"))
+    s.save()
+    return s, t, weak, a_weak, a_t
+
+
+def test_support_cut_explains_an_all_zero_result(tmp_path):
+    from epist.engine import support_cut_report
+    from epist.llm import compute_summary
+    s, t, weak, a_weak, a_t = _cut_off(tmp_path)
+    band = band_of(propagate_all(s), t.id)
+    assert band["high"] == 0.0                                  # every method: 0
+    cut = support_cut_report(s, t.id)
+    prem = cut["arguments"][0]["defeated_premises"]
+    assert [p["id"] for p in prem] == [weak.id]
+    assert prem[0]["objections"][0]["label"] == "the evidence is anecdotal"
+    assert prem[0]["objections"][0]["argument_id"] == a_weak.id and prem[0]["objections"][0]["index"] == 0
+    assert cut["own_objections"][0]["label"] == "a federation would do"
+    r = compute_summary(s, t.id)
+    assert r["confidence_assessment"]["support_cut"]["claim_id"] == t.id
+    assert "Support Cut Off" in r["markdown"] and "not a calculation" in r["markdown"]
+
+
+def test_no_support_cut_while_an_argument_stands(tmp_path):
+    from epist.engine import support_cut_report
+    s, t, a = _two_premise(tmp_path)
+    assert support_cut_report(s, t.id) is None
+
+
+def test_gap_names_objections_attached_to_arguments(tmp_path):
+    from epist.model import Defeater, DefeaterType
+    s, t, a = _two_premise(tmp_path, mode="disjunctive")        # 0.8 under every method
+    a.defeaters.append(Defeater(type=DefeaterType.REBUTTING, description="an open objection"))
+    s.save()
+    rep = confidence_gap_report(s, t.id)
+    assert rep is not None
+    assert [o["label"] for o in rep["binding_objections"]] == ["an open objection"]
