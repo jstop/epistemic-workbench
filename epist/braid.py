@@ -56,6 +56,15 @@ class ReviewPending(BraidError):
         super().__init__(f"{len(items)} answer(s) to objections await the owner's review before publishing")
 
 
+def _source_of(store, cid):
+    from epist.confidence_source import describe
+    obj = store.claims.get(cid)
+    if obj is None:
+        return None
+    d = describe(store, obj)
+    return {**(d["source"] or {}), "label": d["label"]}
+
+
 def build_bundle(store, name: str) -> dict:
     """Reduce a workspace to a braid-thesis/1 bundle. Read-only.
 
@@ -97,8 +106,10 @@ def build_bundle(store, name: str) -> dict:
             "id": c["id"], "text": claim_text(c), "modality": _val(c.get("modality")),
             "kind": c.get("node_type") or "claim",
             "confidence": float((c.get("confidence") or {}).get("level", 0.5)),
-            # Derived confidence under every calculation method, none privileged.
+            # Derived confidence under every calculation method, none privileged,
+            # plus the stored estimate (row "estimate") and where it came from.
             "derived": (band_of(all_derived, c["id"]) or {}).get("methods"),
+            "confidence_source": _source_of(store, c["id"]),
             "assumes": [a for a in c.get("assumes") or [] if a in live],
         } for c in claims],
         "calculation_methods": METHOD_INFO,

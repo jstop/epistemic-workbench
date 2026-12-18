@@ -64,7 +64,8 @@ def test_every_method_computed(tmp_path):
 def test_an_explicit_choice_holds_under_every_method(tmp_path):
     s, t, a = _two_premise(tmp_path, mode="disjunctive")
     band = band_of(propagate_all(s), t.id)
-    assert band["spread"] == pytest.approx(0.0) and band["low"] == pytest.approx(0.8)
+    assert band["computed"]["spread"] == pytest.approx(0.0) and band["computed"]["low"] == pytest.approx(0.8)
+    assert band["methods"]["estimate"] == pytest.approx(0.9)      # the estimate is reported, not judged
     assert method_sensitive_arguments(s) == []
 
 
@@ -85,7 +86,7 @@ def test_gap_only_when_every_method_falls_short(tmp_path):
     assert confidence_gap_report(s, t.id) is None
     s2, t2, a2 = _two_premise(tmp_path, mode="conjunctive", name="ws2")   # every method ≤ 0.5
     rep = confidence_gap_report(s2, t2.id)
-    assert rep is not None and rep["derived"]["high"] == pytest.approx(0.5)
+    assert rep is not None and rep["derived"]["computed"]["high"] == pytest.approx(0.5)
 
 
 def test_summary_carries_every_method(tmp_path):
@@ -143,7 +144,8 @@ def test_support_cut_explains_an_all_zero_result(tmp_path):
     from epist.llm import compute_summary
     s, t, weak, a_weak, a_t = _cut_off(tmp_path)
     band = band_of(propagate_all(s), t.id)
-    assert band["high"] == 0.0                                  # every method: 0
+    assert band["computed"]["high"] == 0.0                      # every calculation: 0
+    assert band["methods"]["estimate"] == pytest.approx(0.62)   # the estimate stands beside them
     cut = support_cut_report(s, t.id)
     prem = cut["arguments"][0]["defeated_premises"]
     assert [p["id"] for p in prem] == [weak.id]

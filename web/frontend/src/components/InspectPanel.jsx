@@ -719,8 +719,9 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
               compact
               band={node.derived}
               stored={node.confidence}
+              estimate={node.confidence_source}
               onAdopt={node.type === "claim" ? async (m, v) => {
-                await api.setConfidence(workspace, { claim_id: node.id, confidence: Math.round(v * 100) / 100, note: `adopted derived confidence, ${METHOD_LABELS[m] || m} (was ${(node.confidence * 100).toFixed(0)}%)` });
+                await api.setConfidence(workspace, { claim_id: node.id, confidence: Math.round(v * 100) / 100, method: m, note: `adopted derived confidence, ${METHOD_LABELS[m] || m} (was ${(node.confidence * 100).toFixed(0)}%)` });
                 onUpdated();
               } : null}
             />
@@ -728,7 +729,7 @@ export default function InspectPanel({ workspace, node, edges, allNodes, onUpdat
         )}
         {node.type === "claim" && (
           <div style={{ fontSize: "11px", color: "var(--text-4)", marginTop: "2px" }}>
-            Stored value is what was asserted; each derived value is what the supporting arguments and objections warrant under one way of combining premises. None is privileged. Use "Set confidence" below to change the stored value.
+            Stored value: {node.confidence_source?.label || "an estimate whose source was not recorded"}. It is an estimate, not a calculation. Each derived value is what the supporting arguments and objections warrant under one way of combining premises; none is privileged. Use "Set confidence" below to change the stored value.
           </div>
         )}
       </div>

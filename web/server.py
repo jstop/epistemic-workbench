@@ -7,6 +7,7 @@ import json as json_mod
 import os
 import re
 import sys
+from epist.confidence_source import sourced as _sourced
 from pathlib import Path
 from typing import Optional
 
@@ -35,6 +36,7 @@ from epist.engine import (
 from epist import graph_io, provenance, ingest, library_client, braid, paths, review
 from epist.provenance import provenance_kind
 from epist.engine import display_text
+from epist.confidence_source import describe as describe_source
 from epist.model import effective_support_mode
 from epist.actor import declare_channel
 # The browser is the owner's own channel into the workspaces; unlike an AI
@@ -249,6 +251,7 @@ class SetConfidenceRequest(BaseModel):
     claim_id: str
     confidence: float
     note: str = ""
+    method: Optional[str] = None   # set when adopting a calculation method's result
 
 class ForkRequest(BaseModel):
     fork_name: str
@@ -428,7 +431,7 @@ def list_claims(name: str, s: Store = Depends(get_store)):
 def create_claim(name: str, body: ClaimCreate, s: Store = Depends(get_store)):
     c = Claim(
         subject=body.subject, predicate=body.predicate, object=body.object,
-        confidence=Confidence(body.confidence),
+        confidence=_sourced(body.confidence, "authored"),
         modality=Modality(body.modality),
         notes=body.notes,
         is_root=body.is_root,
@@ -458,7 +461,7 @@ def update_claim(name: str, eo_id: str, body: ClaimUpdate, s: Store = Depends(ge
     if body.object is not None:
         c.object = body.object
     if body.confidence is not None:
-        c.confidence = Confidence(body.confidence)
+        c.confidence = _sourced(body.confidence, "set")
     if body.modality is not None:
         c.modality = Modality(body.modality)
     if body.notes is not None:
@@ -542,7 +545,7 @@ def create_argument(name: str, body: ArgumentCreate, s: Store = Depends(get_stor
     a = Argument(
         conclusion=conc.id, premises=body.premises,
         pattern=InferencePattern(body.pattern),
-        label=body.label, confidence=Confidence(body.confidence),
+        label=body.label, confidence=_sourced(body.confidence, "authored"),
     )
     s.add_argument(a)
     _git_commit_manual(s, f"Create argument: {a.label or a.id[:12]}"[:80])
@@ -672,6 +675,7 @@ def get_graph(name: str, s: Store = Depends(get_store)):
             "node_type": getattr(c, "node_type", "claim") or "claim",
             "label": label or (c.notes or "")[:60],
             "confidence": c.confidence.level,
+            "confidence_source": describe_source(s, c),
             "derived": derived.get(cid),
             "modality": c.modality.value,
             "atms": atms.get(cid, "unknown"),
@@ -998,7 +1002,7 @@ def add_evidence_to_claim(name: str, body: AddEvidenceRequest, s: Store = Depend
         premises=[e.id],
         pattern=InferencePattern(body.pattern),
         label=f"Evidence: {body.title}",
-        confidence=Confidence(body.reliability),
+        confidence=_sourced(body.reliability, "authored"),
     )
     s.add_argument(a)
     _git_commit_manual(s, f"Add evidence: {body.title}"[:80])
@@ -1048,7 +1052,9 @@ def set_confidence(name: str, body: SetConfidenceRequest, s: Store = Depends(get
         raise HTTPException(404, f"Claim not found: {body.claim_id}")
 
     old_val = target.confidence.level
-    target.confidence = Confidence(body.confidence)
+    from epist.confidence_source import sourced
+    target.confidence = (sourced(body.confidence, "adopted", method=body.method) if body.method
+                         else sourced(body.confidence, "set"))
     if body.note:
         existing = target.notes or ""
         target.notes = (

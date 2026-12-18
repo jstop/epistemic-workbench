@@ -104,6 +104,14 @@ F1–F5 decisions.
   review, or `epist review` from a terminal. Concessions need no review (they
   only weaken the case), and an import never carries a sign-off into a
   non-owner channel.
+- **A stored confidence is an estimate, and says whose.** Every write records
+  its source on the figure: the generating model (with the model id), the
+  agent or owner channel that added or set it, a calculation method it was
+  adopted from, or an import. Figures from before this rule are attributed
+  from the workspace's git history (the commit that created the node, a later
+  "Set confidence"), marked as inferred. The estimate is shown, given to agents
+  and published as a fifth row beside the calculation methods, labelled by its
+  source and never folded into their spread.
 - **No calculation method is privileged.** Derived confidence is computed
   under every method — by pattern, product, weakest link, noisy-OR — and shown,
   given to agents and published to Braid side by side, with the spread between

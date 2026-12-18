@@ -332,8 +332,17 @@ def _noisy_or(xs):
 # the spread between them is itself reported. A method only decides arguments
 # nobody has characterised; an explicit support_mode is a statement about the
 # argument's structure and holds under every method (it narrows the spread).
-METHODS = ("by_pattern", "product", "weakest_link", "noisy_or")
+# Four ways to CALCULATE a figure from the graph, and a fifth row that is not a
+# calculation at all: the stored estimate itself (the generating model's, an
+# agent's, or the owner's: see epist/confidence_source.py). It sits beside the
+# calculations so they can be read against it; it never takes part in judging
+# whether the calculations agree (band["computed"]).
+COMPUTED_METHODS = ("by_pattern", "product", "weakest_link", "noisy_or")
+ESTIMATE = "estimate"
+METHODS = COMPUTED_METHODS + (ESTIMATE,)
 METHOD_INFO = {
+    ESTIMATE: "the stored figure itself: an estimate chosen by the generating model, an agent "
+              "or the owner (its source says which); not calculated from the graph",
     "by_pattern": "each argument combined as its inference pattern implies "
                   "(independent for induction/statistical, all-required otherwise)",
     "product": "every premise required, treated as independent: the product",
@@ -379,6 +388,9 @@ def propagate_confidence(store, atms=None, method="by_pattern"):
     falls back to its stored confidence to break the loop)."""
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}, got {method!r}")
+    if method == ESTIMATE:
+        return {oid: _stored_conf(o) for oid, o in
+                list(store.claims.items()) + list(store.evidence.items())}
     if atms is None:
         atms = compute_atms(store)
 
@@ -464,15 +476,21 @@ def propagate_all(store, atms=None) -> dict:
 
 
 def band_of(all_derived: dict, oid, fallback=None):
-    """One object's results across methods: {methods, low, high, spread}, or
-    None when no method derives a value for it."""
+    """One object's results across methods: {methods, low, high, spread,
+    computed}, or None when no method derives a value for it. low/high/spread
+    cover every row including the estimate; `computed` covers the four
+    calculations only, which is what "the methods disagree" and "every method
+    falls short of the estimate" are judged on."""
     vals = {m: d.get(oid) for m, d in all_derived.items() if d.get(oid) is not None}
     if not vals:
         if fallback is None:
             return None
         vals = {m: fallback for m in all_derived}
     lo, hi = min(vals.values()), max(vals.values())
-    return {"methods": vals, "low": lo, "high": hi, "spread": hi - lo}
+    comp = [v for m, v in vals.items() if m in COMPUTED_METHODS] or list(vals.values())
+    clo, chi = min(comp), max(comp)
+    return {"methods": vals, "low": lo, "high": hi, "spread": hi - lo,
+            "computed": {"low": clo, "high": chi, "spread": chi - clo}}
 
 
 def confidence_band(store, claim_id, atms=None):
@@ -490,7 +508,7 @@ def method_sensitive_arguments(store, atms=None, all_derived=None, limit=5, min_
         if a.support_mode or len(a.premises) < 2:
             continue
         vals = [base.get(p, _stored_conf(store.get(p))) if store.get(p) else 0.0 for p in a.premises]
-        per = {m: _combine_premises(vals, mode_under(a, m), m) for m in METHODS}
+        per = {m: _combine_premises(vals, mode_under(a, m), m) for m in COMPUTED_METHODS}
         spread = max(per.values()) - min(per.values())
         if spread >= min_spread:
             out.append({"argument_id": a.id, "label": a.label, "pattern": a.pattern.value,
@@ -631,7 +649,7 @@ def confidence_gap_report(store, claim_id, atms=None, threshold=0.15):
         return None
     stored = claim.confidence.level
     band = band_of(all_derived, claim_id, stored)
-    if stored - band["high"] < threshold:
+    if stored - band["computed"]["high"] < threshold:
         return None
 
     binding = []
@@ -644,7 +662,8 @@ def confidence_gap_report(store, claim_id, atms=None, threshold=0.15):
             # An objection attached to an argument has no node of its own; the
             # engine weighs it at DEFAULT_OBJECTION_STRENGTH under every method.
             s = DEFAULT_OBJECTION_STRENGTH
-            sb = {"methods": {m: s for m in METHODS}, "low": s, "high": s, "spread": 0.0}
+            sb = {"methods": {m: s for m in COMPUTED_METHODS}, "low": s, "high": s, "spread": 0.0,
+                  "computed": {"low": s, "high": s, "spread": 0.0}}
             binding.append({"id": o["argument_id"], "rel": o["type"], "label": o["label"][:80],
                             "strength": sb, "strength_high": s})
     binding.sort(key=lambda b: b["strength_high"], reverse=True)

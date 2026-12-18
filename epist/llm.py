@@ -4,6 +4,7 @@ Used by both the CLI and the web server.
 """
 import json
 import os
+from epist.confidence_source import sourced as _sourced
 from pathlib import Path
 
 import anthropic
@@ -203,7 +204,7 @@ def generate_full_graph(store, thesis_text: str) -> str:
     t = data["thesis"]
     thesis = store.add_claim(Claim(
         subject=t["subject"], predicate=t["predicate"], object=t["object"],
-        confidence=Confidence(t.get("confidence", 0.7)),
+        confidence=_sourced(t.get("confidence", 0.7), "generated", model=GENERATE_MODEL),
         modality=Modality(t.get("modality", "empirical")),
         notes=thesis_text,
         is_root=True,
@@ -214,7 +215,7 @@ def generate_full_graph(store, thesis_text: str) -> str:
     for i, c in enumerate(data.get("claims", [])):
         claim = store.add_claim(Claim(
             subject=c["subject"], predicate=c["predicate"], object=c["object"],
-            confidence=Confidence(c.get("confidence", 0.7)),
+            confidence=_sourced(c.get("confidence", 0.7), "generated", model=GENERATE_MODEL),
             modality=Modality(c.get("modality", "empirical")),
             notes=c.get("notes", ""),
         ))
@@ -247,7 +248,7 @@ def generate_full_graph(store, thesis_text: str) -> str:
             conclusion=conc_id, premises=premise_ids,
             pattern=InferencePattern(a.get("pattern", "abduction")),
             label=a.get("label", ""),
-            confidence=Confidence(a.get("confidence", 0.7)),
+            confidence=_sourced(a.get("confidence", 0.7), "generated", model=GENERATE_MODEL),
         ))
         created_ids[f"argument_{i}"] = arg.id
 
@@ -258,7 +259,7 @@ def generate_full_graph(store, thesis_text: str) -> str:
             subject=a.get("subject", "assumption"),
             predicate=a.get("predicate", "is-assumed"),
             object=a.get("object", "true"),
-            confidence=Confidence(0.5),
+            confidence=_sourced(0.5, "generated", model=GENERATE_MODEL),
             modality=Modality("empirical"),
             notes=a.get("notes", ""),
         ))
@@ -316,11 +317,13 @@ def count_subgraph(store, thesis_id: str) -> dict:
 # ── Summary ──────────────────────────────────────────────────────────
 
 def _band_str(band) -> str:
+    """The range the CALCULATIONS give (the estimate row is reported apart)."""
     if not band:
         return "n/a"
-    if band["spread"] < 0.005:
-        return f"{band['low']:.0%}"
-    return f"{band['low']:.0%}–{band['high']:.0%}"
+    b = band.get("computed", band)
+    if b["spread"] < 0.005:
+        return f"{b['low']:.0%}"
+    return f"{b['low']:.0%}–{b['high']:.0%}"
 
 
 def compute_summary(store, thesis_id=None) -> dict:
@@ -446,6 +449,7 @@ def compute_summary(store, thesis_id=None) -> dict:
     conceded_defeaters = sum(1 for d in all_defeaters if d["status"] == "conceded")
 
     from epist.provenance import provenance_counts
+    from epist.confidence_source import describe as describe_source
     from epist.engine import (propagate_all, band_of, conjunction_report, confidence_gap_report,
                               method_sensitive_arguments, support_cut_report, METHOD_INFO)
     prov_counts = provenance_counts(store)
@@ -461,6 +465,8 @@ def compute_summary(store, thesis_id=None) -> dict:
         # Set when every argument for the thesis rests on a defeated premise: then
         # every method gives 0 for that structural reason, not a calculation one.
         "support_cut": support_cut_report(store, thesis_id, atms),
+        # Where the stored figure came from (recorded, or inferred from history).
+        "estimate_source": describe_source(store, thesis),
         "average_argument_strength": sum(arg_confidences) / len(arg_confidences) if arg_confidences else 0,
         "claims_supported": f"{claims_with_support}/{len(claims_in_subgraph)}",
         "active_defeaters": active_defeaters,
@@ -607,7 +613,7 @@ def compute_summary(store, thesis_id=None) -> dict:
         md.append("## ⚠ Confidence Gap")
         md.append("")
         md.append(
-            f"Every calculation method gives less than the stored confidence of record "
+            f"Every calculation method gives less than the stored estimate "
             f"(**{gap['stored']:.0%}**; methods give {_band_str(gap['derived'])}), because "
             f"**{len(gap['binding_objections'])} standing objection(s)** bind on the thesis: "
             f"{objs}. The headline number does not reflect these unless it is lowered to match."
@@ -616,20 +622,22 @@ def compute_summary(store, thesis_id=None) -> dict:
 
     md.append("## Confidence Assessment")
     md.append("")
-    md.append(f"- **Thesis confidence (of record):** {assessment['thesis_confidence']:.0%} — the stored "
-              f"figure, set when the thesis was generated or last set by hand; not a calculation")
+    est = assessment.get("estimate_source") or {}
+    md.append(f"- **Stored confidence:** {assessment['thesis_confidence']:.0%} — "
+              f"{est.get('label', 'stored estimate')}; an estimate, not a calculation")
     band = assessment["derived"]
     md.append(
-        f"- **Derived estimates (advisory), by calculation method:** {_band_str(band)} — "
-        f"propagated bottom-up (support × objections); each method is a different, "
-        f"defensible way to combine premises, and none is authoritative"
+        f"- **Derived, by calculation method:** {_band_str(band)} — propagated bottom-up "
+        f"(support × objections); each method is a different, defensible way to combine "
+        f"premises, and none is authoritative. The estimate is listed beside them."
     )
     for m, v in band["methods"].items():
-        md.append(f"  - {m.replace('_', ' ')}: **{v:.0%}** — {METHOD_INFO[m]}")
-    if band["spread"] >= 0.25:
+        name = est.get("short_label", "Stored estimate") if m == "estimate" else m.replace("_", " ")
+        md.append(f"  - {name}: **{v:.0%}** — {METHOD_INFO[m]}")
+    if band["computed"]["spread"] >= 0.25:
         md.append(
-            f"  - ⚠ The methods disagree by {band['spread']*100:.0f} points: this figure depends "
-            f"more on how premises are combined than on the evidence."
+            f"  - ⚠ The calculation methods disagree by {band['computed']['spread']*100:.0f} points: "
+            f"this figure depends more on how premises are combined than on the evidence."
         )
     sens = assessment.get("method_sensitive") or []
     if sens:

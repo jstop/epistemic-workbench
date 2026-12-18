@@ -199,11 +199,13 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
   const showDerived = bandMoved(derived, assessment.thesis_confidence);
   const sensitive = assessment.method_sensitive || [];
   const cut = assessment.support_cut;   // every argument rests on a defeated premise
+  const estimateSrc = assessment.estimate_source || {};   // where the stored figure came from
   const adoptMethod = async (m, v) => {
     await api.setConfidence(workspace, {
       claim_id: summary.thesis.id,
       confidence: Math.round(v * 100) / 100,
       note: `adopted derived confidence, ${METHOD_LABELS[m] || m} (was ${pct(assessment.thesis_confidence)})`,
+      method: m,
     });
     fetch(selectedThesis);
     if (onUpdated) onUpdated();
@@ -213,7 +215,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
   const reasons = [
     activeDefeaters.length && plural(activeDefeaters.length, "open objection"),
     unsupported.length && plural(unsupported.length, "unsupported assumption"),
-    derived && derived.spread >= 0.25 && `confidence depends on calculation method (${bandText(derived)})`,
+    derived && (derived.computed || derived).spread >= 0.25 && `confidence depends on calculation method (${bandText(derived)})`,
     assessment.evidence_asserted > 0 && `${assessment.evidence_asserted} of ${assessment.evidence_recorded + assessment.evidence_asserted} evidence asserted, not recorded`,
   ].filter(Boolean);
   const nice = (s) => (s || "").replace(/_/g, " ").toLowerCase();
@@ -275,8 +277,8 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
         <div style={{ display: "flex", alignItems: "baseline", gap: "12px", flexWrap: "wrap" }}>
           <span style={{ fontSize: "20px", fontWeight: 600, color: verdict.color }}>{verdict.word}</span>
           <span style={{ fontSize: "14px", color: "var(--text-2)" }}>
-            <span title="The figure of record: set when the thesis was generated, or last set by hand. It is not a calculation.">
-              stored confidence {pct(assessment.thesis_confidence)}
+            <span title={`${estimateSrc.label || "Stored estimate"}. An estimate, not a calculation.`} style={{ cursor: "help" }}>
+              {(estimateSrc.short_label || "Stored estimate").toLowerCase()} {pct(assessment.thesis_confidence)}
             </span>
             {cut
               ? <> · the argument supports <span style={{ color: "var(--red)" }}>0%</span> <span style={quiet}>under every method: its support is cut off</span></>
@@ -320,9 +322,9 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
         {gap && !cut && (
           <div style={{ marginTop: "10px", maxWidth: "420px" }}>
             <div style={{ fontSize: "12.5px", color: "var(--yellow)", marginBottom: "6px" }}>
-              Every calculation method gives less than the stored {pct(gap.stored)}. Adopt one, or keep yours:
+              Every calculation method gives less than the {(estimateSrc.short_label || "stored estimate").toLowerCase()} of {pct(gap.stored)}. Adopt one, or keep the estimate:
             </div>
-            <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={adoptMethod} />
+            <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={adoptMethod} estimate={estimateSrc} />
           </div>
         )}
         <div style={{ marginTop: "6px", fontSize: "13px", color: "var(--text-2)", lineHeight: 1.5 }}>
@@ -451,7 +453,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
         )}
         <Fold title="Confidence details">
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 16px", fontSize: "13px", color: "var(--text-2)", maxWidth: "420px" }}>
-            <span title="Set when the thesis was generated, or last set by hand; not a calculation">Stored thesis confidence</span><span>{pct(assessment.thesis_confidence)}</span>
+            <span title={estimateSrc.label || ""} style={{ cursor: "help" }}>{estimateSrc.short_label || "Stored estimate"} <span style={quiet}>(not calculated)</span></span><span>{pct(assessment.thesis_confidence)}</span>
             {derived != null && (<><span>Derived, across methods</span><span>{bandText(derived)}</span></>)}
             <span>Average argument strength</span><span>{pct(assessment.average_argument_strength)}</span>
             <span>Claims with support</span><span>{assessment.claims_supported}</span>
@@ -461,7 +463,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           {derived && (
             <div style={{ marginTop: "12px", maxWidth: "420px" }}>
               <div style={{ ...quiet, marginBottom: "4px" }}>Derived by each calculation method (hover a method for how it combines premises)</div>
-              <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={cut ? null : adoptMethod} />
+              <DerivedMethods band={derived} stored={assessment.thesis_confidence} descriptions={assessment.methods} onAdopt={cut ? null : adoptMethod} estimate={estimateSrc} />
             </div>
           )}
           {sensitive.length > 0 && (

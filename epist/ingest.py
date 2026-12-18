@@ -24,6 +24,7 @@ module is pure orchestration + persistence and fully testable offline.
 import json
 import time
 import uuid
+from epist.confidence_source import sourced as _sourced
 from pathlib import Path
 
 from .model import Claim, Evidence, Argument, Edge, Confidence
@@ -249,7 +250,7 @@ def commit_proposal(store, proposal_id, accepted_node_ids) -> dict:
 
         if ntype in _CLAIM_TYPES:
             c = Claim(subject=text or nid, predicate="", object="",
-                      confidence=Confidence(n.get("confidence", 0.6)),
+                      confidence=_sourced(n.get("confidence", 0.6), "extracted", model=EXTRACTOR_MODEL),
                       node_type=ntype, notes=text, is_root=(ntype == "thesis"))
             store.claims[c.id] = c
             id_map[nid] = c.id

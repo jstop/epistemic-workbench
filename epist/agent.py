@@ -5,6 +5,7 @@ and raw API with structured outputs for enhancement suggestions.
 """
 import json
 import os
+from epist.confidence_source import sourced as _sourced
 from pathlib import Path
 from typing import Optional
 
@@ -131,7 +132,7 @@ def _make_generate_tools(store):
             subject=args["subject"],
             predicate=args["predicate"],
             object=args["object"],
-            confidence=Confidence(args.get("confidence", 0.7)),
+            confidence=_sourced(args.get("confidence", 0.7), "generated", model=MODEL),
             modality=Modality(args.get("modality", "empirical")),
             notes=args.get("notes", ""),
             is_root=args.get("is_root", False),
@@ -199,7 +200,7 @@ def _make_generate_tools(store):
             premises=premise_ids,
             pattern=InferencePattern(args.get("pattern", "abduction")),
             label=args.get("label", ""),
-            confidence=Confidence(args.get("confidence", 0.7)),
+            confidence=_sourced(args.get("confidence", 0.7), "generated", model=MODEL),
         ))
         return {"content": [{"type": "text", "text": f"argument_id={a.id}\nlabel={a.label}"}]}
 

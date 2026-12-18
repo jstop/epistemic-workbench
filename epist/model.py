@@ -166,6 +166,10 @@ def _hash(obj: dict) -> str:
 class Confidence:
     level: float  # 0.0–1.0
     decomposition: Optional[dict] = None  # free-form breakdown
+    # Where this figure came from (epist/confidence_source.py): who or what
+    # chose it, and how. None on figures written before sources were recorded;
+    # those are inferred from the workspace's history when shown.
+    source: Optional[dict] = None
 
 
 @dataclass

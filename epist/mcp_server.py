@@ -11,6 +11,7 @@ import os
 import sys
 import time
 import traceback
+from epist.confidence_source import sourced as _sourced
 from functools import wraps
 from pathlib import Path
 
@@ -691,7 +692,7 @@ async def add_evidence_to_claim(workspace: str, claim_id: str, title: str,
         premises=[e.id],
         pattern=InferencePattern(pattern),
         label=f"Evidence: {title}",
-        confidence=Confidence(reliability),
+        confidence=_sourced(reliability, "authored"),
     )
     s.add_argument(a)
 
@@ -784,7 +785,8 @@ async def set_confidence(workspace: str, claim_id: str, confidence: float,
         return f"Error: claim not found: {claim_id}"
 
     old_val = target.confidence.level
-    target.confidence = Confidence(confidence)
+    from epist.confidence_source import sourced
+    target.confidence = sourced(confidence, "set")
     if note:
         existing = target.notes or ""
         target.notes = f"{existing}\n[{confidence:.0%}] {note}".strip() if existing else f"[{confidence:.0%}] {note}"
@@ -830,10 +832,13 @@ async def show_graph(workspace: str, include_superseded: bool = True) -> str:
     def derived_note(oid, stored):
         """' → derived 2–72% (by pattern 4%, …)' when the methods say otherwise."""
         b = band_of(all_derived, oid)
-        if not b or (b["spread"] < 0.05 and abs(b["low"] - stored) < 0.05):
+        if not b:
             return ""
-        rng = f"{b['low']:.0%}" if b["spread"] < 0.005 else f"{b['low']:.0%}–{b['high']:.0%}"
-        per = ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in b["methods"].items())
+        c = b["computed"]
+        if c["spread"] < 0.05 and abs(c["low"] - stored) < 0.05:
+            return ""
+        rng = f"{c['low']:.0%}" if c["spread"] < 0.005 else f"{c['low']:.0%}–{c['high']:.0%}"
+        per = ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in b["methods"].items() if k != "estimate")
         return f" → derived {rng} ({per})"
 
     def status_icon(st):
@@ -844,7 +849,9 @@ async def show_graph(workspace: str, include_superseded: bool = True) -> str:
     if len(thesis_label) > 100:
         thesis_label = thesis_label[:97] + "..."
     st = atms.get(thesis.id, "unknown")
-    lines.append(f"[{status_icon(st)}] **THESIS:** {thesis_label} ({thesis.confidence.level:.0%})"
+    from epist.confidence_source import describe as _describe
+    lines.append(f"[{status_icon(st)}] **THESIS:** {thesis_label} "
+                 f"({thesis.confidence.level:.0%}, {_describe(s, thesis)['label']})"
                  f"{derived_note(thesis.id, thesis.confidence.level)}")
     lines.append(f"    ID: `{thesis.id[:16]}`")
 

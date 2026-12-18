@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import time
+from epist.confidence_source import sourced as _sourced
 from datetime import datetime
 from pathlib import Path
 
@@ -87,7 +88,7 @@ def claim_new(ctx, subject, predicate, object, confidence, modality, notes):
     s = get_store(ctx.obj["home"])
     c = Claim(
         subject=subject, predicate=predicate, object=object,
-        confidence=Confidence(confidence),
+        confidence=_sourced(confidence, "authored"),
         modality=Modality(modality),
         notes=notes,
     )
@@ -201,7 +202,7 @@ def argument_new(ctx, conclusion, premise, pattern, label, confidence):
     a = Argument(
         conclusion=conc.id, premises=prem_ids,
         pattern=InferencePattern(pattern), label=label,
-        confidence=Confidence(confidence),
+        confidence=_sourced(confidence, "authored"),
     )
     s.add_argument(a)
     console.print(f"[green]✓[/green] Created argument [cyan]{short_id(a.id)}[/cyan]: {label or '(unlabeled)'}")
@@ -712,7 +713,7 @@ def add_evidence_cmd(ctx, claim_id, title, description, source, etype, reliabili
         premises=[e.id],
         pattern=InferencePattern(pattern),
         label=f"Evidence: {title}",
-        confidence=Confidence(reliability),
+        confidence=_sourced(reliability, "authored"),
     )
     s.add_argument(a)
 
@@ -783,7 +784,8 @@ def set_confidence(ctx, claim_id, value, note):
         return
 
     old_val = target.confidence.level
-    target.confidence = Confidence(value)
+    from epist.confidence_source import sourced
+    target.confidence = sourced(value, "set")
     if note:
         existing = target.notes or ""
         target.notes = f"{existing}\n[{value:.0%}] {note}".strip() if existing else f"[{value:.0%}] {note}"

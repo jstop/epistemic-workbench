@@ -20,6 +20,7 @@ For relations the ATMS engine already understands, `link()` also maintains the
 backing Argument/Defeater constructs so authored graphs are analyzed by the same
 pass as generated ones.
 """
+from epist.confidence_source import sourced as _sourced
 from .model import (
     Claim, Evidence, Argument, Edge, Confidence, Defeater,
     Modality, EvidenceType, InferencePattern, DefeaterType, DefeaterStatus,
@@ -57,7 +58,7 @@ def add_claim(store, text, node_type="claim", status=None, confidence=0.7,
         subject=subject or text,
         predicate=predicate,
         object=object,
-        confidence=Confidence(confidence),
+        confidence=_sourced(confidence, "authored"),
         modality=Modality(modality),
         node_type=node_type,
         status=status,
@@ -97,7 +98,7 @@ def add_argument(store, conclusion_id, premise_ids, pattern="modus_ponens",
         premises=resolved_premises,
         pattern=InferencePattern(pattern),
         label=label,
-        confidence=Confidence(confidence),
+        confidence=_sourced(confidence, "authored"),
         support_mode=support_mode,
         support_mode_set_by=_chooser(support_mode),
     )
@@ -240,7 +241,7 @@ def _apply_edge_side_effects(store, src, dst, rel):
             conclusion=dst.id, premises=[src.id],
             pattern=InferencePattern.INDUCTION if rel == "grounds" else InferencePattern.MODUS_PONENS,
             label=f"{rel}: {_short(src)}",
-            confidence=Confidence(_conf_of(src)),
+            confidence=_sourced(_conf_of(src), "authored"),
         ))
     elif rel in ("refutes", "rebuts", "concedes"):
         status = DefeaterStatus.CONCEDED if rel == "concedes" else DefeaterStatus.ACTIVE
@@ -388,7 +389,7 @@ def _import_flat(store, g) -> dict:
         if ntype in _CLAIM_NODE_TYPES:
             store.claims[nid] = Claim(
                 subject=text or nid, predicate="", object="",
-                confidence=Confidence(node.get("confidence", 0.7)),
+                confidence=_sourced(node.get("confidence", 0.7), "imported"),
                 node_type=ntype,
                 status=status,
                 killed_by=node.get("killed_by"),
@@ -410,7 +411,7 @@ def _import_flat(store, g) -> dict:
                 conclusion=node.get("conclusion", ""),
                 premises=node.get("premises", []),
                 label=text,
-                confidence=Confidence(node.get("confidence", 0.7)),
+                confidence=_sourced(node.get("confidence", 0.7), "imported"),
                 id=nid,
             )
             counts["arguments"] += 1
