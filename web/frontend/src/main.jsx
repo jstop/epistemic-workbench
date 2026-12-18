@@ -1,6 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App.jsx";
 import "./index.css";
 
 // Apply the saved theme (or the system preference) before the first paint.
@@ -12,4 +11,6 @@ document.documentElement.dataset.theme = (() => {
   return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
 })();
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+// The study has its own server. Never mount App or prefetch author data here.
+const page = window.location.pathname === "/read" ? import("./components/Reader.jsx") : import("./App.jsx");
+page.then(({ default: Page }) => ReactDOM.createRoot(document.getElementById("root")).render(<Page />));

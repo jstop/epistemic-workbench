@@ -811,7 +811,19 @@ def stress_test(store, target_id):
     Returns structured prompts for challenging the claim.
     """
     target = store.get(target_id)
-    if not target:
+    if isinstance(target, Evidence):
+        return {
+            "target": target.title,
+            "modality": "evidence",
+            "attack_surfaces": [
+                "Can you locate the cited passage and check its surrounding context?",
+                "Does the source describe the same circumstances as the claim?",
+            ],
+            "crux_questions": ["Which conclusion would change if this source were mistaken?"],
+            "steelman_prompts": ["What is the strongest alternative reading of this evidence?"],
+            "alternative_explanations": [],
+        }
+    if not isinstance(target, Claim):
         return None
 
     label = f"{target.subject} {target.predicate} {target.object}" if hasattr(target, 'subject') else str(target_id[:12])

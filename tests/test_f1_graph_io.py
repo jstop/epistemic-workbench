@@ -136,24 +136,18 @@ def test_flat_import_brief_shape(tmp_path):
 def test_existing_workspaces_still_load(tmp_path):
     """Guardrail: pre-F1 workspaces (no edges.json, no new fields) must keep
     loading and analyzing unchanged after the schema additions."""
-    ws_root = Path(__file__).resolve().parent.parent / "workspaces"
-    candidates = [d for d in ws_root.glob("*")
-                  if (d / "claims.json").exists()] if ws_root.exists() else []
-    if not candidates:
-        pytest.skip("no existing workspaces to check")
-    checked = 0
-    for d in candidates[:5]:
-        s = Store(d)  # read-only; no .save()
-        if not s.claims:
-            continue
-        atms = compute_atms(s)  # must not raise
-        assert isinstance(atms, dict)
-        # new fields take safe defaults on legacy claims
-        any_claim = next(iter(s.claims.values()))
-        assert any_claim.node_type == "claim"
-        assert any_claim.status is None
-        checked += 1
-    assert checked > 0
+    # A controlled pre-edge store keeps CI independent of any private workspaces.
+    path = tmp_path / "claims.json"
+    path.write_text(json.dumps([dict(id="legacy", subject="A", predicate="implies",
+                                    object="B", confidence=0.5, is_root=True)]))
+    before = path.read_bytes()
+    store = Store(tmp_path)
+    assert "legacy" in compute_atms(store)
+    assert not store.edges
+    assert store.claims["legacy"].node_type == "claim"
+    assert store.claims["legacy"].status is None
+    assert path.read_bytes() == before
+    assert not (tmp_path / "edges.json").exists()
 
 
 def test_osmio_fixture_imports_and_round_trips(tmp_path):

@@ -13,6 +13,7 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 # Ensure epist package is importable
@@ -87,6 +88,12 @@ app.add_middleware(CORSMiddleware, **_cors_kwargs)
 async def _private_network_access(request, call_next):
     """Chrome's Private Network Access: an https page may call 127.0.0.1 only if the
     preflight says so. Granted to the allowed origins above and to nobody else."""
+    if os.environ.get("EPIST_PREVIEW_ONLY") == "1":
+        # Private author preview. No Braid exchange or mutations from this instance.
+        origin = request.headers.get("origin")
+        if (request.method not in {"GET", "HEAD"} or request.url.path.endswith("/braid-bundle")
+                or (origin and origin != f"{request.url.scheme}://{request.url.netloc}")):
+            return JSONResponse({"detail": "This private preview is read-only."}, status_code=403)
     response = await call_next(request)
     if re.match(ALLOWED_ORIGIN_RE, request.headers.get("origin", "")):
         response.headers["Access-Control-Allow-Private-Network"] = "true"
@@ -406,6 +413,7 @@ def workspace_info(name: str, s: Store = Depends(get_store)):
     return {
         "name": name,
         "home": str(s.home),
+        "preview_only": os.environ.get("EPIST_PREVIEW_ONLY") == "1",
         "is_git": s.is_git_repo(),
         "branch": s.git_current_branch() if s.is_git_repo() else "",
         "thesis_text": thesis_text,
@@ -759,6 +767,23 @@ def get_graph(name: str, s: Store = Depends(get_store)):
 
 
 # ── Analysis endpoints ───────────────────────────────────────────────
+
+@app.get("/api/workspaces/{name}/lesson")
+def lesson_preview(name: str, s: Store = Depends(get_store)):
+    """Optional local author preview. Only the separate reader app collects responses."""
+    from epist import lesson
+    folder = os.environ.get("EPIST_GUIDES")
+    if not folder or not valid_workspace_name(name):
+        return None
+    path = Path(folder) / f"{name}.json"
+    if not path.is_file():
+        return None
+    try:
+        reading = lesson.project(s, json_mod.loads(path.read_text()))
+    except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+        raise HTTPException(409, "Guide or graph changed. Review the pinned edition.") from exc
+    return {"reading": reading, "reader": os.environ.get("EPIST_READER_URL")}
+
 
 @app.get("/api/workspaces/{name}/analysis/atms")
 def get_atms(name: str, s: Store = Depends(get_store)):

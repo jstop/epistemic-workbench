@@ -1,0 +1,81 @@
+.reading-trail {
+  max-width: 720px;
+  margin-inline: auto;
+  color: var(--text-1);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.reading-trail nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.reading-trail select {
+  width: 150px;
+  max-width: 100%;
+  margin-right: auto;
+  background: var(--surface);
+}
+.reading-trail h2 {
+  margin: 6px 0 14px;
+  color: var(--text);
+  font-size: clamp(19px, 2.3vw, 25px);
+  font-weight: 550;
+  line-height: 1.35;
+  text-wrap: pretty;
+  scroll-margin-top: 102px;
+}
+.reading-trail p { margin: 6px 0; white-space: pre-wrap; }
+.reading-trail h3, .reading-trail summary {
+  margin: 20px 0 10px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.reading-trail details { border-top: 1px solid var(--border); margin-top: 18px; }
+.reading-trail summary { cursor: pointer; margin: 10px 0; padding-block: 4px; }
+.reading-trail summary::marker { color: var(--accent); }
+.reading-trail .trail-meta { display: block; color: var(--text-2); font-size: 13px; }
+.trail-argument + .trail-argument { margin-top: 16px; }
+.trail-link {
+  display: block;
+  width: 100%;
+  position: relative;
+  margin-top: 6px;
+  padding: 10px 38px 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.trail-link:hover, .trail-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.trail-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-size: 18px;
+}
+.trail-source, .trail-objection {
+  margin-top: 14px;
+  border-left: 2px solid var(--orange);
+  padding-left: 16px;
+}
+.trail-source { border-color: var(--border-hover); }
+.trail-source a { color: var(--blue); text-decoration: underline; }
+.trail-source blockquote {
+  margin: 12px 0;
+  padding: 14px;
+  background: var(--surface-3);
+  white-space: pre-wrap;
+}

@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
+import { ThemeToggle } from "./components/ThemeToggle.jsx";
 import Graph from "./components/Graph.jsx";
 import AddPanel from "./components/AddPanel.jsx";
 import InspectPanel from "./components/InspectPanel.jsx";
 import AnalysisPanel from "./components/AnalysisPanel.jsx";
 import SummaryPanel from "./components/SummaryPanel.jsx";
+import LearnPanel from "./components/LearnPanel.jsx";
 import SourcesPanel from "./components/SourcesPanel.jsx";
 import StatusStrip from "./components/StatusStrip.jsx";
 import BelievePanel from "./components/BelievePanel.jsx";
@@ -16,23 +18,6 @@ import CompareModal from "./components/CompareModal.jsx";
 import * as api from "./api.js";
 
 const STORAGE_KEY = "epist.workspace";
-
-// Light / dark switch. main.jsx sets the initial theme before the first paint.
-function ThemeToggle() {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "dark");
-  const next = theme === "dark" ? "light" : "dark";
-  const flip = () => {
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("episteme.theme", next); } catch {}
-    setTheme(next);
-  };
-  return (
-    <button className="nav-tab" onClick={flip} title={`Switch to ${next} mode`} aria-label={`Switch to ${next} mode`}
-      style={{ fontSize: "15px", lineHeight: 1, padding: "14px 2px 12px" }}>
-      {theme === "dark" ? "☀" : "☾"}
-    </button>
-  );
-}
 
 export default function App() {
   // Workspace state
@@ -247,7 +232,7 @@ export default function App() {
     return { nodes, edges };
   })();
 
-  const selectedNode = graph.nodes.find((n) => n.id === selectedId);
+  const selectedNode = fullGraph.nodes.find((n) => n.id === selectedId);
 
   // Header thesis label
   const thesis = activeThesisId
@@ -278,6 +263,7 @@ export default function App() {
   ];
   const TABS = [
     { key: "summary", label: "Summary" },
+    { key: "learn", label: "Learn" },
     { key: "graph", label: "Graph" },
     { key: "inspect", label: "Inspect" },
     { key: "add", label: "Add" },
@@ -414,14 +400,14 @@ export default function App() {
                     </select>
                   )}
                   <button className="btn btn-ghost" onClick={() => handleUpdated()} title="Reload this workspace">↻</button>
-                  <button
+                  {workspaceInfo?.preview_only ? <span style={{ color: "var(--text-2)" }}>Read-only preview</span> : <button
                     className="btn btn-primary"
                     onClick={handlePublishToBraid}
                     disabled={publishing}
                     title="Upload this workspace to Braid as one thesis (unsigned), then review and sign it there once"
                   >
                     {publishing ? "Uploading…" : "Publish to Braid"}
-                  </button>
+                  </button>}
                 </div>
               </div>
               {publishMsg && (
@@ -478,6 +464,13 @@ export default function App() {
                 />
               </div>
 
+              {panel === "learn" && (
+                <div className="pane" style={{ flex: 1, overflow: "auto", padding: "24px 28px 48px" }}>
+                  <LearnPanel key={JSON.stringify([currentWorkspace, currentBranch, analysisKey])}
+                    workspace={currentWorkspace} graph={fullGraph} initialId={activeThesisId}
+                    onInspect={handleSelectNode} />
+                </div>
+              )}
               {/* Graph — also always mounted (the d3 force sim is expensive to restart) */}
               <div style={{
                 flex: 1, position: "relative", minWidth: 0,

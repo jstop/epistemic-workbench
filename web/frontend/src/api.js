@@ -81,6 +81,11 @@ export const updateDefeater = (name, argId, idx, data) =>
 
 // ── Graph ───────────────────────────────────────────────────────────
 export const getGraph = (name) => request(`${ws(name)}/graph`);
+export const getLesson = (name) => request(`${ws(name)}/lesson`);
+export const readerInfo = () => request("/read");
+export const startReading = (body) => post("/read/start", body);
+export const resumeReading = (token) => post("/read/resume", { token });
+export const submitReading = (body) => post("/read/submit", body);
 
 // ── Analysis ────────────────────────────────────────────────────────
 export const getAtms = (name) => request(`${ws(name)}/analysis/atms`);
