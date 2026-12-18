@@ -6,6 +6,8 @@ See the [architecture and evidence register](docs/transfer/README.md), [experime
 
 ## Ways to examine an investigation
 
+**[Investigate a conversation](docs/transfer/transcripts.md)** opens a transcript and lets you check alternative explanations against the original passages. Select a new exchange, raise a question, add a source manually or through a reviewed AI web search, and record a correction. The local journal preserves disputed readings.
+
 **Start here** opens a short example at the [local demo](http://127.0.0.1:8112/) when the first practice entry includes an opening. Find out why two people disagree. Follow the facts they share, check each interpretation against its source and see what remains open. Stop there or explore the investigation. The walkthrough collects no responses.
 
 **Private practice** is a separate, opt-in path at `/practice` on a configured demo reader. Try contrasting cases before an explanation, change a suggested starting point or teach the argument back. Close the reading to try an unfamiliar case. Save a private receipt or clear the session. [Offline review](docs/transfer/review.md) separates the reader's stated judgment from their explanation.

@@ -83,6 +83,9 @@ export const updateDefeater = (name, argId, idx, data) =>
 export const getGraph = (name) => request(`${ws(name)}/graph`);
 export const getLesson = (name) => request(`${ws(name)}/lesson`);
 export const readerInfo = () => request("/read");
+export const inquiryInfo = () => request("/inquiry");
+export const addInquiryEvent = body => post("/inquiry/events", body);
+export const searchInquirySources = query => post("/inquiry/search", { query, confirm: true });
 export const startReading = (body) => post("/read/start", body);
 export const resumeReading = (token) => post("/read/resume", { token });
 export const submitReading = (body) => post("/read/submit", body);

@@ -8,6 +8,7 @@ This is the design record for the experimental **Private practice** path. The [A
 
 | Working document | Use |
 |---|---|
+| [Investigate a conversation](transcripts.md) | Compare interpretations against timestamped passages, introduce new questions, find sources and review corrections |
 | [Primary studies](primary.md) and [adjacent fields](adjacent.md) | Findings, access limits, competing explanations and experiments |
 | [Project comparison](projects.md) | Source and architecture review, reuse and licensing boundaries |
 | [Requirements and roadmap](roadmap.md) | Evidence to decision to implementation to acceptance |
@@ -20,7 +21,7 @@ Start with the reader's problem. What would it take to check someone else's answ
 
 An editor may add an `opening` before sealing a practice entry. Use the [synthetic example](../../tests/test_practice.py) as a template. The first entry supplies the welcome invitation. Its opening presents a setting and two illustrative voices. Keep outcomes and source commentary in the lesson. Each view must reference a distinct claim from the comparison. An optional three-group diagram shows counts. Distinguish the dialogue from quoted material. Review the prose for accuracy, assumed knowledge and unintended clues.
 
-With an opening configured, the demo's `/`, `/practice` and `/read` lead to the welcome. `/read?study=1` opens the study demonstration directly. On the matching read-only author preview, setting `EPIST_PRACTICE_INVITATION` to the first entry's invitation alongside `EPIST_PRACTICE_URL` enables the same opening on the root and Learn links. **Open the full Workbench** returns to the author tools. Keep the private pack off the author frontend. Keep assigned readers away from this example before an independent test.
+With an opening configured, `/practice` and `/read` lead to the welcome. The demo root also opens it unless a [transcript investigation](transcripts.md) is configured. `/read?study=1` opens the study demonstration directly. On the matching read-only author preview, setting `EPIST_PRACTICE_INVITATION` to the first entry's invitation alongside `EPIST_PRACTICE_URL` enables the same opening on the root and Learn links. **Open the full Workbench** returns to the author tools. Keep the private pack off the author frontend. Keep assigned readers away from this example before an independent test.
 
 ## Run an exercise
 

@@ -1,0 +1,129 @@
+.iq > header, .iq > main { max-width: 1100px; }
+.iq > header { gap: 24px; margin-bottom: clamp(20px, 4vh, 50px); }
+.iq > header span:last-of-type { margin-left: 0; font-size: 13px; }
+.iq > header nav { display: flex; gap: 24px; margin-left: auto; }
+.iq .nav-tab { font-size: 14px; color: var(--text-2); }
+.iq .nav-tab[aria-current] { color: var(--text); }
+.iq .lesson:focus { outline: none; }
+.iq .lesson { --wash: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.iq .lesson h1 { font-size: clamp(34px,4.4vw,52px); margin: 14px 0 16px; }
+.iq .lesson h2 { margin: 0; font-size: 27px; }
+.iq .lesson h3 { font-size: 17px; font-weight: 620; margin: 16px 0 4px; }
+.iq .lesson button, .iq .iq-time { font-size: 14px; }
+.iq .lesson .lr-primary { font-size: 15px; }
+.iq .lesson .lr-link { color: var(--text-2); }
+.iq .lr-link:hover { color: var(--text); }
+.iq .lr-tag { color: var(--orange); }
+.iq .lesson footer { margin-top: 40px; }
+.iq .lesson small { display: block; color: var(--text-2); font-size: 13px; font-weight: 400; }
+.iq [role=alert] { color: var(--red); z-index: 3; }
+.iq-heading { margin: 0 0 30px; }
+.iq-heading .lr-lead { line-height: 1.52; max-width: 78ch; }
+.iq-columns, .iq-pair { display: grid; gap: clamp(24px,4vw,58px); align-items: start; }
+.iq-columns { grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr); }
+.iq-columns > *, .iq-pair > * { min-width: 0; }
+.iq-between, .iq-passage figcaption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 15px; }
+.iq-opening { box-shadow: 0 4px 18px rgb(0 0 0 / 3%); }
+.iq-opening > p { color: var(--text-2); }
+.iq .iq-opening .lr-primary { margin-top: 6px; display: inline-flex; justify-content: space-between; gap: 26px; }
+.iq .iq-passage { margin: 18px 0; padding-left: 18px; border-left: 3px solid var(--accent); }
+.iq-passage blockquote { font-size: clamp(18px,1.7vw,21px); line-height: 1.4; margin: 0; text-wrap: pretty; }
+.iq .iq-passage > div { margin-top: 12px; }
+.iq .iq-passage .iq-speaker { margin-bottom: 3px; font-weight: 550; }
+.iq .iq-passage blockquote { text-wrap: pretty; line-height: 1.38; }
+.iq-time, .iq-num, .iq-tabs button { font: 500 13px/1.4 var(--font-mono); color: var(--orange); }
+.iq .iq-list { margin-top: 12px; }
+.iq .iq-list h2 { margin-bottom: 16px; }
+.iq .iq-list > button:not(.lr-link) {
+  width: 100%; border-radius: 0; border: none; border-top: 1px solid var(--border-strong);
+  background: transparent; text-align: left; padding: 14px 0; font-size: 16px;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 14px;
+}
+.iq .iq-list > button:not(.lr-link):hover, .iq .iq-list button[aria-current] { color: var(--orange); }
+.iq .iq-list > button.lr-link { margin-top: 12px; }
+.iq-list small { margin-top: 3px; font-variant-numeric: tabular-nums; }
+.iq .iq-issue-heading h1 { max-width: 45ch; font-size: clamp(29px,3.4vw,42px); margin: 18px 0 24px; }
+.iq-pair { margin: 30px 0; grid-template-columns: 1.08fr 1fr; }
+.iq-tabs, .iq-find { display: flex; gap: 7px; margin-top: 18px; }
+.iq-tabs { flex-wrap: wrap; }
+.iq .iq-tabs button { padding: 7px 11px; }
+.iq .iq-tabs button[aria-pressed=true] { border-color: var(--orange); color: var(--orange); }
+.iq .iq-reading { padding-top: 12px; }
+.iq .iq-reading h2, .iq .iq-form h2 { margin: 20px 0 10px; font-size: 25px; }
+.iq .iq-reading p { margin-top: 8px; }
+.iq .iq-crux, .iq .iq-notice, .iq-attached { background: var(--wash); border-radius: 10px; padding: 18px 22px; margin: 20px 0; }
+.iq .iq-crux h2 { margin-top: 0; }
+.iq .iq-crux p { margin-bottom: 0; }
+.iq .iq-contributions { border-block: 1px solid var(--border-strong); padding: 24px 0; margin-bottom: 28px; }
+.iq .iq-contributions .iq-between { margin-top: 18px; }
+.iq .iq-note { background: var(--surface); border-radius: 10px; padding: 18px 22px; margin: 16px 0; }
+.iq .iq-note .iq-between { margin: 0 0 4px; }
+.iq-note .iq-between span { color: var(--orange); font-size: 14px; }
+.iq .iq-note blockquote { font-size: 19px; margin-left: 0; padding: 0 16px; line-height: 1.42; border-left: 3px solid var(--border-strong); }
+.iq-review { background: var(--bg); padding: 10px 14px; margin-bottom: 15px; font-size: 14px; }
+.iq-text { white-space: pre-wrap; }
+.iq .iq-form { max-width: 720px; margin: 0 auto; }
+.iq .iq-form h1 { font-size: clamp(32px,4vw,43px); }
+.iq .iq-form .first-question { font-size: 18px; }
+.iq .iq-form .lr-actions { padding: 8px 0; }
+.iq .iq-form details { margin: 14px 0; }
+.iq .iq-form code { overflow-wrap: anywhere; }
+.iq .iq-form .iq-passage { max-height: 30vh; overflow: auto; }
+.iq .iq-form .iq-passage blockquote { font-size: 17px; }
+.iq-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.iq-fields label { margin: 0; min-width: 0; }
+.iq-result { border-top: 1px solid var(--border-strong); padding: 14px 0; }
+.iq-result button { margin-top: 6px; }
+.iq .iq-find { align-items: center; font-size: 14px; margin: 18px 0; }
+.iq .iq-find input[type=search] { margin: 0; flex: 1; min-width: 0; }
+.iq-transcript aside { grid-area: 1 / 2; }
+.iq-transcript aside > button { display: block; margin-top: 8px; }
+.iq-lines {
+  position: relative; height: clamp(330px,58vh,880px); overflow: auto; overscroll-behavior-y: contain;
+  border-radius: 10px; background: var(--surface); border: 1px solid var(--border); padding-block: 14px;
+}
+.iq-lines > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 3px 12px; }
+.iq-lines > div.is-selected { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
+.iq .iq-lines button { padding: 4px; color: var(--text-2); background: none; border: 0; }
+.iq .iq-lines button[aria-pressed=true], .iq .iq-lines button:hover { color: var(--orange); text-decoration: underline; }
+@media (max-width: 820px) {
+  .iq-columns, .iq-pair { grid-template-columns: 1fr; gap: 20px; }
+  .iq-transcript aside { grid-area: auto; }
+  .iq .iq-transcript aside h2 { font-size: 21px; }
+  .iq-transcript aside .lr-actions, .iq-transcript aside p { margin: 6px 0; }
+  .iq .iq-transcript aside button:not(.lr-link) { font-size: 13px; padding: 9px; }
+  .iq .iq-transcript aside .lr-link { font-size: 13px; }
+  .iq-transcript .iq-lines { height: 56vh; }
+}
+@media (max-width: 660px) {
+  .iq > header { flex-wrap: wrap; gap: 0 12px; padding-inline: 0; }
+  .iq > header nav { order: 4; width: 100%; justify-content: space-between; }
+  .iq > header > button { margin-left: auto; }
+  .iq .nav-tab { padding: 9px 0; }
+  .iq .iq-heading { margin-bottom: 18px; }
+  .iq .lr-lead { font-size: 16px; }
+  .iq .lr-tag { font-size: 11px; }
+  .iq .lesson h2 { font-size: 23px; }
+  .iq .iq-passage { padding-left: 12px; }
+  .iq .iq-passage figcaption { gap: 6px; }
+  .iq-fields { grid-template-columns: 1fr; gap: 12px; }
+  .iq .iq-lines > div { gap: 6px; padding: 3px 8px; font-size: 15px; }
+  .iq .iq-issue-heading button { font-size: 13px; padding: 10px 12px; }
+  .iq .iq-pair { margin-top: 16px; }
+  .iq .lr-sheet { padding: 16px; }
+  .iq .iq-opening .lr-primary { width: 100%; }
+  .iq .iq-form input, .iq .iq-form textarea, .iq .iq-form select { font-size: 16px; min-width: 0; }
+}
+@media (max-width: 540px) and (max-height: 740px) {
+  .lr-reader.iq > header { margin-bottom: 14px; }
+  .iq .iq-heading h1 { font-size: 29px; margin: 7px 0; }
+  .iq .iq-heading .lr-lead { margin: 8px 0; font-size: 15px; line-height: 1.4; }
+  .iq .iq-heading { margin-bottom: 12px; }
+  .iq .iq-opening h2 { font-size: 20px; }
+  .iq .iq-opening .iq-between { gap: 2px; }
+  .iq .iq-opening .iq-between button { font-size: 12px; }
+  .iq .iq-opening p { font-size: 14px; line-height: 1.4; margin: 8px 0; }
+  .iq .iq-opening .iq-passage { margin: 10px 0; }
+  .iq .iq-opening .iq-passage > div { margin-top: 6px; }
+  .iq .iq-opening blockquote { font-size: 17px; }
+}

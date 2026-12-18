@@ -24,11 +24,19 @@ def create_app():
     if not valid_workspace_name(name):
         raise ValueError("Invalid workspace")
     root = Path(os.environ.get("EPIST_WORKSPACES", paths.WORKSPACES))
+    kind = os.environ.get("EPIST_STUDY_KIND", "demo")
+    practice_path = os.environ.get("EPIST_PRACTICE")
+    case = None
+    if os.environ.get("EPIST_INQUIRY"):
+        if kind != "demo" or not practice_path:
+            raise ValueError("Transcript review requires a private practice demo")
+        from epist.inquiry import Inquiry
+        case = Inquiry(Path(os.environ["EPIST_INQUIRY"]), Path(os.environ["EPIST_INQUIRY_DB"]))
     return reader_app(Store(root / name), guide, Path(os.environ["EPIST_STUDY_DB"]),
-                      os.environ.get("EPIST_STUDY_KIND", "demo"), os.environ.get("EPIST_PRACTICE"))
+                      kind, practice_path, case)
 
 
-def reader_app(store, guide, db, kind="demo", practice_path=None):
+def reader_app(store, guide, db, kind="demo", practice_path=None, case=None):
     if kind not in ("demo", "simulation", "human"):
         raise ValueError("Invalid study kind")
     reading = lesson.project(store, guide)
@@ -39,6 +47,12 @@ def reader_app(store, guide, db, kind="demo", practice_path=None):
     dist = Path(__file__).parent / "frontend" / "dist"
     if dist.is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"))
+
+    if case is not None:
+        if kind != "demo" or not practice_path:
+            raise ValueError("Transcript review requires a private practice demo")
+        from web.inquiry import attach
+        attach(app, dist, case)
 
     # Practice is opt-in, even on the demo server. Never expose it alongside
     # a human study. All practice requests are identical for a given edition.
@@ -55,7 +69,10 @@ def reader_app(store, guide, db, kind="demo", practice_path=None):
 
         @app.get("/api/practice")
         def situations():
-            return [entry[0] for entry in pack.values()]
+            items = [entry[0] for entry in pack.values()]
+            if case is not None:
+                items[0] = dict(items[0], hasInquiry=True)
+            return items
 
         @app.get("/api/practice/{digest}/{stage}")
         def material(digest: str, stage: str):
@@ -78,6 +95,8 @@ def reader_app(store, guide, db, kind="demo", practice_path=None):
 
     @app.get("/")
     def home():
+        if case is not None:
+            return RedirectResponse("/inquiry")
         return RedirectResponse("/practice" if practice_path else "/read")
 
     @app.get("/read")
@@ -88,7 +107,8 @@ def reader_app(store, guide, db, kind="demo", practice_path=None):
     def info():
         return dict(kind=kind, title=reading["title"], topic=reading["topic"],
                     count=len(guide["immediate"]), edition=edition, **({"practice": True} if practice_path else {}),
-                    **({"invitation": invitation} if invitation else {}))
+                    **({"invitation": invitation} if invitation else {}),
+                    **({"hasInquiry": True} if case is not None else {}))
 
     def payload(token, state):
         phase = state["phase"]

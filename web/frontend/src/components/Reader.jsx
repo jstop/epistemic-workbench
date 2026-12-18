@@ -141,6 +141,7 @@ export default function Reader() {
     {!info ? !error && <p>Opening Episteme…</p> :
       intro ? <main className="lesson">
         <StartHere href="/practice?start=1" invitation={info.invitation}>
+          {info.hasInquiry && <p><a href="/inquiry">Examine the meeting transcript →</a></p>}
           <a href="/read?study=1">Open the study demo or resume with a code</a>
         </StartHere>
       </main> :

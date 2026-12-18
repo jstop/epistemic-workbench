@@ -287,6 +287,8 @@ export default function App() {
       <header><strong>Episteme</strong><span /><ThemeToggle /></header>
       <main className="lesson">
         <StartHere href={start.href} invitation={workspaceInfo.invitation}>
+          {/^https?:\/\//.test(workspaceInfo.inquiry_url) &&
+            <p><a href={workspaceInfo.inquiry_url}>Examine the meeting transcript →</a></p>}
           <button className="lr-link" onClick={() => setShowWelcome(false)}>Open the full Workbench</button>
         </StartHere>
       </main>

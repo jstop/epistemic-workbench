@@ -418,6 +418,7 @@ def workspace_info(name: str, s: Store = Depends(get_store)):
         "home": str(s.home),
         "preview_only": preview,
         **({"practice_url": practice, "invitation": invitation} if invitation else {}),
+        **({"inquiry_url": os.environ["EPIST_INQUIRY_URL"]} if preview and os.environ.get("EPIST_INQUIRY_URL") else {}),
         "is_git": s.is_git_repo(),
         "branch": s.git_current_branch() if s.is_git_repo() else "",
         "thesis_text": thesis_text,

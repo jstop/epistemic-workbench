@@ -40,6 +40,7 @@ function Choose(props) {
   const { items } = props;
   if (!items[0].opening) return <PracticeOptions {...props} />;
   return <StartHere href="/practice?start=1" invitation={items[0].opening.invitation}>
+    {items[0].hasInquiry && <a href="/inquiry">Examine the meeting transcript →</a>}
     <details>
       <summary>Browse the investigations</summary>
       {items.map((entry, i) => entry.opening && <div className="first-alt" key={entry.edition}>

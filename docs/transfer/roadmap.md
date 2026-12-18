@@ -28,12 +28,15 @@ References point to [P1–P8](primary.md), [S1–S15](adjacent.md), [J1–J9](pr
 | R9 · Preserve collaboration without enforced consensus | P7, S12, S14, J4–6 | ADR 06. Reuse [signed review](../../PEER_REVIEW.md) separately from practice. | Two independent keys, a pending objection and a third observer. A later trial must distinguish new information from conformity. |
 | R10 · Minimize cost subject to quality | P2, P4, P6, P8, S6, S10, S13 | ADR 03–05. Keep attempt, effort, uncertainty, evidence and independent reasoning visible. | Compare distributions per [protocol](experiments.md). Reject a faster intervention if independent quality is worse beyond an agreed margin. |
 | R11 · Make the beginning discoverable | First-use feedback, P2 | Explain the purpose and the concrete disagreement before any specialist question. Offer a single starting action and optional access to other paths. | Verify visibility without scrolling, both interpretations and a way back. If new readers still ask where to start or why the example matters, revise the opening. |
+| R12 · Test a proposed misunderstanding | R1, R6, direct reader feedback | [Open the conversation](transcripts.md), compare accounts, inspect and correct attributions, add cited evidence and retain opposing reviews. | Check exact quoted lines. Reject a forged search reference. Ask each participant separately whether the interpretation captures their position. |
 
 ## Dependency-aware backlog
 
 | Priority and stage | Needs | Exit criterion | State |
 |---|---|---|---|
 | P0 · Preserve baseline | Frozen inputs | Reproduce the deterministic audit, A/B reader, signed correction, history replay and blind export with temporary stores. | Automated |
+| P0 · Transcript investigation | Pinned source and private guide | Add a new question, manual and AI-assisted citations and a contested correction. Reopen without changing source text. | Local browser rehearsal with offline search fixture |
+| P1 · Participant review | Transcript investigation, consent and separately controlled access | Compare independent speaker corrections with the inferred turns. Preserve contrary accounts and uncertainty before proposing any change in an upstream workspace. | Pending |
 | P0 · Private practice | Baseline | Two investigation types, five self-selected approaches, a contestable rule match, private revision, original response retained, independent packet with no stance field. | Automated |
 | P0 · First visit | Practice and source links | Open old and new demo links. Reach a cited distinction without a form, account or recorded attempt. Separately observe whether a first-time visitor can explain why the example was selected and find both accounts unaided. | Browser checks passed. Human usability check pending |
 | P0 · Independent materials audit | Practice | A separate reviewer verifies anchors, omitted alternatives, history wording, response burden, position symmetry and transfer novelty. Resolve or exclude ambiguous items. | Next |
