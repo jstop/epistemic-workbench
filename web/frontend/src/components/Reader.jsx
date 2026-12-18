@@ -3,6 +3,7 @@ import { ThemeToggle } from "./ThemeToggle.jsx";
 import { readerInfo, startReading, resumeReading, submitReading } from "../api.js";
 import Lesson from "./Lesson.jsx";
 import Assessment from "./Assessment.jsx";
+import { StartHere } from "./StartHere.jsx";
 
 function Welcome({ info, run, busy }) {
   const [familiarity, setFamiliarity] = useState("");
@@ -13,7 +14,7 @@ function Welcome({ info, run, busy }) {
     <div className="lr-tag">{info.topic}</div>
     <h1>{info.title}</h1>
     <p className="lr-lead">Read the case, check the evidence and test your reasoning on {info.count} new questions. You can disagree with the explanation.</p>
-    {info.practice && <a href="/practice">Try a new case in private practice →</a>}
+    {info.practice && <a href="/practice">Back to start</a>}
     <form className="lr-sheet" onSubmit={e => {
       e.preventDefault();
       run(() => startReading({ edition: info.edition, familiarity, consent: true, ...(!human && { condition }) }));
@@ -114,10 +115,15 @@ export default function Reader() {
   const [session, setSession] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const study = new URLSearchParams(window.location.search).get("study") === "1";
+  const intro = info?.invitation && !study;
   useEffect(() => {
-    readerInfo().then(value => { setInfo(value); document.title = value.title + " · Episteme"; })
+    readerInfo().then(value => {
+      setInfo(value);
+      document.title = value.invitation && !study ? "Welcome to Episteme" : value.title + " · Episteme";
+    })
       .catch(e => setError(e.message));
-  }, []);
+  }, [study]);
   async function run(fn) {
     if (busy) return;
     setBusy(true);
@@ -127,12 +133,17 @@ export default function Reader() {
     finally { setBusy(false); }
   }
   return <div className="lr-reader">
-    <header><strong>Episteme</strong><span>Learn</span>
-      <span>{info?.kind === "human" ? "Private study" : info?.kind === "simulation" ? "Simulation" : "Local demo"}</span>
+    <header><strong>Episteme</strong>{info && !intro && <span>Learn</span>}
+      <span>{info && !intro && (info.kind === "human" ? "Private study" : info.kind === "simulation" ? "Simulation" : "Local demo")}</span>
       <ThemeToggle />
     </header>
     {error && <div role="alert">{error}</div>}
-    {!info ? !error && <p>Opening investigation…</p> :
+    {!info ? !error && <p>Opening Episteme…</p> :
+      intro ? <main className="lesson">
+        <StartHere href="/practice?start=1" invitation={info.invitation}>
+          <a href="/read?study=1">Open the study demo or resume with a code</a>
+        </StartHere>
+      </main> :
       !session ? <Welcome info={info} run={run} busy={busy} /> :
       session.questions ? <Session session={session} run={run} busy={busy} /> :
       <Receipt session={session} />}

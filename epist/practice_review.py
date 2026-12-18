@@ -125,6 +125,9 @@ def replay(bundle, head, pack, *, blind=False, grades=None):
     _require(not (blind and grades is not None), "Choose either blind export or review import")
     events = _events(bundle, head)
     start = events[0]
+    walkthrough = start["data"].get("walkthrough")
+    _require(walkthrough is None or type(walkthrough) is bool, "Invalid walkthrough flag")
+    _require(not walkthrough or start["mode"] == "B", "Walkthrough leads to guided reading only")
     transfer = _transfer(pack, start["edition"])
     phases = {e["kind"]: e for e in events}
     data = _answer(phases["answer"]["data"])
@@ -137,6 +140,7 @@ def replay(bundle, head, pack, *, blind=False, grades=None):
     axes = packet["review"] if grades is None else _join(packet, grades)
     end = phases["answer"]["ms"]
     return dict(head=head, edition=start["edition"], mode=start["mode"], skipped=skipped,
+                after_walkthrough=walkthrough,
                 help=data["help"], confidence=None if skipped else data["confidence"],
                 assistance="skipped" if skipped else ("help_reported" if data["help"] else "no_help_reported"),
                 elapsed_ms=end - start["ms"], transfer_ms=end - phases["transfer"]["ms"],

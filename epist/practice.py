@@ -57,6 +57,40 @@ def seal(item):
     return dict(item, edition=study.edition_id(item))
 
 
+def _opening(opening, columns):
+    """Show the situation first. Reserve the editor's explanations for the lesson."""
+    def text(entry, *keys):
+        if not isinstance(entry, dict) or not entry.keys() >= set(keys):
+            raise ValueError("Missing story fields")
+        return _fields(entry, *keys)
+
+    intro = text(opening, "title", "setting", "first", "second", "invitation")
+    story = text(opening, "context_title", "context", "contrast", "pivot", "pivot_text",
+                 "takeaway", "next_question")
+    views = opening.get("views")
+    if not isinstance(views, list) or len(views) != 2:
+        raise ValueError("Expected two interpretations")
+    story["views"] = [text(v, "claim", "label", "meaning", "result", "detail") for v in views]
+    claims = {v["claim"] for v in story["views"]}
+    if len(claims) != 2 or not claims.issubset(columns):
+        raise ValueError("Choose two distinct claims from the comparison")
+
+    if "groups" in opening:
+        groups = opening["groups"]
+        if not isinstance(groups, list) or len(groups) != 3:
+            raise ValueError("Expected three groups")
+        story["groups"] = []
+        for group in groups:
+            label = text(group, "label")
+            count = group.get("count")
+            if type(count) is not int or count < 1:
+                raise ValueError("Expected a positive whole number per group")
+            story["groups"].append(dict(**label, count=count))
+        if sum(g["count"] for g in story["groups"]) > 30:
+            raise ValueError("Story diagrams allow at most 30 items")
+    return intro, story
+
+
 def project(item):
     edition = item["edition"]
     if edition != study.edition_id({k: v for k, v in item.items() if k != "edition"}):
@@ -97,6 +131,8 @@ def project(item):
     reading.update(steps=steps, cases=rows, contrast=[] if ties else indices, compare=columns)
     explanation = dict(reading=reading, focus=focus, selected=indices, history=history,
                        **_fields(item, "teaching_note", "teach"))
+    if "opening" in item:
+        start["opening"], explanation["story"] = _opening(item["opening"], columns)
     transfer = _fields(item["transfer"], "prompt")
     lesson._text(item["transfer"], "rubric")
     if transfer["prompt"] in {row["facts"] for row in rows}:

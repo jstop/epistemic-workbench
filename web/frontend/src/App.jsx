@@ -6,6 +6,7 @@ import InspectPanel from "./components/InspectPanel.jsx";
 import AnalysisPanel from "./components/AnalysisPanel.jsx";
 import SummaryPanel from "./components/SummaryPanel.jsx";
 import LearnPanel from "./components/LearnPanel.jsx";
+import { StartHere } from "./components/StartHere.jsx";
 import SourcesPanel from "./components/SourcesPanel.jsx";
 import StatusStrip from "./components/StatusStrip.jsx";
 import BelievePanel from "./components/BelievePanel.jsx";
@@ -36,6 +37,9 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null);
   const [highlightIds, setHighlightIds] = useState([]);
   const [panel, setPanel] = useState(params.get("tab") || "summary");
+  const [showWelcome, setShowWelcome] = useState(
+    () => !window.location.search || params.get("tab") === "learn"
+  );
   // The four questions. ?view=believe|argue|trace|patterns; ?ws=/&tab= imply argue.
   const [view, setView] = useState(params.get("view") || "argue");
   const [believeFilter, setBelieveFilter] = useState(null);
@@ -272,6 +276,22 @@ export default function App() {
   ];
   const page = { flex: 1, minHeight: 0, overflow: "auto", padding: "32px 40px" };
   const pageInner = { maxWidth: "1080px", margin: "0 auto" };
+
+  // Only the read-only demo has a companion practice reader. Leave all
+  // other author tools and explicit graph links alone.
+  if (showWelcome && view === "argue" && workspaceInfo?.preview_only &&
+      /^https?:\/\//.test(workspaceInfo.practice_url)) {
+    const start = new URL(workspaceInfo.practice_url);
+    start.searchParams.set("start", "1");
+    return <div className="lr-reader">
+      <header><strong>Episteme</strong><span /><ThemeToggle /></header>
+      <main className="lesson">
+        <StartHere href={start.href} invitation={workspaceInfo.invitation}>
+          <button className="lr-link" onClick={() => setShowWelcome(false)}>Open the full Workbench</button>
+        </StartHere>
+      </main>
+    </div>;
+  }
 
   return (
     <div className="app-shell" style={{

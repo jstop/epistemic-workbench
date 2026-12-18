@@ -1,0 +1,77 @@
+.first-home, .first-story {
+  max-width: 690px;
+  margin: 0 auto;
+  padding: clamp(12px, 4vh, 52px) 0 40px;
+  font-size: 18px;
+  line-height: 1.58;
+}
+.first-home h1, .first-story h1 { font-size: clamp(34px, 5.4vw, 52px); margin: 0 0 22px; }
+.first-home .first-lead, .first-story .first-lead { font-size: clamp(19px, 2.2vw, 22px); line-height: 1.48; }
+.first-home > p, .first-story > p { margin: 14px 0; }
+.first-home .first-invitation {
+  margin: clamp(24px, 4vh, 40px) 0 18px;
+  padding: clamp(19px, 4vw, 30px);
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 14px rgb(0 0 0 / 3%);
+}
+.first-home .first-invitation h2 { font-size: clamp(24px, 3.3vw, 29px); margin: 0 0 10px; }
+.first-invitation p { color: var(--text-2); font-size: 17px; margin: 10px 0 22px; }
+.first-start { display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; }
+.first-start > span, .first-more { color: var(--text-2); font-size: 14px; }
+.first-start a.lr-primary {
+  display: inline-flex; gap: 22px; align-items: center; justify-content: center;
+  border-radius: 8px; padding: 13px 22px; min-height: 50px;
+  font-weight: 650; font-size: 17px; text-decoration: none;
+}
+.first-start a.lr-primary:hover { box-shadow: 0 0 0 3px var(--accent); }
+.first-start a span { font-size: 22px; line-height: 1; }
+.first-more > * { margin-top: 18px; }
+.first-more summary { width: fit-content; font-weight: 550; }
+.first-more .first-alt { display: block; }
+.first-nav, .first-controls { display: flex; align-items: center; justify-content: space-between; margin: 0 0 22px; }
+.first-nav { color: var(--text-2); font-size: 14px; }
+.first-story h1:focus { outline: none; }
+.first-voices { margin: 26px 0; display: grid; gap: 14px; }
+.first-voices blockquote {
+  padding: 18px 22px; margin: 0 8% 0 0; line-height: 1.4; text-wrap: pretty;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 5px 16px 16px;
+  font-size: clamp(20px, 3vw, 24px);
+}
+.first-voices blockquote + blockquote { margin: 0 0 0 8%; background: var(--tint); border-radius: 16px 5px 16px 16px; }
+.first-groups {
+  display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 18px;
+  margin: 26px 0; padding: 22px 12px; background: var(--surface); list-style: none;
+  font-size: 15px; border: 1px solid var(--border); border-radius: 12px;
+}
+.first-groups li { text-align: center; }
+.first-groups span { display: flex; gap: 6px; justify-content: center; margin: 4px 0 12px; flex-wrap: wrap; }
+.first-groups i { width: 20px; height: 20px; border-radius: 50%; background: var(--green); }
+.first-groups li:nth-child(2) i { background: var(--orange); }
+.first-groups li:nth-child(3) i { background: transparent; border: 2px dashed var(--text-3); }
+.first-story .lr-actions > button { min-height: 44px; font-size: 15px; }
+.first-story .lr-sheet > p:first-child { margin-top: 0; }
+.first-story .lr-sheet > h2 { margin: 16px 0 6px; }
+.first-story .lr-citation { margin-bottom: 0; }
+.first-story details[open] + .lr-muted { display: none; }
+.first-story .first-controls { margin-top: 28px; }
+.first-story .first-controls button:only-child { margin-left: auto; }
+.first-recap { padding: 4px 20px; border-left: 3px solid var(--accent); background: var(--surface); margin: 24px 0; }
+@media (max-width: 540px) {
+  .first-home, .first-story { font-size: 16px; padding-top: 0; }
+  .first-home .first-invitation p { font-size: 16px; }
+  .first-start a.lr-primary { width: 100%; }
+  .first-start { justify-content: center; }
+  .first-groups { font-size: 13px; gap: 10px; }
+  .first-groups i { width: 15px; height: 15px; }
+  .first-voices blockquote { padding: 14px 16px; }
+  .first-story .lr-actions > button { padding-inline: 12px; }
+}
+@media (max-width: 540px) and (max-height: 720px) {
+  .first-nav, .first-story h1, .first-home h1 { margin-bottom: 12px; }
+  .first-story .first-lead, .first-home .first-lead { font-size: 18px; line-height: 1.4; }
+  .first-voices { margin: 16px 0; gap: 10px; }
+  .first-voices blockquote { font-size: 19px; padding: 12px 14px; }
+  .first-story .first-controls { margin-top: 14px; }
+}

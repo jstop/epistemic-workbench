@@ -14,6 +14,14 @@ This is the design record for the experimental **Private practice** path. The [A
 | [Experiment design](experiments.md) | Matched comparisons, measurements, falsification and human safeguards |
 | [Reviewing a private record](review.md) | Verify a receipt, generate a blind packet and join independent judgments |
 
+## A first visit
+
+Start with the reader's problem. What would it take to check someone else's answer? Name a concrete disagreement and explain why it is worth following. A single **Start here** action leads to the situation, shared facts, contrasting interpretations and a conclusion with its limits. The example uses read-only requests. No code, prediction, choice of method or agreement is required. **Browse the investigations** and **Practice options** remain available.
+
+An editor may add an `opening` before sealing a practice entry. Use the [synthetic example](../../tests/test_practice.py) as a template. The first entry supplies the welcome invitation. Its opening presents a setting and two illustrative voices. Keep outcomes and source commentary in the lesson. Each view must reference a distinct claim from the comparison. An optional three-group diagram shows counts. Distinguish the dialogue from quoted material. Review the prose for accuracy, assumed knowledge and unintended clues.
+
+With an opening configured, the demo's `/`, `/practice` and `/read` lead to the welcome. `/read?study=1` opens the study demonstration directly. On the matching read-only author preview, setting `EPIST_PRACTICE_INVITATION` to the first entry's invitation alongside `EPIST_PRACTICE_URL` enables the same opening on the root and Learn links. **Open the full Workbench** returns to the author tools. Keep the private pack off the author frontend. Keep assigned readers away from this example before an independent test.
+
 ## Run an exercise
 
 Use the [reader setup](../../KNOWLEDGE_TRANSFER.md#reproduce-locally) with a private workspace and guide. Build the frontend once. In a **demo-only** environment, give the reader the absolute path of a locally authored JSON list of sealed entries. Set `EPIST_PRACTICE_URL=http://127.0.0.1:8112/practice` on a matching author preview to show the link in Learn.

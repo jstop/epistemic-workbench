@@ -403,6 +403,9 @@ def create_workspace(body: WorkspaceCreate):
 @app.get("/api/workspaces/{name}")
 def workspace_info(name: str, s: Store = Depends(get_store)):
     """Get workspace metadata: branch, stats, current thesis."""
+    preview = os.environ.get("EPIST_PREVIEW_ONLY") == "1"
+    practice = os.environ.get("EPIST_PRACTICE_URL") if preview else None
+    invitation = os.environ.get("EPIST_PRACTICE_INVITATION") if practice else None
     thesis_text = ""
     thesis_id = ""
     for cid, c in s.claims.items():
@@ -413,7 +416,8 @@ def workspace_info(name: str, s: Store = Depends(get_store)):
     return {
         "name": name,
         "home": str(s.home),
-        "preview_only": os.environ.get("EPIST_PREVIEW_ONLY") == "1",
+        "preview_only": preview,
+        **({"practice_url": practice, "invitation": invitation} if invitation else {}),
         "is_git": s.is_git_repo(),
         "branch": s.git_current_branch() if s.is_git_repo() else "",
         "thesis_text": thesis_text,

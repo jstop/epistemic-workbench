@@ -27,6 +27,7 @@ References point to [P1–P8](primary.md), [S1–S15](adjacent.md), [J1–J9](pr
 | R8 · Control one's own record | S11, S14, J6 | ADR 01, 05–06. The practice tab has no identity requirement or response endpoint. Support local export, revision and clearing. | Inspect traffic, replay against an independent receipt, then change a field or truncate the log. Keep exports out of public repos. |
 | R9 · Preserve collaboration without enforced consensus | P7, S12, S14, J4–6 | ADR 06. Reuse [signed review](../../PEER_REVIEW.md) separately from practice. | Two independent keys, a pending objection and a third observer. A later trial must distinguish new information from conformity. |
 | R10 · Minimize cost subject to quality | P2, P4, P6, P8, S6, S10, S13 | ADR 03–05. Keep attempt, effort, uncertainty, evidence and independent reasoning visible. | Compare distributions per [protocol](experiments.md). Reject a faster intervention if independent quality is worse beyond an agreed margin. |
+| R11 · Make the beginning discoverable | First-use feedback, P2 | Explain the purpose and the concrete disagreement before any specialist question. Offer a single starting action and optional access to other paths. | Verify visibility without scrolling, both interpretations and a way back. If new readers still ask where to start or why the example matters, revise the opening. |
 
 ## Dependency-aware backlog
 
@@ -34,6 +35,7 @@ References point to [P1–P8](primary.md), [S1–S15](adjacent.md), [J1–J9](pr
 |---|---|---|---|
 | P0 · Preserve baseline | Frozen inputs | Reproduce the deterministic audit, A/B reader, signed correction, history replay and blind export with temporary stores. | Automated |
 | P0 · Private practice | Baseline | Two investigation types, five self-selected approaches, a contestable rule match, private revision, original response retained, independent packet with no stance field. | Automated |
+| P0 · First visit | Practice and source links | Open old and new demo links. Reach a cited distinction without a form, account or recorded attempt. Separately observe whether a first-time visitor can explain why the example was selected and find both accounts unaided. | Browser checks passed. Human usability check pending |
 | P0 · Independent materials audit | Practice | A separate reviewer verifies anchors, omitted alternatives, history wording, response burden, position symmetry and transfer novelty. Resolve or exclude ambiguous items. | Next |
 | P0 · Assigned A/B feasibility | Baseline, source audit, consent and approved data arrangements | Report allocation, deviations, interruptions, missingness, reviewer agreement and timed seven-day returns. Document any unusable tasks. No power claim from feasibility. | Awaiting authorized readers |
 | P1 · Mechanism trial | Materials audit and feasibility findings | Implement matched ordering control, fixed assignment, assistance exposure events, first-attempt denominators and fresh delayed cases for one comparison. Freeze registration and test by rehearsal before enrollment. | Proposed |

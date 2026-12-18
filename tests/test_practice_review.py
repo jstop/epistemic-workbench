@@ -54,6 +54,17 @@ def test_blind_packet_and_descriptive_join(mode):
         assert secret not in result
 
 
+def test_walkthrough_context_is_descriptive_only():
+    assert review.replay(*history("B"), PACK)["after_walkthrough"] is None
+    for flag in (False, True):
+        export, head = history("B", overrides={1: {"data": {"walkthrough": flag}}})
+        assert review.replay(export, head, PACK)["after_walkthrough"] is flag
+        assert "after_walkthrough" not in review.replay(export, head, PACK, blind=True)
+    for mode, flag in (("D", True), ("B", "yes")):
+        with pytest.raises(ValueError):
+            review.replay(*history(mode, overrides={1: {"data": {"walkthrough": flag}}}), PACK)
+
+
 def test_skip_is_missing_and_help_is_self_reported():
     kinds = ["start", "lesson", "transfer", "answer"]
     export, head = history("A", kinds=kinds, answer=dict(ANSWER, skipped=True, confidence=None))

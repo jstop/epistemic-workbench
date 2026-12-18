@@ -3,6 +3,7 @@ import { practiceCases, practiceStage } from "../api.js";
 import { record, suggest } from "../practice.js";
 import { ThemeToggle } from "./ThemeToggle.jsx";
 import Lesson from "./Lesson.jsx";
+import { FirstStory, StartHere } from "./StartHere.jsx";
 import "./Practice.css";
 
 const modes = {
@@ -13,19 +14,9 @@ const modes = {
   E: ["Teach it back", "Reconstruct the argument after the guided reading."],
 };
 
-function Choose({ items, begin, busy }) {
+function PracticeOptions({ items, begin, busy }) {
   const [mode, choose] = useState("D");
   return <>
-    <div className="lr-tag">Private practice</div>
-    <h1>What would change your mind?</h1>
-    <p className="lr-lead">Try a case, check the reasoning and apply it to a new situation. You can understand a position and still reject it.</p>
-    <div className="pp-grid">{items.map(item => <article key={item.edition} className="lr-sheet">
-      <div className="lr-tag">{item.topic}</div>
-      <h2>{item.question}</h2>
-      <p>{item.situation}</p>
-      <button className="lr-primary" disabled={busy} onClick={() => begin(item, mode)}>
-        Start {item.topic.split(" · ")[0]} →</button>
-    </article>)}</div>
     <section className="pp-choice">
       <label>How would you like to explore?
         <select disabled={busy} value={mode} onChange={e => choose(e.target.value)}>
@@ -34,8 +25,33 @@ function Choose({ items, begin, busy }) {
       </label>
       <p>{modes[mode][1]}</p>
     </section>
-    <footer>Your responses stay in this tab unless you download them. Refreshing clears the session. This is a self-selected exercise, separate from the study. <a href="/read">Open the reader</a></footer>
+    <div className="pp-grid">{items.map(item => <article key={item.edition} className="lr-sheet">
+      <div className="lr-tag">{item.topic}</div>
+      <h2>{item.question}</h2>
+      <p>{item.situation}</p>
+      <button className="lr-primary" disabled={busy} onClick={() => begin(item, mode)}>
+        Start {item.topic.split(" · ")[0]} →</button>
+    </article>)}</div>
+    <footer>Your responses stay in this tab unless you download them. Refreshing clears the session. <a href="/read?study=1">Open the study demo</a></footer>
   </>;
+}
+
+function Choose(props) {
+  const { items } = props;
+  if (!items[0].opening) return <PracticeOptions {...props} />;
+  return <StartHere href="/practice?start=1" invitation={items[0].opening.invitation}>
+    <details>
+      <summary>Browse the investigations</summary>
+      {items.map((entry, i) => entry.opening && <div className="first-alt" key={entry.edition}>
+        <a href={"/practice?start=" + (i + 1)}>{entry.opening.title}</a>
+        {i > 0 && <p>{entry.opening.invitation}</p>}
+      </div>)}
+    </details>
+    <details>
+      <summary>Practice options</summary>
+      <PracticeOptions {...props} />
+    </details>
+  </StartHere>;
 }
 
 function Predict({ item, complete, busy }) {
@@ -260,10 +276,23 @@ export default function Practice() {
   const [events, update] = useState([]);
   const start = useRef(0);
   const { stage, item, mode, material, question } = state;
-  useEffect(() => { practiceCases().then(loaded).catch(e => warn(e.message)); }, []);
+  useEffect(() => {
+    document.title = "Welcome to Episteme";
+    run(async () => {
+      const cases = await practiceCases();
+      const index = Number(new URLSearchParams(window.location.search).get("start")) - 1;
+      const selected = cases[index];
+      if (selected?.opening) {
+        const material = await practiceStage(selected.edition, "lesson");
+        move({ stage: "story", item: selected, material });
+      }
+      loaded(cases);
+    });
+  }, []);
   function move(next) { show(next); window.scrollTo(0, 0); }
   function clear() {
     if (window.confirm("Clear this tab’s responses? Copies you downloaded will remain.")) {
+      window.history.replaceState(null, "", "/practice");
       update([]); warn(""); move({ stage: "choose" });
     }
   }
@@ -275,19 +304,19 @@ export default function Practice() {
     warn(""); working(true);
     try { await f(); } catch (e) { warn(e.message); } finally { working(false); }
   }
-  async function read(item, mode, predictions) {
-    const material = await practiceStage(item.edition, "lesson");
+  async function read(item, mode, predictions, existing) {
+    const material = existing || await practiceStage(item.edition, "lesson");
     const route = mode === "D" ? suggest(material, predictions.values) : { first: material.reading.steps[0].claim };
     if (predictions) add("predict", predictions, item, mode);
     add("lesson", route, item, mode);
     move({ item, mode, material, stage: "lesson" });
   }
-  function begin(item, mode) {
+  function begin(item, mode, existing) {
     start.current = performance.now();
     update([]);
-    add("start", { topic: item.topic }, item, mode);
+    add("start", { topic: item.topic, walkthrough: !!existing }, item, mode);
     if (["C", "D"].includes(mode)) move({ item, mode, stage: "predict" });
-    else run(() => read(item, mode));
+    else run(() => read(item, mode, undefined, existing));
   }
   function transfer(teaching) {
     run(async () => {
@@ -298,15 +327,19 @@ export default function Practice() {
     });
   }
   return <div className="lr-reader">
-    <header><strong>Episteme</strong><span>Private practice</span>
+    <header><strong>Episteme</strong>{mode && <span>Private practice</span>}
       <span>{mode && modes[mode][0]}</span>
-      {item && stage !== "record" && <button disabled={busy} className="nav-tab" onClick={clear}>Clear</button>}
+      {mode && stage !== "record" && <button disabled={busy} className="nav-tab" onClick={clear}>Clear</button>}
       <ThemeToggle />
     </header>
     {error && <div role="alert">{error}</div>}
     <main className="lesson pp-main">
-      {stage !== "choose" && <div className="lr-tag">{item.topic} · {stage === "transfer" ? "Reading closed" : stage}</div>}
+      {!items.length && !error && <p role="status">Opening Episteme…</p>}
+      {error && !items.length && <a href="/practice">Back to start</a>}
+      {mode && <div className="lr-tag">{item.topic} · {stage === "transfer" ? "Reading closed" : stage}</div>}
       {stage === "choose" && !!items.length && <Choose items={items} begin={begin} busy={busy} />}
+      {stage === "story" && <FirstStory item={item} material={material} busy={busy}
+        explore={() => begin(item, "B", material)} />}
       {stage === "predict" && <Predict item={item} complete={data => run(() => read(item, mode, data))} busy={busy} />}
       {stage === "lesson" && <Reading material={material} mode={mode} events={events} add={add} busy={busy}
         next={() => mode === "E" ? move({ ...state, stage: "teach" }) : transfer()} />}

@@ -44,6 +44,74 @@ def write_pack(path, *items):
     return path
 
 
+@pytest.fixture
+def opening():
+    return dict(
+        title="Getting home", setting="Two hikers disagree at a fork.",
+        first="Take the shortcut.", second="Stay in the valley.",
+        invitation="See the two routes", context_title="The trail map",
+        context="The valley follows a river.", contrast="The shortcut crosses a hill.",
+        pivot="Look at the climb", pivot_text="It takes longer to climb a steep hill.",
+        takeaway="The shortest path can be harder.", next_question="How steep is the hill?",
+        views=[
+            dict(claim="distance", label="Distance", meaning="Length of trail",
+                 result="Shortcut", detail="One mile.", notes=PRIVATE),
+            dict(claim="slope", label="Slope", meaning="Grade of trail",
+                 result="Valley", detail="Level ground."),
+        ],
+        groups=[dict(label="Flat", count=12, notes=PRIVATE), dict(label="Uphill", count=9),
+                dict(label="Downhill", count=9)],
+        rubric=PRIVATE,
+    )
+
+
+def test_story_reveals_only_the_setting_before_the_lesson(bundle, overlay, opening, tmp_path):
+    old_start, old_lesson, _ = practice.project(practice.seal(overlay))
+    assert "opening" not in old_start and "story" not in old_lesson
+    overlay["opening"] = opening
+    path = write_pack(tmp_path / "practice.json", overlay)
+    client = TestClient(reader.reader_app(*bundle, practice_path=path), base_url=LOCAL)
+    assert client.get("/", follow_redirects=False).headers["location"] == "/practice"
+    info = public(client.get("/api/read"))
+    assert info["invitation"] == opening["invitation"] and opening["takeaway"] not in json.dumps(info)
+    start, = public(client.get(API))
+    assert start["edition"] != old_start["edition"]
+    assert start["opening"] == {k: opening[k] for k in ("title", "setting", "first", "second", "invitation")}
+    assert "story" not in start and opening["takeaway"] not in json.dumps(start)
+    url = f"{API}/{start['edition']}"
+    story = public(client.get(url + "/lesson"))["story"]
+    assert set(story) == {"context_title", "context", "contrast", "pivot", "pivot_text",
+                          "takeaway", "next_question", "views", "groups"}
+    assert [v["claim"] for v in story["views"]] == ["distance", "slope"]
+    assert story["groups"][0] == {"label": "Flat", "count": 12}
+    assert public(client.get(url + "/transfer")) == {"prompt": overlay["transfer"]["prompt"]}
+    del opening["groups"]
+    _, explanation, _ = practice.project(practice.seal(argument_overlay(overlay)))
+    assert "groups" not in explanation["story"]
+
+
+def test_invalid_story_cannot_be_served(overlay, opening):
+    for edit in (
+        lambda o: o.pop("setting"),
+        lambda o: o.update(invitation=" "),
+        lambda o: o.update(context=None),
+        lambda o: o["views"].pop(),
+        lambda o: o["views"][0].update(claim="slope"),
+        lambda o: o["views"][0].update(claim="unknown"),
+        lambda o: o["views"][1].update(meaning=" "),
+        lambda o: o["groups"].pop(),
+        lambda o: o["groups"][0].update(label=""),
+        lambda o: o["groups"][0].update(count=13),
+        lambda o: o["groups"][0].update(count=0),
+        lambda o: o["groups"][0].update(count=True),
+        lambda o: o["groups"][0].update(count=1.5),
+    ):
+        invalid = deepcopy(opening)
+        edit(invalid)
+        with pytest.raises(ValueError):
+            practice.project(practice.seal(dict(overlay, opening=invalid)))
+
+
 def test_minimum_common_diagnostic_and_equivalent_alternatives():
     # Each column can be taught by one positive label. A common test needs three.
     rows = ["1000", "0100", "0010", "0001"]

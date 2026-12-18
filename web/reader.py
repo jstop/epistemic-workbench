@@ -42,10 +42,12 @@ def reader_app(store, guide, db, kind="demo", practice_path=None):
 
     # Practice is opt-in, even on the demo server. Never expose it alongside
     # a human study. All practice requests are identical for a given edition.
+    invitation = None
     if practice_path:
         if kind != "demo":
             raise ValueError("Keep practice separate from study sessions")
         pack = practice.load_pack(practice_path, reading)
+        invitation = next(iter(pack.values()))[0].get("opening", {}).get("invitation")
 
         @app.get("/practice")
         def practice_index():
@@ -76,7 +78,7 @@ def reader_app(store, guide, db, kind="demo", practice_path=None):
 
     @app.get("/")
     def home():
-        return RedirectResponse("/read")
+        return RedirectResponse("/practice" if practice_path else "/read")
 
     @app.get("/read")
     def index():
@@ -85,7 +87,8 @@ def reader_app(store, guide, db, kind="demo", practice_path=None):
     @app.get("/api/read")
     def info():
         return dict(kind=kind, title=reading["title"], topic=reading["topic"],
-                    count=len(guide["immediate"]), edition=edition, **({"practice": True} if practice_path else {}))
+                    count=len(guide["immediate"]), edition=edition, **({"practice": True} if practice_path else {}),
+                    **({"invitation": invitation} if invitation else {}))
 
     def payload(token, state):
         phase = state["phase"]

@@ -19,6 +19,8 @@ python -m epist.practice_review "$record" --head "$receipt" --pack "$pack" --bli
 
 Proceed only after a successful exit. The verifier hashes the exact UTF-8 messages, checks links, mode-specific phase order, elapsed times and answer shape, compares the final digest with the receipt and checks the edition against the sealed private pack. This can detect a changed or shortened record against a trusted receipt. A reader could generate another chain from scratch. There is no signature, independent clock, identity proof or verification of outside assistance.
 
+In the descriptive report, `after_walkthrough` identifies a guided reading opened directly from the introductory example. False identifies a direct practice start. Null means the older record lacks the flag. This describes navigation. It cannot rule out prior exposure or prove learning. Timing starts on entry to practice and excludes the example. This field stays out of blind review.
+
 ## Review without seeing the condition
 
 Give an independent reviewer only `blind.json`. It contains the receipt for matching, the prompt, private rubric, submitted response and reason, skip indicator and a blank `review` object. Skipped text is suppressed. Free text can reveal the reader's stance, identity or mode. Inspect for accidental disclosures before sharing and record any loss of blinding privately. Withhold the summary until grades are locked.
