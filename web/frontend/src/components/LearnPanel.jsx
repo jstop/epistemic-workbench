@@ -20,6 +20,7 @@ export default function LearnPanel({ workspace, ...trail }) {
       {Object.entries({ B: "Guided reading", A: "Written brief", graph: "Full investigation" }).map(([key, label]) =>
         <button key={key} aria-pressed={key === mode} onClick={() => select(key)}>{label}</button>)}
       {/^https?:\/\//.test(preview.reader) && <a href={preview.reader} target="_blank" rel="noreferrer">Open reader ↗</a>}
+      {/^https?:\/\//.test(preview.practice) && <a href={preview.practice} target="_blank" rel="noreferrer">Private practice ↗</a>}
       {/^https?:\/\//.test(preview.review) && <a href={preview.review} target="_blank" rel="noreferrer">Peer review ↗</a>}
     </div>}
     {!preview || mode === "graph"

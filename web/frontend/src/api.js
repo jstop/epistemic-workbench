@@ -87,6 +87,8 @@ export const startReading = (body) => post("/read/start", body);
 export const resumeReading = (token) => post("/read/resume", { token });
 export const submitReading = (body) => post("/read/submit", body);
 export const peerInfo = () => request("/peer");
+export const practiceCases = () => request("/practice");
+export const practiceStage = (edition, stage) => request(`/practice/${edition}/${stage}`);
 export const demoInvite = (role) => post("/peer/demo", { role });
 export const readNonce = () => post("/peer/nonce", {});
 export const readReview = (body) => post("/peer/read", body);

@@ -13,6 +13,7 @@ document.documentElement.dataset.theme = (() => {
 
 // The study has its own server. Never mount App or prefetch author data here.
 const page = window.location.pathname === "/read" ? import("./components/Reader.jsx")
+  : window.location.pathname === "/practice" ? import("./components/Practice.jsx")
   : window.location.pathname === "/review" ? import("./components/PeerRoom.jsx")
   : import("./App.jsx");
 page.then(({ default: Page }) => ReactDOM.createRoot(document.getElementById("root")).render(<Page />));

@@ -9,10 +9,10 @@ from pathlib import Path
 import secrets
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from epist import lesson, paths, study
+from epist import lesson, paths, practice, study
 from epist.auth import BearerAuthMiddleware, valid_workspace_name
 from epist.store import Store
 
@@ -25,10 +25,10 @@ def create_app():
         raise ValueError("Invalid workspace")
     root = Path(os.environ.get("EPIST_WORKSPACES", paths.WORKSPACES))
     return reader_app(Store(root / name), guide, Path(os.environ["EPIST_STUDY_DB"]),
-                      os.environ.get("EPIST_STUDY_KIND", "demo"))
+                      os.environ.get("EPIST_STUDY_KIND", "demo"), os.environ.get("EPIST_PRACTICE"))
 
 
-def reader_app(store, guide, db, kind="demo"):
+def reader_app(store, guide, db, kind="demo", practice_path=None):
     if kind not in ("demo", "simulation", "human"):
         raise ValueError("Invalid study kind")
     reading = lesson.project(store, guide)
@@ -40,8 +40,34 @@ def reader_app(store, guide, db, kind="demo"):
     if dist.is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"))
 
+    # Practice is opt-in, even on the demo server. Never expose it alongside
+    # a human study. All practice requests are identical for a given edition.
+    if practice_path:
+        if kind != "demo":
+            raise ValueError("Keep practice separate from study sessions")
+        pack = practice.load_pack(practice_path, reading)
+
+        @app.get("/practice")
+        def practice_index():
+            return FileResponse(dist / "index.html")
+
+        @app.get("/api/practice")
+        def situations():
+            return [entry[0] for entry in pack.values()]
+
+        @app.get("/api/practice/{digest}/{stage}")
+        def material(digest: str, stage: str):
+            if digest not in pack or stage not in ("lesson", "transfer"):
+                raise HTTPException(404, "Unknown practice material")
+            return pack[digest][1 if stage == "lesson" else 2]
+
     @app.middleware("http")
     async def privacy(request, call_next):
+        if practice_path:
+            origin = request.headers.get("origin")
+            if (request.url.hostname not in ("127.0.0.1", "localhost", "::1")
+                    or origin and origin != f"{request.url.scheme}://{request.url.netloc}"):
+                return JSONResponse({"detail": "Open practice directly on loopback"}, status_code=403)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -59,7 +85,7 @@ def reader_app(store, guide, db, kind="demo"):
     @app.get("/api/read")
     def info():
         return dict(kind=kind, title=reading["title"], topic=reading["topic"],
-                    count=len(guide["immediate"]), edition=edition)
+                    count=len(guide["immediate"]), edition=edition, **({"practice": True} if practice_path else {}))
 
     def payload(token, state):
         phase = state["phase"]

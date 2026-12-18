@@ -1,8 +1,12 @@
 # Learn and the private reader
 
-The aim is to reduce the time someone needs to reach a defensible judgment while preserving their ability to disagree. A quick correct guess is weak evidence of understanding. Ask for the rule, its basis, what would reverse the decision and what the record leaves open.
+Minimize the cost of acquiring justified understanding without sacrificing its quality. Transfer understanding without requiring allegiance to a conclusion. A justified refutation can demonstrate understanding. A quick correct guess is weak evidence. Ask for the rule, its basis, what would reverse the decision and what the record leaves open.
+
+See the [architecture and evidence register](docs/transfer/README.md), [experiment design](docs/transfer/experiments.md) and [requirements and delivery gates](docs/transfer/roadmap.md). The original A/B protocol below remains a separate study.
 
 ## Ways to examine an investigation
+
+**Private practice** is a separate, opt-in path at `/practice` on a configured demo reader. Try contrasting cases before an explanation, change a suggested starting point or teach the argument back. Close the reading to try an unfamiliar case. Save a private receipt or clear the session. [Offline review](docs/transfer/review.md) separates the reader's stated judgment from their explanation.
 
 **Argue → Learn** works on any workspace. Try `?ws=NAME&tab=learn`. Follow a premise or assumption, inspect a recorded passage, look at objections, jump to another claim or ask which conclusions depend directly on the selected item. A dependency indicates what to recheck. The truth of other arguments may be unchanged. Inspect, Analysis and the original graph remain available. Review status and confidence belong to the authoring tools.
 

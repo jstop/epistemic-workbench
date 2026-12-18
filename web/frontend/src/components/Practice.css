@@ -1,0 +1,34 @@
+.pp-main { padding: 12px 0 42px; }
+.pp-main > .lr-tag { margin-bottom: 15px; }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(315px,100%),1fr)); gap: 20px; margin: 28px 0 20px; }
+.pp-grid article { display: flex; align-items: flex-start; flex-direction: column; }
+.pp-grid article h2 { margin: 14px 0 0; }
+.pp-grid article p { margin: 14px 0 24px; flex: 1; }
+.pp-grid fieldset p { margin-top: 0; }
+.pp-grid fieldset .lr-option { margin: 6px 0; }
+.pp-choice { display: flex; column-gap: 26px; flex-wrap: wrap; align-items: center; }
+.pp-choice label { min-width: min(100%,310px); }
+.pp-choice p { font-size: 15px; flex: 1; min-width: min(100%,250px); color: var(--text-2); }
+.pp-main > details, .pp-main > form > details, .pp-narrow > details { padding: 14px 0; border-block-start: 1px solid var(--border); font-size: 16px; }
+.pp-main details[open] > summary { margin-bottom: 12px; }
+.pp-main .pp-suggestion { border-top: 3px solid var(--accent); margin-bottom: 20px; }
+.pp-suggestion details { margin: 10px 0; }
+.pp-row { border-top: 1px solid var(--border); padding: 10px 0; font-size: 15px; }
+.pp-row > div { display: flex; flex-wrap: wrap; gap: 4px 22px; color: var(--text-2); }
+.pp-row b { color: var(--text); }
+.pp-history blockquote { margin: 12px 0; padding: 12px 18px; border-left: 3px solid var(--accent); background: var(--surface); }
+.pp-main .pp-next { margin-top: 18px; border-radius: 10px; padding: 14px 22px 24px; background: var(--tint); }
+.pp-narrow { max-width: 740px; margin-inline: auto; }
+.pp-narrow .lr-sheet { margin: 24px 0; }
+.pp-narrow h2 { margin-top: 30px; }
+.pp-main .pp-clear { margin: 12px 20px; }
+.pp-main .pp-narrow p, .pp-history p, .pp-suggestion p { white-space: pre-wrap; }
+.pp-main textarea { resize: vertical; }
+.pp-main .lr-code { word-break: break-all; }
+@media (max-width: 640px) {
+  .lr-reader:has(.pp-main) > header { flex-wrap: wrap; padding-block: 6px; row-gap: 2px; font-size: 13px; }
+  .pp-main { padding-top: 0; }
+  .pp-grid { gap: 12px; }
+  .pp-choice label { width: 100%; }
+  .pp-choice p { margin-top: 0; }
+}

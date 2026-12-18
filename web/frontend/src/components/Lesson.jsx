@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import "./Lesson.css";
 
 export function Citation({ step, onInspect }) {
+  if (step.position) return <div className="lr-citation">
+    <strong>{step.section}</strong>
+    <blockquote>“{step.position.text}”</blockquote>
+    <p>{step.position.status}</p>
+    <details><summary>Argument record</summary><code>{step.position.reference}</code></details>
+  </div>;
   const e = step.evidence;
   return <div className="lr-citation">
     <a href={e.url} target="_blank" rel="noreferrer">{step.section} ↗</a>
@@ -24,14 +30,15 @@ function Brief({ reading: r, onInspect }) {
   const heading = id => r.steps.find(s => s.claim === id).heading;
   return <article className="lr-brief">
     <p>{r.crux}</p>
-    {r.steps.map(s => <p key={s.claim}>{s.explanation} {s.scope} <a target="_blank" rel="noreferrer" href={s.evidence.url}>{s.section} ↗</a></p>)}
+    {r.steps.map(s => <p key={s.claim}>{s.explanation} {s.scope} {s.evidence &&
+      <a target="_blank" rel="noreferrer" href={s.evidence.url}>{s.section} ↗</a>}</p>)}
     <h2>Worked examples</h2>
     {r.cases.map(c => <p key={c.label}><strong>{c.facts}</strong>{" "}
       {c.cells.map((v, i) => <span key={i}>{heading(r.compare[i])} ({v.result.toLowerCase()}). {v.why} </span>)}
     </p>)}
     <p className="lr-muted">{comparisonNote(r)}</p>
     <p>{r.alternative}</p><p>{r.open}</p>
-    <h2>Source excerpts</h2>
+    <h2>{r.steps.some(s => s.position) ? "Argument excerpts" : "Source excerpts"}</h2>
     {r.steps.map(s => <Citation key={s.claim} step={s} onInspect={onInspect} />)}
   </article>;
 }
@@ -75,8 +82,8 @@ function readingPath(steps, goal) {
   return [...steps.filter(s => needed.has(s.claim)), ...steps.filter(s => !needed.has(s.claim))];
 }
 
-function Network({ reading: r, onInspect, onCheck, onDiscuss }) {
-  const [index, select] = useState(0);
+function Network({ reading: r, onInspect, onCheck, onDiscuss, initialClaim }) {
+  const [index, select] = useState(Math.max(0, r.steps.findIndex(s => s.claim === initialClaim)));
   const [goal, prioritize] = useState("");
   const [example, choose] = useState(r.contrast[0] ?? 0);
   const article = useRef(null);
@@ -132,14 +139,14 @@ function Network({ reading: r, onInspect, onCheck, onDiscuss }) {
   </div>;
 }
 
-export default function Lesson({ reading, condition, onInspect, onCheck, onDiscuss }) {
+export default function Lesson({ reading, condition, onInspect, onCheck, onDiscuss, initialClaim }) {
   return <div className="lesson">
     <div className="lr-tag">{reading.topic}</div>
     <h1>{reading.title}</h1>
     <p className="lr-lead">{reading.intro}</p>
     {condition === "A" ? <Brief reading={reading} onInspect={onInspect} /> : <>
       <p className="lr-crux">{reading.crux}</p>
-      <Network reading={reading} onCheck={onCheck} onInspect={onInspect} onDiscuss={onDiscuss} />
+      <Network reading={reading} onCheck={onCheck} onInspect={onInspect} onDiscuss={onDiscuss} initialClaim={initialClaim} />
     </>}
     <footer>{reading.basis} {reading.editor && <>Guide by {reading.editor}. </>}<span>Edition {reading.edition.slice(0, 10)}</span></footer>
     {condition === "A" && onCheck && <button className="lr-primary" onClick={onCheck}>Check understanding →</button>}

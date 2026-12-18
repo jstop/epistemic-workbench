@@ -13,6 +13,7 @@ function Welcome({ info, run, busy }) {
     <div className="lr-tag">{info.topic}</div>
     <h1>{info.title}</h1>
     <p className="lr-lead">Read the case, check the evidence and test your reasoning on {info.count} new questions. You can disagree with the explanation.</p>
+    {info.practice && <a href="/practice">Try a new case in private practice →</a>}
     <form className="lr-sheet" onSubmit={e => {
       e.preventDefault();
       run(() => startReading({ edition: info.edition, familiarity, consent: true, ...(!human && { condition }) }));

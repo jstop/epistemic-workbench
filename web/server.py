@@ -783,6 +783,7 @@ def lesson_preview(name: str, s: Store = Depends(get_store)):
     except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
         raise HTTPException(409, "Guide or graph changed. Review the pinned edition.") from exc
     return {"reading": reading, "reader": os.environ.get("EPIST_READER_URL"),
+            "practice": os.environ.get("EPIST_PRACTICE_URL"),
             "review": os.environ.get("EPIST_REVIEW_URL")}
 
 
