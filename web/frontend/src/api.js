@@ -86,6 +86,11 @@ export const readerInfo = () => request("/read");
 export const startReading = (body) => post("/read/start", body);
 export const resumeReading = (token) => post("/read/resume", { token });
 export const submitReading = (body) => post("/read/submit", body);
+export const peerInfo = () => request("/peer");
+export const demoInvite = (role) => post("/peer/demo", { role });
+export const readNonce = () => post("/peer/nonce", {});
+export const readReview = (body) => post("/peer/read", body);
+export const signReview = (body) => post("/peer/sign", body);
 
 // ── Analysis ────────────────────────────────────────────────────────
 export const getAtms = (name) => request(`${ws(name)}/analysis/atms`);

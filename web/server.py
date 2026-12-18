@@ -782,7 +782,8 @@ def lesson_preview(name: str, s: Store = Depends(get_store)):
         reading = lesson.project(s, json_mod.loads(path.read_text()))
     except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
         raise HTTPException(409, "Guide or graph changed. Review the pinned edition.") from exc
-    return {"reading": reading, "reader": os.environ.get("EPIST_READER_URL")}
+    return {"reading": reading, "reader": os.environ.get("EPIST_READER_URL"),
+            "review": os.environ.get("EPIST_REVIEW_URL")}
 
 
 @app.get("/api/workspaces/{name}/analysis/atms")

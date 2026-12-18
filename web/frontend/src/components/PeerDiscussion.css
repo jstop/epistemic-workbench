@@ -1,0 +1,64 @@
+.peer-discussion { margin: 22px auto 42px; max-width: 770px; }
+.peer-discussion h2 { margin-top: 8px; }
+.peer-discussion h3 { margin: 26px 0 6px; font-size: 19px; }
+.peer-discussion p { white-space: pre-wrap; }
+.peer-discussion textarea { resize: vertical; }
+.peer-discussion select { text-overflow: ellipsis; }
+.peer-discussion .lr-actions { margin-bottom: 0; }
+.peer-discussion .lr-sheet, .peer-discussion .pd-case { min-width: 0; }
+.pd-cases { margin: 16px 0; font-size: 15px; }
+.pd-cases > div {
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(80px, 22%) minmax(0, 1fr);
+  gap: 16px;
+  padding: 9px 0;
+}
+.pd-cases dt { color: var(--text-2); }
+.pd-cases dd { margin: 0; }
+.pd-case {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 18px 0;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+.pd-case > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+}
+.peer-discussion .pd-case label { margin: 10px 0 0; }
+.pd-form, .pd-decision {
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.pd-preview, .pd-change {
+  padding: 16px 20px;
+  margin: 18px 0;
+  border-left: 3px solid var(--border-strong);
+  background: var(--bg);
+}
+.pd-preview { border-left-color: var(--accent); }
+.pd-change > strong { font-size: 14px; color: var(--text-2); }
+.peer-discussion .pd-change p { margin: 4px 0 12px; }
+.pd-change > :last-child { margin-bottom: 0; }
+.pd-thread { margin: 16px 0; }
+.pd-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pd-status {
+  font-size: 13px;
+  color: var(--text-2);
+  background: color-mix(in srgb, currentColor 9%, var(--surface));
+  border-radius: 5px;
+  padding: 3px 9px;
+}
+.pd-status[data-status="pending"] { color: var(--blue); }
+.pd-status[data-status="accepted"] { color: var(--green); }
+.pd-status[data-status="disputed"] { color: var(--red); }
+.pd-decision { padding-top: 16px; }
+@media (max-width: 600px) {
+  .pd-case > div, .pd-cases > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .pd-case, .pd-change, .pd-preview { padding: 12px; }
+  .peer-discussion .lr-actions > button { width: 100%; }
+}

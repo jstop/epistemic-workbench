@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./Lesson.css";
 
-function Citation({ step, onInspect }) {
+export function Citation({ step, onInspect }) {
   const e = step.evidence;
   return <div className="lr-citation">
     <a href={e.url} target="_blank" rel="noreferrer">{step.section} ↗</a>
@@ -75,7 +75,7 @@ function readingPath(steps, goal) {
   return [...steps.filter(s => needed.has(s.claim)), ...steps.filter(s => !needed.has(s.claim))];
 }
 
-function Network({ reading: r, onInspect, onCheck }) {
+function Network({ reading: r, onInspect, onCheck, onDiscuss }) {
   const [index, select] = useState(0);
   const [goal, prioritize] = useState("");
   const [example, choose] = useState(r.contrast[0] ?? 0);
@@ -114,12 +114,14 @@ function Network({ reading: r, onInspect, onCheck }) {
         <p className="lr-lead">{step.explanation}</p>
         <Citation key={step.claim} step={step} onInspect={onInspect} />
         <p>{step.scope}</p>
+        {onDiscuss && <button className="lr-link" onClick={() => onDiscuss(step.claim)}>Examine this claim and its history →</button>}
         {step.requires.length > 0 && <div className="lr-dep">Builds on {step.requires.map(id =>
           <button className="lr-link" key={id} onClick={() => go(id)}>{steps[byId(id)].heading}</button>)}</div>}
       </> : open ? <>
         <h2>What’s unresolved?</h2>
         <p className="lr-lead">{r.open}</p>
-        <p>Which claim would you challenge? In the assessment you can propose a correction and identify the evidence that would settle it.</p>
+        {onCheck && <p>Which claim would you challenge? In the assessment you can propose a correction and identify the evidence that would settle it.</p>}
+        {onDiscuss && <p>Open Examine claims to see the objections and how other readers responded.</p>}
       </> : <Comparison reading={r} go={go} index={example} select={choose} />}
       <div className="lr-actions lr-next">
         {index > 0 && <button onClick={() => select(index - 1)}>← Back</button>}
@@ -130,14 +132,14 @@ function Network({ reading: r, onInspect, onCheck }) {
   </div>;
 }
 
-export default function Lesson({ reading, condition, onInspect, onCheck }) {
+export default function Lesson({ reading, condition, onInspect, onCheck, onDiscuss }) {
   return <div className="lesson">
     <div className="lr-tag">{reading.topic}</div>
     <h1>{reading.title}</h1>
     <p className="lr-lead">{reading.intro}</p>
     {condition === "A" ? <Brief reading={reading} onInspect={onInspect} /> : <>
       <p className="lr-crux">{reading.crux}</p>
-      <Network reading={reading} onCheck={onCheck} onInspect={onInspect} />
+      <Network reading={reading} onCheck={onCheck} onInspect={onInspect} onDiscuss={onDiscuss} />
     </>}
     <footer>{reading.basis} {reading.editor && <>Guide by {reading.editor}. </>}<span>Edition {reading.edition.slice(0, 10)}</span></footer>
     {condition === "A" && onCheck && <button className="lr-primary" onClick={onCheck}>Check understanding →</button>}

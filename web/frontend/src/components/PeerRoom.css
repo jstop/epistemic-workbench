@@ -1,0 +1,18 @@
+.pr-main { padding-block: 6px 32px; }
+.pr-row, .pr-history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pr-main .pr-note { color: var(--text-2); font-size: 15px; max-width: 80ch; }
+.pr-main .pr-past { padding: 10px 14px; background: var(--tint); border-left: 3px solid var(--accent); margin-block: 8px; }
+.pr-counts { display: flex; flex-wrap: wrap; gap: 5px 20px; border-block: 1px solid var(--border); padding: 10px 0; font-size: 14px; color: var(--text-2); margin: 12px 0 24px; }
+.pr-counts span:last-child { margin-left: auto; font: 13px/1.6 var(--font-mono); }
+.pr-history, .pr-main > .lesson { max-width: 770px; margin-inline: auto; }
+.pr-history ol { padding: 0; list-style: none; }
+.pr-history li { padding: 16px 0; border-top: 1px solid var(--border); }
+.pr-history .lr-sheet { margin-block: 24px; }
+.pr-history h3 { margin: 0; }
+.pr-history .lr-tag { margin-bottom: 4px; }
+.pr-main > .lesson > h1, .pr-main > .lesson > .lr-tag { display: none; }
+@media (max-width: 670px) {
+  .pr-counts span:last-child { margin-left: 0; }
+  .pr-row .lr-actions { margin: 6px 0; }
+  .pr-row { gap: 6px; }
+}

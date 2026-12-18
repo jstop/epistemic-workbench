@@ -2,11 +2,13 @@
 
 The aim is to reduce the time someone needs to reach a defensible judgment while preserving their ability to disagree. A quick correct guess is weak evidence of understanding. Ask for the rule, its basis, what would reverse the decision and what the record leaves open.
 
-## Two ways in
+## Ways to examine an investigation
 
 **Argue → Learn** works on any workspace. Try `?ws=NAME&tab=learn`. Follow a premise or assumption, inspect a recorded passage, look at objections, jump to another claim or ask which conclusions depend directly on the selected item. A dependency indicates what to recheck. The truth of other arguments may be unchanged. Inspect, Analysis and the original graph remain available. Review status and confidence belong to the authoring tools.
 
 **The study reader** serves one curated edition on a separate loopback port. A is continuous prose. B adds a navigable sequence, a choice of focus with its prerequisites, links from interpretations to passages, and worked examples with changeable facts. Both render the same facts, cases, alternatives, limits, excerpts and questions. Before using a guide, check both renderings for omissions or cues. The author preview can show the full, unfiltered research history, which can itself contain solved examples. Never use that page with study participants.
+
+**[Peer review](PEER_REVIEW.md)** opens a separate, private copy of the guided reading. Readers can cite a passage, challenge an interpretation and sign a proposed correction. Another key must review the change. The shared reading is reconstructed from that history. Keep this exercise separate from the matched comparison to avoid coaching and prior exposure.
 
 ## Reproduce locally
 
@@ -73,9 +75,9 @@ The report also includes outcomes by dimension, wrong answers at ≥80% confiden
 |---|---|---|
 | 1 · Source and instrument | Private baseline audited | Reproduce the case table and discriminating pairs from frozen inputs. Check each rule against a recorded passage and state the evidence limit. |
 | 2 · Reader | Implemented locally | Run `make build` and `make test`. In a fresh browser exercise both formats, evidence, a changed case, a skipped answer, a challenge and code-based resume. Check a narrow viewport. Verify no keys, graph calls or mutations on the study surface. Confirm drift and replay rejection. |
-| 3 · Independent correction | Pending | Two distinct participants must be able to challenge and review a change privately. Bind responses to the exact prior version. A third reader must reconstruct the original, objections, review state, affected conclusions and correction. Test stale versions, forgery, replay and revocation. |
+| 3 · Independent correction | Implemented locally and rehearsed with simulated signers | Two participants can challenge and review a change privately. Bind responses to the exact prior version. A third reader must reconstruct the original, objections, review state, affected conclusions and correction. Test stale versions, forgery, replay and revocation. Independent human use is still untested. |
 | 4 · Human feasibility | Pending | With consenting readers, report assignment, incomplete cases, time and quality by format, seven-day return, authoring cost and usability failures. Resolve any severe errors before a larger trial. |
 
-**Integration gaps.** The editor uses a process-wide author channel. Reader codes are separate and cannot confer owner authority. Existing review and fork history cover working arguments. Braid already models signed changes and replies, but the publish bundle is lossy and uploading an unsigned bundle leaves the machine. Do not use public transport for private tests. Evaluate the existing KERI key-state and witness checks and Veridian membership gate before adding identity infrastructure. Verify membership independently of key control and factual accuracy. The dormant mapper’s shared-ground and crux concepts are useful when authoring guides. No new extractor, wallet or synchronization service is required for this pilot.
+**Integration gaps.** The editor uses a process-wide author channel. Reader codes and review keys cannot confer owner authority. Existing review and fork history cover working arguments. A peer correction affects its room only. An author must separately evaluate any proposal for the graph and publish a new guide edition through the normal gates. The [identity review](PEER_REVIEW.md#identity-and-limits) covers Braid, KERI and Veridian. The dormant mapper’s shared-ground and crux concepts are useful when authoring guides.
 
 Keep any later host rollout separate. Verify deployed code revisions, exercise the development build, review the promotion gate and obtain authorization before deployment. The local study log is outside production backup and promotion.
