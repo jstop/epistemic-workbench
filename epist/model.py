@@ -155,6 +155,12 @@ class Defeater:
     description: str
     status: DefeaterStatus = DefeaterStatus.ACTIVE
     response: Optional[str] = None
+    # Who set the current status (a channel actor, see epist/actor.py), and who
+    # among the owner's channels signed off on it. An answer or withdrawal by an
+    # agent counts in the working view but not in the reviewed view that
+    # publishing reads (epist/review.py). None on records from before this rule.
+    answered_by: Optional[str] = None
+    reviewed_by: Optional[str] = None
 
 
 @dataclass

@@ -600,6 +600,15 @@ def compute_summary(store, thesis_id=None) -> dict:
             f"{assessment.get('evidence_asserted', 0)} **asserted (unverified)**"
         )
 
+    from epist import review
+    pending_review = review.pending(store)
+    if pending_review:
+        md.append("")
+        md.append(
+            f"- **Awaiting the owner's review:** {len(pending_review)} answer(s) to objections "
+            f"count in this working view but not yet for publishing or a belief's anchor"
+        )
+
     return {
         "thesis": {
             "id": thesis_id,
@@ -613,6 +622,7 @@ def compute_summary(store, thesis_id=None) -> dict:
         "assumptions": assumptions,
         "unresolved_issues": {"coherence": coherence, "blind_spots": blind_spots},
         "confidence_assessment": assessment,
+        "pending_review": pending_review,
         "markdown": "\n".join(md),
     }
 

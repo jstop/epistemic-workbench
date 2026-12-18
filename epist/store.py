@@ -81,6 +81,8 @@ def _deserialize_argument(d):
                 description=df["description"],
                 status=DefeaterStatus(df.get("status", "active")),
                 response=df.get("response"),
+                answered_by=df.get("answered_by"),
+                reviewed_by=df.get("reviewed_by"),
             ))
     return Argument(
         conclusion=d["conclusion"], premises=d["premises"],

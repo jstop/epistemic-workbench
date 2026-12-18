@@ -107,6 +107,15 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
     }
   };
 
+  const handleReview = async (items, accept) => {
+    try {
+      await api.reviewAnswers(workspace, items.map((p) => ({ argument_id: p.argument_id, index: p.index, accept })));
+      refreshAfterAction();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   const handleConcede = async (d) => {
     const note = prompt("Concede this defeater (accept it as valid). What part of your thesis are you conceding?");
     if (note === null) return;
@@ -183,6 +192,7 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
   const unsupported = assumptions.filter((a) => !a.supported);
   const supported = assumptions.filter((a) => a.supported);
   const resolved = [...concededDefeaters, ...answeredDefeaters];
+  const pendingReview = summary.pending_review || [];
   const gap = assessment.confidence_gap;
   const derived = assessment.derived_confidence;
   const showDerived = derived != null && Math.abs(derived - assessment.thesis_confidence) >= 0.05;
@@ -275,6 +285,37 @@ export default function SummaryPanel({ workspace, onThesisChange, activeThesisId
           {reasons.length ? reasons.join(" · ") : "No open objections or unsupported assumptions."}
         </div>
       </div>
+
+      {/* Agents' answers awaiting the owner's sign-off */}
+      {pendingReview.length > 0 && (
+        <section>
+          <H count={pendingReview.length}>Awaiting your review</H>
+          <div style={{ ...quiet, marginBottom: "8px", lineHeight: 1.5 }}>
+            These answers count in the working view. Publishing and a belief's anchor count the objection as open until you accept the answer.
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {pendingReview.map((p, i) => (
+              <div key={`r-${i}`} style={{ ...card, padding: "12px 14px" }}>
+                <div className="attention-row" style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}>
+                  <span style={{ color: "var(--blue)", fontSize: "12px", fontWeight: 500, flexShrink: 0, marginTop: "1px" }}>{p.status === "withdrawn" ? "Withdrawn" : "Answered"}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: "13.5px", color: "var(--text-2)", lineHeight: 1.55 }}>{p.description}</div>
+                    <div style={{ fontSize: "13.5px", color: "var(--text)", lineHeight: 1.55, marginTop: "4px" }}>{p.response || "(no answer given)"}</div>
+                    <div style={{ ...quiet, marginTop: "4px" }}>by {p.answered_by} · against “{p.argument_label}”</div>
+                  </div>
+                  <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
+                    <button className="btn" onClick={() => handleReview([p], true)} title="The answer stands">Accept</button>
+                    <button className="btn" onClick={() => handleReview([p], false)} title="The objection is open again">Reject</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {pendingReview.length > 1 && (
+              <div><button className="btn" onClick={() => handleReview(pendingReview, true)}>Accept all {pendingReview.length}</button></div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* What needs attention */}
       {attentionCount > 0 && (

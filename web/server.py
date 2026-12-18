@@ -28,7 +28,7 @@ from epist.engine import (
     surface_assumptions, stress_test, bayesian_update, compute_calibration,
     propagate_confidence,
 )
-from epist import graph_io, provenance, ingest, library_client, braid, paths
+from epist import graph_io, provenance, ingest, library_client, braid, paths, review
 from epist.provenance import provenance_kind
 from epist.engine import display_text
 from epist.actor import declare_channel
@@ -603,6 +603,36 @@ def add_defeater(name: str, eo_id: str, body: DefeaterCreate, s: Store = Depends
     return {"ok": True, "index": len(arg.defeaters) - 1}
 
 
+# ── Review: the owner signs off on agents' answers, in a batch ─────────
+
+class ReviewDecision(BaseModel):
+    argument_id: str
+    index: int
+    accept: bool
+
+class ReviewRequest(BaseModel):
+    decisions: list[ReviewDecision]
+
+
+@app.get("/api/workspaces/{name}/review")
+def get_review(name: str, s: Store = Depends(get_store)):
+    """Answers and withdrawals awaiting the owner's sign-off. They count in the
+    working view; publishing and belief anchors read the reviewed view."""
+    return {"pending": review.pending(s)}
+
+
+@app.post("/api/workspaces/{name}/review")
+def post_review(name: str, body: ReviewRequest, s: Store = Depends(get_store)):
+    try:
+        r = review.review(s, [d.model_dump() for d in body.decisions])
+    except review.ReviewRefused as e:
+        raise HTTPException(403, str(e))
+    if r["accepted"] or r["rejected"]:
+        s.save()
+        _git_commit_manual(s, f"Review answers: {r['accepted']} accepted, {r['rejected']} rejected")
+    return {"ok": True, **r, "pending": review.pending(s)}
+
+
 @app.put("/api/workspaces/{name}/arguments/{eo_id}/defeaters/{idx}")
 def update_defeater(name: str, eo_id: str, idx: int, body: DefeaterUpdate, s: Store = Depends(get_store)):
     arg = s.arguments.get(eo_id)
@@ -610,9 +640,7 @@ def update_defeater(name: str, eo_id: str, idx: int, body: DefeaterUpdate, s: St
         raise HTTPException(404, "Argument not found")
     if idx < 0 or idx >= len(arg.defeaters):
         raise HTTPException(404, "Defeater not found")
-    arg.defeaters[idx].status = DefeaterStatus(body.status)
-    if body.response is not None:
-        arg.defeaters[idx].response = body.response
+    review.set_status(arg.defeaters[idx], DefeaterStatus(body.status), body.response)
     s.save()
     _git_commit_manual(s, f"Update defeater {idx} on {eo_id[:12]}: {body.status}")
     return {"ok": True}
@@ -901,8 +929,7 @@ def respond_to_defeater(name: str, body: RespondRequest, s: Store = Depends(get_
         if not d:
             raise HTTPException(400, "No active defeaters on this argument")
 
-    d.status = DefeaterStatus.ANSWERED
-    d.response = body.response
+    review.set_status(d, DefeaterStatus.ANSWERED, body.response)
     s.save()
     _git_commit_manual(s, f"Respond to defeater: {d.description[:50]}")
 
@@ -931,8 +958,7 @@ def concede_defeater(name: str, body: ConcedeRequest, s: Store = Depends(get_sto
         if not d:
             raise HTTPException(400, "No active defeaters on this argument")
 
-    d.status = DefeaterStatus.CONCEDED
-    d.response = body.note
+    review.set_status(d, DefeaterStatus.CONCEDED, body.note)
     s.save()
     _git_commit_manual(s, f"Concede defeater: {d.description[:50]}")
 
@@ -1334,6 +1360,8 @@ def braid_bundle_route(name: str, s: Store = Depends(get_store)):
     """The workspace as a braid-thesis/1 bundle. Read-only; Braid's picker calls this."""
     try:
         return braid.build_bundle(s, name)
+    except braid.ReviewPending as e:
+        raise HTTPException(409, {"reason": str(e), "pending_review": e.items})
     except braid.BraidError as e:
         raise HTTPException(400, str(e))
 
@@ -1344,6 +1372,8 @@ def publish_to_braid_route(name: str, s: Store = Depends(get_store)):
     try:
         bundle = braid.build_bundle(s, name)
         res = braid.upload(bundle)
+    except braid.ReviewPending as e:
+        raise HTTPException(409, {"reason": str(e), "pending_review": e.items})
     except braid.BraidError as e:
         raise HTTPException(400 if "no live claims" in str(e) else 502, str(e))
     return {"ok": True, "submit": res["submit"], "sha256": res["sha256"],

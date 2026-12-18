@@ -331,12 +331,30 @@ def _import_internal(store, g) -> dict:
         n = 0
         for d in g.get(name, []):
             obj = deser(d)
+            if name == "arguments":
+                _strip_foreign_review(obj)
             collection[obj.id] = obj
             n += 1
         counts[name] = n
     if isinstance(g.get("foundations"), dict):
         store.foundations.update(g["foundations"])
     return {"mode": "internal", **counts}
+
+
+def _strip_foreign_review(arg) -> None:
+    """An import carries answers, not sign-offs: a review recorded in the file is
+    kept only when the importing channel is itself the owner's. Otherwise each
+    answer arrives awaiting review, attributed to whoever answered it (or, if the
+    file does not say, to the importer)."""
+    from epist import review
+    from epist.actor import resolve_actor
+    actor = resolve_actor()
+    if review.is_owner(actor):
+        return
+    for d in arg.defeaters:
+        if d.status in review.RELEASING:
+            d.answered_by = d.answered_by or actor
+            d.reviewed_by = None
 
 
 def _import_flat(store, g) -> dict:

@@ -49,8 +49,22 @@ def claim_text(c: dict) -> str:
     return _clip(text[:1].upper() + text[1:], 600)
 
 
+class ReviewPending(BraidError):
+    """Publishing waits on the owner's review of agent answers (epist/review.py)."""
+    def __init__(self, items):
+        self.items = items
+        super().__init__(f"{len(items)} answer(s) to objections await the owner's review before publishing")
+
+
 def build_bundle(store, name: str) -> dict:
-    """Reduce a workspace to a braid-thesis/1 bundle. Read-only."""
+    """Reduce a workspace to a braid-thesis/1 bundle. Read-only.
+
+    Refuses (ReviewPending) while any answer or withdrawal of a defeater lacks
+    the owner's sign-off: publishing is where that review happens."""
+    from epist import review
+    waiting = review.pending(store)
+    if waiting:
+        raise ReviewPending(waiting)
     g = graph_io.export_graph(store)
     claims = [c for c in g["claims"] if (c.get("status") or "") not in DEAD_STATUSES]
     if not claims:

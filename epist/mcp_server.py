@@ -538,7 +538,10 @@ async def respond_to_defeater(workspace: str, argument_id: str, response: str, d
 
     Use this when you have a counter-argument that addresses the objection
     so the defeater no longer applies. The defeater is marked 'answered'
-    and the engine treats the argument as no longer defeated by it.
+    and, in the working view, the engine treats the argument as no longer
+    defeated by it. Answer freely: the owner reviews agent answers in a batch
+    when the workspace is published, and until then the reviewed view (what a
+    belief's anchor and a Braid publish read) still counts the defeater.
 
     For accepting a defeater as valid (rather than rebutting it), use
     concede_defeater instead.
@@ -563,8 +566,8 @@ async def respond_to_defeater(workspace: str, argument_id: str, response: str, d
         if not d:
             return "No active defeaters on this argument."
 
-    d.status = DefeaterStatus.ANSWERED
-    d.response = response
+    from epist import review
+    review.set_status(d, DefeaterStatus.ANSWERED, response)
     s.save()
 
     if s.is_git_repo():
@@ -580,7 +583,10 @@ async def respond_to_defeater(workspace: str, argument_id: str, response: str, d
         f"Defeater marked as answered (rebutted).\n\n"
         f"**Defeater:** {d.description}\n"
         f"**Response:** {response}\n\n"
-        f"Thesis ATMS status: **{thesis_status}**"
+        f"Thesis ATMS status (working view): **{thesis_status}**\n"
+        + ("" if d.reviewed_by else
+           f"Answered by {d.answered_by}: counts in the working view; awaits the "
+           f"owner's review before it counts for publishing or a belief's anchor.")
     )
 
 
@@ -621,8 +627,8 @@ async def concede_defeater(workspace: str, argument_id: str, note: str, defeater
         if not d:
             return "No active defeaters on this argument."
 
-    d.status = DefeaterStatus.CONCEDED
-    d.response = note
+    from epist import review
+    review.set_status(d, DefeaterStatus.CONCEDED, note)
     s.save()
 
     if s.is_git_repo():

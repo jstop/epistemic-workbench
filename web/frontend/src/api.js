@@ -33,7 +33,11 @@ async function request(path, opts = {}, retried = false) {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || res.statusText);
+    const d = err.detail;
+    const msg = d && typeof d === "object"
+      ? d.reason + (d.pending_review ? " (see Awaiting your review in Summary)" : "")
+      : d;
+    throw new Error(msg || res.statusText);
   }
   return res.json();
 }
@@ -103,6 +107,8 @@ export const acceptEnhancedThesis = (name, data) =>
 // ── Manual interventions ────────────────────────────────────────────
 export const respondToDefeater = (name, data) =>
   post(`${ws(name)}/respond-to-defeater`, data);
+export const reviewAnswers = (name, decisions) =>
+  post(`${ws(name)}/review`, { decisions });
 export const concedeDefeater = (name, data) =>
   post(`${ws(name)}/concede-defeater`, data);
 export const addEvidenceToClaim = (name, data) =>

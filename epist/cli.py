@@ -475,14 +475,17 @@ def verify_thesis(ctx, workspace, min_derived):
     3 if its derived confidence is below --min-derived, 4 if there is no thesis.
 
     This is what a living-library belief's anchor calls: the argument IS the
-    re-check. Output is one JSON line so the verification record is legible."""
+    re-check. It runs in the REVIEWED view (epist/review.py): an answer or
+    withdrawal the owner has not signed off on still counts as an active
+    defeater here. Output is one JSON line so the verification record is legible."""
     from epist.engine import compute_atms, propagate_confidence
+    from epist import review
     home = ctx.obj["home"]
     if workspace:
         wp = Path(workspace)
         home = wp if wp.is_absolute() else Path(
             os.environ.get("EPIST_WORKSPACES", paths.WORKSPACES)) / workspace
-    s = Store(Path(home))
+    s = review.reviewed_view(Store(Path(home)))
     thesis = _find_root_thesis(s)
     if thesis is None:
         click.echo(json.dumps({"ok": False, "reason": "no thesis"}))
@@ -496,7 +499,8 @@ def verify_thesis(ctx, workspace, min_derived):
            "thesis": (thesis.notes or f"{thesis.subject} {thesis.predicate} {thesis.object}").strip()[:120],
            "atms": status, "stored": thesis.confidence.level, "derived": derived,
            "active_defeaters": sum(1 for a in s.arguments.values() if a.conclusion == thesis.id
-                                   for d in a.defeaters if d.status.value in ("active", "conceded"))}
+                                   for d in a.defeaters if d.status.value in ("active", "conceded")),
+           "pending_review": len(review.pending(Store(Path(home))))}
     if status == "defeated":
         out["ok"] = False; out["reason"] = "thesis is defeated"
         click.echo(json.dumps(out)); sys.exit(2)
@@ -540,6 +544,38 @@ def _find_root_thesis(s):
     return None
 
 
+@cli.command("review")
+@click.option("--accept-all", is_flag=True, help="Accept every pending answer without prompting.")
+@click.pass_context
+def review_cmd(ctx, accept_all):
+    """Sign off on agents' answers to objections (the owner's act, from a terminal).
+
+    Lists every answer or withdrawal awaiting review and asks, for each, whether
+    it stands. Rejected answers make the defeater active again."""
+    from epist import review
+    from epist.actor import resolve_actor
+    s = get_store(ctx.obj["home"])
+    if not review.is_owner(resolve_actor()):
+        console.print(f"[red]{resolve_actor()} cannot review; run this from your own terminal.[/red]")
+        sys.exit(1)
+    waiting = review.pending(s)
+    if not waiting:
+        console.print("[dim]Nothing awaiting review.[/dim]")
+        return
+    decisions = []
+    for p in waiting:
+        console.print(f"\n[bold]{p['argument_label'] or p['argument_id'][:12]}[/bold]  "
+                      f"[dim]{p['type']} · {p['status']} by {p['answered_by']}[/dim]")
+        console.print(f"  [yellow]Objection:[/yellow] {p['description']}")
+        console.print(f"  [green]Answer:[/green] {p['response'] or '(none given)'}")
+        ok = True if accept_all else click.confirm("  Does this answer stand?", default=True)
+        decisions.append({"argument_id": p["argument_id"], "index": p["index"], "accept": ok})
+    r = review.review(s, decisions)
+    s.save()
+    _git_commit_manual(s, f"Review answers: {r['accepted']} accepted, {r['rejected']} rejected")
+    console.print(f"\n[green]✓[/green] {r['accepted']} accepted, {r['rejected']} rejected")
+
+
 @cli.command("respond")
 @click.argument("arg_id")
 @click.argument("response")
@@ -566,8 +602,8 @@ def respond(ctx, arg_id, response, defeater):
             console.print("[dim]No active defeaters on this argument.[/dim]")
             return
 
-    d.status = DefeaterStatus.ANSWERED
-    d.response = response
+    from epist import review
+    review.set_status(d, DefeaterStatus.ANSWERED, response)
     s.save()
 
     _git_commit_manual(s, f"Respond to defeater: {d.description[:50]}")
@@ -613,8 +649,8 @@ def concede(ctx, arg_id, note, defeater):
             console.print("[dim]No active defeaters on this argument.[/dim]")
             return
 
-    d.status = DefeaterStatus.CONCEDED
-    d.response = note
+    from epist import review
+    review.set_status(d, DefeaterStatus.CONCEDED, note)
     s.save()
 
     _git_commit_manual(s, f"Concede defeater: {d.description[:50]}")

@@ -94,6 +94,16 @@ F1–F5 decisions.
   are asserted until you attach sources.
 - **Deletion loses the dialectic.** Claims are superseded or retired, never
   removed; both stay in the graph as dimmed history with the reason kept.
+- **Answering an objection is free; signing off is the owner's, at publishing.**
+  Any channel may answer or withdraw a defeater, and the answer counts in the
+  working view at once, so an agent can follow its own line. Each answer records
+  who gave it. The reviewed view treats every answer no owner channel has
+  accepted as still active, and that is what a belief's anchor
+  (`epist verify-thesis`) and a Braid publish read; publishing is refused while
+  anything awaits review. The owner reviews in a batch: Summary → Awaiting your
+  review, or `epist review` from a terminal. Concessions need no review (they
+  only weaken the case), and an import never carries a sign-off into a
+  non-owner channel.
 - **Who wrote it is a property of the channel.** Every workspace commit carries
   the actor as its git author and an `Actor:` trailer: `owner:web` from the
   browser, `agent:claude-desktop` from the MCP server (set `EPIST_AGENT` to
